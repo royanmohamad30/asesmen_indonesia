@@ -125,6 +125,12 @@
                     </a>
                 </li>
                 <li>
+                    <a href="form_asesmen_kriminogenik_anak.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-fuchsia-50 hover:text-fuchsia-600 font-medium">
+                        <i class="fa-solid fa-puzzle-piece w-5 text-center"></i>
+                        <span>Kriminogenik Anak</span>
+                    </a>
+                </li>
+                <li>
                     <a href="form_asesmen_perawatan.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-teal-50 hover:text-teal-600 font-medium">
                         <i class="fa-solid fa-notes-medical w-5 text-center"></i>
                         <span>Asesmen Perawatan</span>
@@ -552,6 +558,7 @@
             <i class="fa-solid fa-brain text-xl"></i>
             <span class="text-[10px] font-bold tracking-wide">Krim</span>
         </a>
+        <a href="form_asesmen_kriminogenik_anak.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-fuchsia-600"><i class="fa-solid fa-puzzle-piece text-base"></i><span class="text-[8px] font-bold">K.Anak</span></a>
         <a href="form_asesmen_perawatan.html" class="flex-1 flex flex-col items-center gap-1.5 text-slate-500 hover:text-teal-600 transition">
             <i class="fa-solid fa-notes-medical text-xl"></i>
             <span class="text-[10px] font-bold tracking-wide">Perawatan</span>
@@ -1485,5 +1492,58 @@
             });
         }
     </script>
+
+<script>
+(function autoLoadSpesimenTtdPK() {
+    async function terapkanSpesimen() {
+        try {
+            let spesimen = '';
+            const sbClient = (typeof supabaseClient !== 'undefined' && supabaseClient) ? supabaseClient : ((typeof db !== 'undefined' && db) ? db : null);
+            if (sbClient && sbClient.auth) {
+                const { data: { session } } = await sbClient.auth.getSession();
+                if (session && session.user && session.user.user_metadata && session.user.user_metadata.ttd_spesimen) {
+                    spesimen = session.user.user_metadata.ttd_spesimen;
+                    try { localStorage.setItem('silimbat_ttd_spesimen', spesimen); } catch(e) {}
+                }
+            }
+            if (!spesimen) {
+                try { spesimen = localStorage.getItem('silimbat_ttd_spesimen') || ''; } catch(e) {}
+            }
+            if (!spesimen) return;
+
+            const canvas = document.getElementById('canvasPetugas');
+            const padObj = (typeof padPetugas !== 'undefined') ? padPetugas : null;
+            if (!canvas || !padObj || !padObj.isEmpty()) return;
+
+            const w = canvas.offsetWidth || 320;
+            const h = canvas.offsetHeight || 150;
+            const img = new Image();
+            img.onload = function() {
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                const off = document.createElement('canvas');
+                off.width = w; off.height = h;
+                const ctx = off.getContext('2d');
+                const scale = Math.min((w * 0.82) / img.width, (h * 0.78) / img.height, 1.2);
+                const dw = img.width * scale, dh = img.height * scale;
+                ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+                padObj.fromDataURL(off.toDataURL('image/png'), { ratio: 1, width: w, height: h });
+
+                if (!document.getElementById('badgeSpesimenTtdAktif')) {
+                    const badge = document.createElement('div');
+                    badge.id = 'badgeSpesimenTtdAktif';
+                    badge.className = 'mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold';
+                    badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Spesimen TTD dari Profil aktif';
+                    canvas.parentElement.insertAdjacentElement('afterend', badge);
+                }
+            };
+            img.src = spesimen;
+        } catch (e) {
+            console.warn('Auto-load spesimen TTD:', e);
+        }
+    }
+    window.addEventListener('load', () => setTimeout(terapkanSpesimen, 750));
+})();
+</script>
+
 </body>
 </html>

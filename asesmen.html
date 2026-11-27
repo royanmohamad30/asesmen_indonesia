@@ -10,6 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     
@@ -221,6 +222,16 @@
         .pdf-rria-kop-table { width: 100%; border-collapse: collapse; }
         .pdf-rria-kop-table td { border: none !important; padding: 2px 4px; vertical-align: middle; }
     
+    
+        /* CSS KHUSUS CETAK PDF KRIMINOGENIK ANAK */
+        #dokumenPdfKrimAnak { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; width: 100%; font-size: 9pt; line-height: 1.3; box-sizing: border-box; }
+        .pdf-ka-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 8px; }
+        .pdf-ka-table td, .pdf-ka-table th { border: 1px solid #000; padding: 3.5px 5px; vertical-align: top; word-wrap: break-word; font-size: 8.5pt; }
+        .pdf-ka-hdr { background: #dbeafe; font-weight: bold; text-align: center; text-transform: uppercase; }
+        .pdf-ka-sub { background: #f1f5f9; font-weight: bold; }
+        .pdf-ka-kop { width: 100%; border-collapse: collapse; border-bottom: 2.5px solid #000; margin-bottom: 8px; }
+        .pdf-ka-kop td { border: none !important; padding: 2px 4px; vertical-align: middle; }
+    
     </style>
 </head>
 <body class="text-slate-800 h-screen overflow-hidden relative antialiased selection:bg-blue-600 selection:text-white flex"
@@ -273,6 +284,12 @@
                     <button onclick="bukaHalaman('kriminogenik')" id="nav-desktop-kriminogenik" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-blue-50 hover:text-blue-600 font-medium">
                         <i class="fa-solid fa-brain w-5 text-center"></i>
                         <span>Asesmen Kriminogenik</span>
+                    </button>
+                </li>
+                <li>
+                    <button onclick="bukaHalaman('krim-anak')" id="nav-desktop-krim-anak" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-fuchsia-50 hover:text-fuchsia-600 font-medium">
+                        <i class="fa-solid fa-puzzle-piece w-5 text-center"></i>
+                        <span>Kriminogenik Anak</span>
                     </button>
                 </li>
                 <li>
@@ -336,82 +353,95 @@
 
             <!-- DASHBOARD -->
             <div id="page-dashboard" class="page-section">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 mb-8">
-                    <div class="col-span-full glass-panel border border-slate-200/80 rounded-2xl p-6 flex items-center gap-5 relative overflow-hidden group shadow-md hover:shadow-lg transition">
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 md:gap-6 mb-6 md:mb-8">
+                    <div class="col-span-full glass-panel border border-slate-200/80 rounded-2xl p-3.5 sm:p-6 flex items-center gap-2.5 sm:gap-5 relative overflow-hidden group shadow-md hover:shadow-lg transition">
                         <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-blue-600"></div>
-                        <div class="w-14 h-14 rounded-xl bg-blue-100/80 text-blue-600 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition">
+                        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-blue-100/80 text-blue-600 flex items-center justify-center text-lg sm:text-2xl shrink-0 group-hover:scale-110 transition">
                             <i class="fa-solid fa-users"></i>
                         </div>
                         <div class="overflow-hidden">
-                            <p class="text-xs text-slate-500 font-bold tracking-wider uppercase mb-0.5">Total Klien Diasesmen</p>
+                            <p class="text-[10px] sm:text-xs text-slate-500 font-bold tracking-wider uppercase leading-tight mb-0.5">Total Klien Diasesmen</p>
                             <p class="text-[10px] text-blue-600 font-semibold truncate mb-1" id="cardSubPK1">PK: Memuat...</p>
-                            <h3 class="text-3xl font-black text-slate-800" id="statKlien">0</h3>
+                            <h3 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight" id="statKlien">0</h3>
                         </div>
                     </div>
 
-                    <div onclick="tampilkanDetailRRI_Stats()" class="glass-panel border border-slate-200/80 rounded-2xl p-6 flex items-center gap-5 cursor-pointer hover:bg-white transition transform hover:-translate-y-1 relative overflow-hidden group shadow-md hover:shadow-xl">
+                    <div onclick="tampilkanDetailRRI_Stats()" class="glass-panel border border-slate-200/80 rounded-2xl p-3.5 sm:p-6 flex items-center gap-2.5 sm:gap-5 cursor-pointer hover:bg-white transition transform hover:-translate-y-1 relative overflow-hidden group shadow-md hover:shadow-xl">
                         <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-red-500"></div>
-                        <div class="w-14 h-14 rounded-xl bg-red-100/80 text-red-600 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition">
+                        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-red-100/80 text-red-600 flex items-center justify-center text-lg sm:text-2xl shrink-0 group-hover:scale-110 transition">
                             <i class="fa-solid fa-file-signature"></i>
                         </div>
                         <div class="overflow-hidden">
-                            <p class="text-xs text-slate-500 font-bold tracking-wider uppercase mb-0.5 group-hover:text-red-600 transition">Total Asesmen RRI</p>
+                            <p class="text-[10px] sm:text-xs text-slate-500 font-bold tracking-wider uppercase leading-tight mb-0.5 group-hover:text-red-600 transition">Total Asesmen RRI</p>
                             <p class="text-[10px] text-red-600 font-semibold truncate mb-1" id="cardSubPK2">PK: Memuat...</p>
-                            <h3 class="text-3xl font-black text-slate-800" id="statRRI">0</h3>
+                            <h3 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight" id="statRRI">0</h3>
                         </div>
-                        <i class="fa-solid fa-arrow-pointer absolute right-5 bottom-5 text-slate-300 text-xl group-hover:text-red-500 transition animate-bounce"></i>
+                        <i class="fa-solid fa-arrow-pointer hidden sm:block absolute right-5 bottom-5 text-slate-300 text-xl group-hover:text-red-500 transition animate-bounce"></i>
                     </div>
 
-                    <div onclick="tampilkanDetailKrim_Stats()" class="glass-panel border border-slate-200/80 rounded-2xl p-6 flex items-center gap-5 cursor-pointer hover:bg-white transition transform hover:-translate-y-1 relative overflow-hidden group shadow-md hover:shadow-xl">
+                    <div onclick="tampilkanDetailKrim_Stats()" class="glass-panel border border-slate-200/80 rounded-2xl p-3.5 sm:p-6 flex items-center gap-2.5 sm:gap-5 cursor-pointer hover:bg-white transition transform hover:-translate-y-1 relative overflow-hidden group shadow-md hover:shadow-xl">
                         <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-purple-600"></div>
-                        <div class="w-14 h-14 rounded-xl bg-purple-100/80 text-purple-600 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition">
+                        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-purple-100/80 text-purple-600 flex items-center justify-center text-lg sm:text-2xl shrink-0 group-hover:scale-110 transition">
                             <i class="fa-solid fa-brain"></i>
                         </div>
                         <div class="overflow-hidden">
-                            <p class="text-xs text-slate-500 font-bold tracking-wider uppercase mb-0.5 group-hover:text-purple-600 transition">Total Kriminogenik</p>
+                            <p class="text-[10px] sm:text-xs text-slate-500 font-bold tracking-wider uppercase leading-tight mb-0.5 group-hover:text-purple-600 transition">Total Kriminogenik</p>
                             <p class="text-[10px] text-purple-600 font-semibold truncate mb-1" id="cardSubPK3">PK: Memuat...</p>
-                            <h3 class="text-3xl font-black text-slate-800" id="statKriminogenik">0</h3>
+                            <h3 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight" id="statKriminogenik">0</h3>
                         </div>
-                        <i class="fa-solid fa-arrow-pointer absolute right-5 bottom-5 text-slate-300 text-xl group-hover:text-purple-600 transition animate-bounce"></i>
+                        <i class="fa-solid fa-arrow-pointer hidden sm:block absolute right-5 bottom-5 text-slate-300 text-xl group-hover:text-purple-600 transition animate-bounce"></i>
                     </div>
 
-                    <div onclick="tampilkanDetailPerawatan_Stats()" class="glass-panel border border-slate-200/80 rounded-2xl p-6 flex items-center gap-5 cursor-pointer hover:bg-white transition transform hover:-translate-y-1 relative overflow-hidden group shadow-md hover:shadow-xl">
+                    <div onclick="tampilkanDetailPerawatan_Stats()" class="glass-panel border border-slate-200/80 rounded-2xl p-3.5 sm:p-6 flex items-center gap-2.5 sm:gap-5 cursor-pointer hover:bg-white transition transform hover:-translate-y-1 relative overflow-hidden group shadow-md hover:shadow-xl">
                         <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-teal-600"></div>
-                        <div class="w-14 h-14 rounded-xl bg-teal-100/80 text-teal-600 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition">
+                        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-teal-100/80 text-teal-600 flex items-center justify-center text-lg sm:text-2xl shrink-0 group-hover:scale-110 transition">
                             <i class="fa-solid fa-notes-medical"></i>
                         </div>
                         <div class="overflow-hidden">
-                            <p class="text-xs text-slate-500 font-bold tracking-wider uppercase mb-0.5 group-hover:text-teal-600 transition">Total Perawatan</p>
+                            <p class="text-[10px] sm:text-xs text-slate-500 font-bold tracking-wider uppercase leading-tight mb-0.5 group-hover:text-teal-600 transition">Total Perawatan</p>
                             <p class="text-[10px] text-teal-600 font-semibold truncate mb-1" id="cardSubPK4">PK: Memuat...</p>
-                            <h3 class="text-3xl font-black text-slate-800" id="statPerawatan">0</h3>
+                            <h3 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight" id="statPerawatan">0</h3>
                         </div>
-                        <i class="fa-solid fa-arrow-pointer absolute right-5 bottom-5 text-slate-300 text-xl group-hover:text-teal-600 transition animate-bounce"></i>
+                        <i class="fa-solid fa-arrow-pointer hidden sm:block absolute right-5 bottom-5 text-slate-300 text-xl group-hover:text-teal-600 transition animate-bounce"></i>
                     </div>
 
-                    <div onclick="tampilkanDetailIspn_Stats()" class="glass-panel border border-slate-200/80 rounded-2xl p-6 flex items-center gap-5 cursor-pointer hover:bg-white transition transform hover:-translate-y-1 relative overflow-hidden group shadow-md hover:shadow-xl">
+                    <div onclick="tampilkanDetailIspn_Stats()" class="glass-panel border border-slate-200/80 rounded-2xl p-3.5 sm:p-6 flex items-center gap-2.5 sm:gap-5 cursor-pointer hover:bg-white transition transform hover:-translate-y-1 relative overflow-hidden group shadow-md hover:shadow-xl">
                         <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-indigo-600"></div>
-                        <div class="w-14 h-14 rounded-xl bg-indigo-100/80 text-indigo-600 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition">
+                        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-indigo-100/80 text-indigo-600 flex items-center justify-center text-lg sm:text-2xl shrink-0 group-hover:scale-110 transition">
                             <i class="fa-solid fa-user-shield"></i>
                         </div>
                         <div class="overflow-hidden">
-                            <p class="text-xs text-slate-500 font-bold tracking-wider uppercase mb-0.5 group-hover:text-indigo-600 transition">Total ISPN</p>
+                            <p class="text-[10px] sm:text-xs text-slate-500 font-bold tracking-wider uppercase leading-tight mb-0.5 group-hover:text-indigo-600 transition">Total ISPN</p>
                             <p class="text-[10px] text-indigo-600 font-semibold truncate mb-1" id="cardSubPK5">PK: Memuat...</p>
-                            <h3 class="text-3xl font-black text-slate-800" id="statIspn">0</h3>
+                            <h3 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight" id="statIspn">0</h3>
                         </div>
-                        <i class="fa-solid fa-arrow-pointer absolute right-5 bottom-5 text-slate-300 text-xl group-hover:text-indigo-600 transition animate-bounce"></i>
+                        <i class="fa-solid fa-arrow-pointer hidden sm:block absolute right-5 bottom-5 text-slate-300 text-xl group-hover:text-indigo-600 transition animate-bounce"></i>
                     </div>
 
-                    <div onclick="bukaHalaman('rri-anak')" class="glass-panel border border-slate-200/80 rounded-2xl p-6 flex items-center gap-5 cursor-pointer hover:bg-white transition transform hover:-translate-y-1 relative overflow-hidden group shadow-md hover:shadow-xl">
+                    <div onclick="bukaHalaman('rri-anak')" class="glass-panel border border-slate-200/80 rounded-2xl p-3.5 sm:p-6 flex items-center gap-2.5 sm:gap-5 cursor-pointer hover:bg-white transition transform hover:-translate-y-1 relative overflow-hidden group shadow-md hover:shadow-xl">
                         <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-amber-600"></div>
-                        <div class="w-14 h-14 rounded-xl bg-amber-100/80 text-amber-600 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition">
+                        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-amber-100/80 text-amber-600 flex items-center justify-center text-lg sm:text-2xl shrink-0 group-hover:scale-110 transition">
                             <i class="fa-solid fa-child"></i>
                         </div>
                         <div class="overflow-hidden">
-                            <p class="text-xs text-slate-500 font-bold tracking-wider uppercase mb-0.5 group-hover:text-amber-600 transition">Total RRI Anak</p>
+                            <p class="text-[10px] sm:text-xs text-slate-500 font-bold tracking-wider uppercase leading-tight mb-0.5 group-hover:text-amber-600 transition">Total RRI Anak</p>
                             <p class="text-[10px] text-amber-600 font-semibold truncate mb-1" id="cardSubPK6">PK: Memuat...</p>
-                            <h3 class="text-3xl font-black text-slate-800" id="statRriAnak">0</h3>
+                            <h3 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight" id="statRriAnak">0</h3>
                         </div>
-                        <i class="fa-solid fa-arrow-pointer absolute right-5 bottom-5 text-slate-300 text-xl group-hover:text-amber-600 transition animate-bounce"></i>
+                        <i class="fa-solid fa-arrow-pointer hidden sm:block absolute right-5 bottom-5 text-slate-300 text-xl group-hover:text-amber-600 transition animate-bounce"></i>
+                    </div>
+
+                    <div onclick="bukaHalaman('krim-anak')" class="glass-panel border border-slate-200/80 rounded-2xl p-3.5 sm:p-6 flex items-center gap-2.5 sm:gap-5 cursor-pointer hover:bg-white transition transform hover:-translate-y-1 relative overflow-hidden group shadow-md hover:shadow-xl">
+                        <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-fuchsia-600"></div>
+                        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-fuchsia-100/80 text-fuchsia-600 flex items-center justify-center text-lg sm:text-2xl shrink-0 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-puzzle-piece"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-[10px] sm:text-xs text-slate-500 font-bold tracking-wider uppercase leading-tight mb-0.5 group-hover:text-fuchsia-600 transition">Total Kriminogenik Anak</p>
+                            <p class="text-[10px] text-fuchsia-600 font-semibold truncate mb-1" id="cardSubPK7">PK: Memuat...</p>
+                            <h3 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight" id="statKrimAnak">0</h3>
+                        </div>
+                        <i class="fa-solid fa-arrow-pointer hidden sm:block absolute right-5 bottom-5 text-slate-300 text-xl group-hover:text-fuchsia-600 transition animate-bounce"></i>
                     </div>
                 </div>
 
@@ -705,6 +735,57 @@
                 </div>
             </div>
 
+
+            <!-- HALAMAN ASESMEN KRIMINOGENIK ANAK -->
+            <div id="page-krim-anak" class="page-section hidden w-full">
+                <div class="glass-panel p-4 md:p-5 rounded-2xl border border-slate-200/80 mb-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 w-full shadow-md">
+                    <div class="flex flex-col sm:flex-row flex-wrap gap-3 w-full xl:w-auto">
+                        <div class="relative w-full sm:w-64">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+                            <input type="text" id="searchKrimAnak" oninput="filterTabelKrimAnak()" placeholder="Cari nama anak..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-fuchsia-600 focus:border-fuchsia-600 outline-none shadow-sm">
+                        </div>
+                        <select id="filterSkalaKrimAnak" onchange="filterTabelKrimAnak()" class="w-full sm:w-auto px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-700 font-medium focus:ring-2 focus:ring-fuchsia-600 outline-none shadow-sm">
+                            <option value="ALL">Semua Interpretasi</option>
+                            <option value="Rendah">Rendah (0–13)</option>
+                            <option value="Sedang">Sedang (14–28)</option>
+                            <option value="Tinggi">Tinggi (29–41)</option>
+                        </select>
+                        <button onclick="loadDataKrimAnak()" class="p-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition shrink-0 border border-slate-200 shadow-sm" title="Muat Ulang Data">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                    <a href="form_asesmen_kriminogenik_anak.html" class="w-full xl:w-auto px-5 py-3 bg-fuchsia-600 hover:bg-fuchsia-700 text-white rounded-xl text-sm font-bold shadow-[0_4px_15px_rgba(192,38,211,0.3)] transition flex items-center justify-center gap-2 shrink-0">
+                        <i class="fa-solid fa-plus"></i> Buat Kriminogenik Anak
+                    </a>
+                </div>
+
+                <div class="glass-panel rounded-2xl border border-slate-200/80 overflow-hidden shadow-md w-full">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-fuchsia-50/90 border-b border-fuchsia-200/80 text-[11px] font-black text-fuchsia-950 uppercase tracking-wider">
+                                    <th class="p-4">No</th>
+                                    <th class="p-4">Tanggal</th>
+                                    <th class="p-4">Nama Anak</th>
+                                    <th class="p-4 text-center">Rincian 6 Aspek (A–F)</th>
+                                    <th class="p-4 text-center">Skor Total</th>
+                                    <th class="p-4 text-center">Interpretasi</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBodyKrimAnak" class="divide-y divide-slate-200/70 text-sm bg-white/70">
+                                <tr>
+                                    <td colspan="7" class="p-10 text-center text-slate-400">
+                                        <i class="fa-solid fa-spinner fa-spin text-3xl mb-3 text-fuchsia-600"></i>
+                                        <p class="text-sm">Menyinkronkan data Kriminogenik Anak...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </main>
     </div>
 
@@ -726,6 +807,10 @@
             <i class="fa-solid fa-brain text-xl"></i>
             <span class="text-[10px] font-bold tracking-wide">Krim</span>
         </button>
+        <button onclick="bukaHalaman('krim-anak')" id="nav-mobile-krim-anak" class="flex-1 flex flex-col items-center gap-1.5 text-slate-500 hover:text-fuchsia-600 transition">
+            <i class="fa-solid fa-puzzle-piece text-xl"></i>
+            <span class="text-[10px] font-bold tracking-wide">K.Anak</span>
+        </button>
         <button onclick="bukaHalaman('perawatan')" id="nav-mobile-perawatan" class="flex-1 flex flex-col items-center gap-1.5 text-slate-500 hover:text-teal-600 transition">
             <i class="fa-solid fa-notes-medical text-xl"></i>
             <span class="text-[10px] font-bold tracking-wide">Perawatan</span>
@@ -741,202 +826,143 @@
     </nav>
 
     <!-- MODAL EDIT PROFIL -->
-    <div id="modalProfil" class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4 transition-opacity">
-        <div class="bg-white border border-slate-200 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh] relative">
-            
-            <div class="absolute -top-24 -left-24 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-            <div class="px-6 py-5 border-b border-slate-200 flex justify-between items-center bg-slate-50 shrink-0 z-10">
-                <h3 class="text-xl font-bold text-slate-800 tracking-tight"><i class="fa-solid fa-user-pen text-blue-600 mr-2"></i>Edit Profil</h3>
-                <button onclick="tutupModalProfil()" class="text-slate-500 hover:text-red-600 transition focus:outline-none w-8 h-8 rounded-full bg-slate-200/70 flex justify-center items-center">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+    <div id="modalProfil" class="fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-sm hidden flex items-center justify-center p-3 transition-opacity">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col relative">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex justify-between items-center bg-slate-50 shrink-0">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
+                    <i class="fa-solid fa-user-pen text-blue-600"></i> Edit Profil &amp; Spesimen Tanda Tangan
+                </h3>
+                <button type="button" onclick="tutupModalProfil()" class="text-slate-500 hover:text-red-600 transition focus:outline-none w-8 h-8 rounded-full bg-slate-200/70 flex justify-center items-center">
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
-            
-            <div class="p-6 overflow-y-auto no-scrollbar z-10">
-                <form id="formProfil" onsubmit="event.preventDefault(); simpanProfil();" class="space-y-5">
-                    
-                    <div class="flex flex-col items-center mb-6">
-                        <div class="relative group cursor-pointer" onclick="document.getElementById('inputFotoProfil').click()">
-                            <div class="w-24 h-24 rounded-full border-4 border-blue-100 shadow-md overflow-hidden bg-blue-50 flex items-center justify-center text-3xl text-blue-600 font-bold" id="previewContainer">
-                                <span id="previewInitial">P</span>
-                                <img id="previewImage" src="" alt="Preview" class="hidden w-full h-full object-cover">
+
+            <form id="formProfil" onsubmit="event.preventDefault(); simpanProfil();" class="p-5 sm:p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7">
+                    <!-- KOLOM KIRI: DATA PROFIL -->
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3.5 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                            <div class="relative group cursor-pointer shrink-0" onclick="document.getElementById('inputFotoProfil').click()">
+                                <div class="w-14 h-14 rounded-full border-2 border-blue-200 shadow-sm overflow-hidden bg-blue-50 flex items-center justify-center text-xl text-blue-600 font-bold" id="previewContainer">
+                                    <span id="previewInitial">P</span>
+                                    <img id="previewImage" src="" alt="Preview" class="hidden w-full h-full object-cover">
+                                </div>
+                                <div class="absolute inset-0 bg-slate-900/50 rounded-full hidden group-hover:flex items-center justify-center">
+                                    <i class="fa-solid fa-camera text-white text-xs"></i>
+                                </div>
                             </div>
-                            <div class="absolute inset-0 bg-slate-900/50 rounded-full hidden group-hover:flex flex-col items-center justify-center transition border-4 border-blue-200">
-                                <i class="fa-solid fa-camera text-white text-xl mb-1"></i>
+                            <div class="flex-1 min-w-0">
+                                <button type="button" onclick="document.getElementById('inputFotoProfil').click()" class="text-xs font-bold text-blue-600 hover:text-blue-700">Ganti Foto Profil</button>
+                                <p class="text-[10px] text-slate-400">Maks. 2MB (JPG/PNG/WebP)</p>
+                                <input type="file" id="inputFotoProfil" accept="image/jpeg, image/png, image/webp" class="hidden" onchange="prosesFotoProfil(event)">
                             </div>
                         </div>
-                        <p class="text-xs text-blue-600 font-semibold mt-3 cursor-pointer hover:text-blue-700 transition" onclick="document.getElementById('inputFotoProfil').click()">Ganti Foto (Klik)</p>
-                        <input type="file" id="inputFotoProfil" accept="image/jpeg, image/png, image/webp" class="hidden" onchange="prosesFotoProfil(event)">
-                        <p class="text-[10px] text-slate-400 mt-1">Maks. 2MB (JPG/PNG)</p>
-                    </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">Nama Lengkap Petugas</label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                                <i class="fa-solid fa-id-card"></i>
-                            </div>
-                            <input type="text" id="editNama" required class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-sm text-slate-800 placeholder-slate-400 transition" placeholder="Nama Anda">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Nama Lengkap Petugas</label>
+                            <input type="text" id="editNama" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-xs text-slate-800" placeholder="Nama lengkap petugas">
                         </div>
-                    </div>
 
-                    <!-- NIP Petugas -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">NIP Petugas</label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                                <i class="fa-solid fa-hashtag"></i>
-                            </div>
-                            <input type="text" id="editNip" class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-sm text-slate-800 placeholder-slate-400 transition" placeholder="18 digit NIP (otomatis terisi di formulir)">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">NIP Petugas</label>
+                            <input type="text" id="editNip" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-xs text-slate-800" placeholder="18 digit NIP (otomatis terisi di formulir)">
                         </div>
-                    </div>
 
-                    <!-- Jabatan Petugas -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">Jabatan</label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                                <i class="fa-solid fa-briefcase"></i>
-                            </div>
-                            <input type="text" id="editJabatan" class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-sm text-slate-800 placeholder-slate-400 transition" placeholder="Contoh: Pembimbing Kemasyarakatan Ahli Pertama">
-                        </div>
-                    </div>
-
-                    <!-- Ubah Unit Kerja -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">Unit Kerja</label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                                <i class="fa-solid fa-building"></i>
-                            </div>
-                            <select id="editUnit" required class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-sm text-slate-800 transition appearance-none">
-                                <option value="" class="bg-white">-- Pilih Unit Kerja Bapas --</option>
-                                <option value="Balai Pemasyarakatan Kelas I Bandung" class="bg-white">Balai Pemasyarakatan Kelas I Bandung</option>
-                                <option value="Balai Pemasyarakatan Kelas I Banjarmasin" class="bg-white">Balai Pemasyarakatan Kelas I Banjarmasin</option>
-                                <option value="Balai Pemasyarakatan Kelas I Cirebon" class="bg-white">Balai Pemasyarakatan Kelas I Cirebon</option>
-                                <option value="Balai Pemasyarakatan Kelas I Denpasar" class="bg-white">Balai Pemasyarakatan Kelas I Denpasar</option>
-                                <option value="Balai Pemasyarakatan Kelas I Jakarta Barat" class="bg-white">Balai Pemasyarakatan Kelas I Jakarta Barat</option>
-                                <option value="Balai Pemasyarakatan Kelas I Jakarta Pusat" class="bg-white">Balai Pemasyarakatan Kelas I Jakarta Pusat</option>
-                                <option value="Balai Pemasyarakatan Kelas I Jakarta Selatan" class="bg-white">Balai Pemasyarakatan Kelas I Jakarta Selatan</option>
-                                <option value="Balai Pemasyarakatan Kelas I Jakarta Timur-Utara" class="bg-white">Balai Pemasyarakatan Kelas I Jakarta Timur-Utara</option>
-                                <option value="Balai Pemasyarakatan Kelas I Makassar" class="bg-white">Balai Pemasyarakatan Kelas I Makassar</option>
-                                <option value="Balai Pemasyarakatan Kelas I Malang" class="bg-white">Balai Pemasyarakatan Kelas I Malang</option>
-                                <option value="Balai Pemasyarakatan Kelas I Manado" class="bg-white">Balai Pemasyarakatan Kelas I Manado</option>
-                                <option value="Balai Pemasyarakatan Kelas I Manokwari" class="bg-white">Balai Pemasyarakatan Kelas I Manokwari</option>
-                                <option value="Balai Pemasyarakatan Kelas I Medan" class="bg-white">Balai Pemasyarakatan Kelas I Medan</option>
-                                <option value="Balai Pemasyarakatan Kelas I Padang" class="bg-white">Balai Pemasyarakatan Kelas I Padang</option>
-                                <option value="Balai Pemasyarakatan Kelas I Palangkaraya" class="bg-white">Balai Pemasyarakatan Kelas I Palangkaraya</option>
-                                <option value="Balai Pemasyarakatan Kelas I Palembang" class="bg-white">Balai Pemasyarakatan Kelas I Palembang</option>
-                                <option value="Balai Pemasyarakatan Kelas I Semarang" class="bg-white">Balai Pemasyarakatan Kelas I Semarang</option>
-                                <option value="Balai Pemasyarakatan Kelas I Surabaya" class="bg-white">Balai Pemasyarakatan Kelas I Surabaya</option>
-                                <option value="Balai Pemasyarakatan Kelas I Surakarta" class="bg-white">Balai Pemasyarakatan Kelas I Surakarta</option>
-                                <option value="Balai Pemasyarakatan Kelas I Tangerang" class="bg-white">Balai Pemasyarakatan Kelas I Tangerang</option>
-                                <option value="Balai Pemasyarakatan Kelas I Yogyakarta" class="bg-white">Balai Pemasyarakatan Kelas I Yogyakarta</option>
-                                <option value="Balai Pemasyarakatan Kelas II Ambon" class="bg-white">Balai Pemasyarakatan Kelas II Ambon</option>
-                                <option value="Balai Pemasyarakatan Kelas II Amuntai" class="bg-white">Balai Pemasyarakatan Kelas II Amuntai</option>
-                                <option value="Balai Pemasyarakatan Kelas II Balikpapan" class="bg-white">Balai Pemasyarakatan Kelas II Balikpapan</option>
-                                <option value="Balai Pemasyarakatan Kelas II Banda Aceh" class="bg-white">Balai Pemasyarakatan Kelas II Banda Aceh</option>
-                                <option value="Balai Pemasyarakatan Kelas II Bandar Lampung" class="bg-white">Balai Pemasyarakatan Kelas II Bandar Lampung</option>
-                                <option value="Balai Pemasyarakatan Kelas II Batulicin" class="bg-white">Balai Pemasyarakatan Kelas II Batulicin</option>
-                                <option value="Balai Pemasyarakatan Kelas II Bau-Bau" class="bg-white">Balai Pemasyarakatan Kelas II Bau-Bau</option>
-                                <option value="Balai Pemasyarakatan Kelas II Bekasi" class="bg-white">Balai Pemasyarakatan Kelas II Bekasi</option>
-                                <option value="Balai Pemasyarakatan Kelas II Bengkulu" class="bg-white">Balai Pemasyarakatan Kelas II Bengkulu</option>
-                                <option value="Balai Pemasyarakatan Kelas II Bogor" class="bg-white">Balai Pemasyarakatan Kelas II Bogor</option>
-                                <option value="Balai Pemasyarakatan Kelas II Bojonegoro" class="bg-white">Balai Pemasyarakatan Kelas II Bojonegoro</option>
-                                <option value="Balai Pemasyarakatan Kelas II Bukittinggi" class="bg-white">Balai Pemasyarakatan Kelas II Bukittinggi</option>
-                                <option value="Balai Pemasyarakatan Kelas II Ciangir" class="bg-white">Balai Pemasyarakatan Kelas II Ciangir</option>
-                                <option value="Balai Pemasyarakatan Kelas II Garut" class="bg-white">Balai Pemasyarakatan Kelas II Garut</option>
-                                <option value="Balai Pemasyarakatan Kelas II Gorontalo" class="bg-white">Balai Pemasyarakatan Kelas II Gorontalo</option>
-                                <option value="Balai Pemasyarakatan Kelas II Jambi" class="bg-white">Balai Pemasyarakatan Kelas II Jambi</option>
-                                <option value="Balai Pemasyarakatan Kelas II Jember" class="bg-white">Balai Pemasyarakatan Kelas II Jember</option>
-                                <option value="Balai Pemasyarakatan Kelas II Karangasem" class="bg-white">Balai Pemasyarakatan Kelas II Karangasem</option>
-                                <option value="Balai Pemasyarakatan Kelas II Kediri" class="bg-white">Balai Pemasyarakatan Kelas II Kediri</option>
-                                <option value="Balai Pemasyarakatan Kelas II Kendari" class="bg-white">Balai Pemasyarakatan Kelas II Kendari</option>
-                                <option value="Balai Pemasyarakatan Kelas II Klaten" class="bg-white">Balai Pemasyarakatan Kelas II Klaten</option>
-                                <option value="Balai Pemasyarakatan Kelas II Kotabumi" class="bg-white">Balai Pemasyarakatan Kelas II Kotabumi</option>
-                                <option value="Balai Pemasyarakatan Kelas II Kupang" class="bg-white">Balai Pemasyarakatan Kelas II Kupang</option>
-                                <option value="Balai Pemasyarakatan Kelas II Kutacane" class="bg-white">Balai Pemasyarakatan Kelas II Kutacane</option>
-                                <option value="Balai Pemasyarakatan Kelas II Lahat" class="bg-white">Balai Pemasyarakatan Kelas II Lahat</option>
-                                <option value="Balai Pemasyarakatan Kelas II Lhokseumawe" class="bg-white">Balai Pemasyarakatan Kelas II Lhokseumawe</option>
-                                <option value="Balai Pemasyarakatan Kelas II Luwuk" class="bg-white">Balai Pemasyarakatan Kelas II Luwuk</option>
-                                <option value="Balai Pemasyarakatan Kelas II Madiun" class="bg-white">Balai Pemasyarakatan Kelas II Madiun</option>
-                                <option value="Balai Pemasyarakatan Kelas II Magelang" class="bg-white">Balai Pemasyarakatan Kelas II Magelang</option>
-                                <option value="Balai Pemasyarakatan Kelas II Mataram" class="bg-white">Balai Pemasyarakatan Kelas II Mataram</option>
-                                <option value="Balai Pemasyarakatan Kelas II Metro" class="bg-white">Balai Pemasyarakatan Kelas II Metro</option>
-                                <option value="Balai Pemasyarakatan Kelas II Muara Bungo" class="bg-white">Balai Pemasyarakatan Kelas II Muara Bungo</option>
-                                <option value="Balai Pemasyarakatan Kelas II Muara Tewe" class="bg-white">Balai Pemasyarakatan Kelas II Muara Tewe</option>
-                                <option value="Balai Pemasyarakatan Kelas II Musi Rawas Utara" class="bg-white">Balai Pemasyarakatan Kelas II Musi Rawas Utara</option>
-                                <option value="Balai Pemasyarakatan Kelas II Nagan Raya" class="bg-white">Balai Pemasyarakatan Kelas II Nagan Raya</option>
-                                <option value="Balai Pemasyarakatan Kelas II Nusakambangan" class="bg-white">Balai Pemasyarakatan Kelas II Nusakambangan</option>
-                                <option value="Balai Pemasyarakatan Kelas II Ogan Komering Ulu Induk" class="bg-white">Balai Pemasyarakatan Kelas II Ogan Komering Ulu Induk</option>
-                                <option value="Balai Pemasyarakatan Kelas II Palopo" class="bg-white">Balai Pemasyarakatan Kelas II Palopo</option>
-                                <option value="Balai Pemasyarakatan Kelas II Palu" class="bg-white">Balai Pemasyarakatan Kelas II Palu</option>
-                                <option value="Balai Pemasyarakatan Kelas II Pamekasan" class="bg-white">Balai Pemasyarakatan Kelas II Pamekasan</option>
-                                <option value="Balai Pemasyarakatan Kelas II Pangkal Pinang" class="bg-white">Balai Pemasyarakatan Kelas II Pangkal Pinang</option>
-                                <option value="Balai Pemasyarakatan Kelas II Pangkalan Bun" class="bg-white">Balai Pemasyarakatan Kelas II Pangkalan Bun</option>
-                                <option value="Balai Pemasyarakatan Kelas II Pati" class="bg-white">Balai Pemasyarakatan Kelas II Pati</option>
-                                <option value="Balai Pemasyarakatan Kelas II Pekalongan" class="bg-white">Balai Pemasyarakatan Kelas II Pekalongan</option>
-                                <option value="Balai Pemasyarakatan Kelas II Pekanbaru" class="bg-white">Balai Pemasyarakatan Kelas II Pekanbaru</option>
-                                <option value="Balai Pemasyarakatan Kelas II Polewali" class="bg-white">Balai Pemasyarakatan Kelas II Polewali</option>
-                                <option value="Balai Pemasyarakatan Kelas II Pontianak" class="bg-white">Balai Pemasyarakatan Kelas II Pontianak</option>
-                                <option value="Balai Pemasyarakatan Kelas II Pringsemu" class="bg-white">Balai Pemasyarakatan Kelas II Pringsemu</option>
-                                <option value="Balai Pemasyarakatan Kelas II Purwokerto" class="bg-white">Balai Pemasyarakatan Kelas II Purwokerto</option>
-                                <option value="Balai Pemasyarakatan Kelas II Samarinda" class="bg-white">Balai Pemasyarakatan Kelas II Samarinda</option>
-                                <option value="Balai Pemasyarakatan Kelas II Sambas" class="bg-white">Balai Pemasyarakatan Kelas II Sambas</option>
-                                <option value="Balai Pemasyarakatan Kelas II Sampit" class="bg-white">Balai Pemasyarakatan Kelas II Sampit</option>
-                                <option value="Balai Pemasyarakatan Kelas II Saumlaki" class="bg-white">Balai Pemasyarakatan Kelas II Saumlaki</option>
-                                <option value="Balai Pemasyarakatan Kelas II Serang" class="bg-white">Balai Pemasyarakatan Kelas II Serang</option>
-                                <option value="Balai Pemasyarakatan Kelas II Sibolga" class="bg-white">Balai Pemasyarakatan Kelas II Sibolga</option>
-                                <option value="Balai Pemasyarakatan Kelas II Sintang" class="bg-white">Balai Pemasyarakatan Kelas II Sintang</option>
-                                <option value="Balai Pemasyarakatan Kelas II Soasio" class="bg-white">Balai Pemasyarakatan Kelas II Soasio</option>
-                                <option value="Balai Pemasyarakatan Kelas II Sorong" class="bg-white">Balai Pemasyarakatan Kelas II Sorong</option>
-                                <option value="Balai Pemasyarakatan Kelas II Subang" class="bg-white">Balai Pemasyarakatan Kelas II Subang</option>
-                                <option value="Balai Pemasyarakatan Kelas II Sumbawa Besar" class="bg-white">Balai Pemasyarakatan Kelas II Sumbawa Besar</option>
-                                <option value="Balai Pemasyarakatan Kelas II Tanjung Pinang" class="bg-white">Balai Pemasyarakatan Kelas II Tanjung Pinang</option>
-                                <option value="Balai Pemasyarakatan Kelas II Tarakan" class="bg-white">Balai Pemasyarakatan Kelas II Tarakan</option>
-                                <option value="Balai Pemasyarakatan Kelas II Ternate" class="bg-white">Balai Pemasyarakatan Kelas II Ternate</option>
-                                <option value="Balai Pemasyarakatan Kelas II Waikabubak" class="bg-white">Balai Pemasyarakatan Kelas II Waikabubak</option>
-                                <option value="Balai Pemasyarakatan Kelas II Watampone" class="bg-white">Balai Pemasyarakatan Kelas II Watampone</option>
-                                <option value="Balai Pemasyarakatan Kelas II Wonosari" class="bg-white">Balai Pemasyarakatan Kelas II Wonosari</option>
-                                <option value="Balai Pemasyarakatan Kelas III Fakfak" class="bg-white">Balai Pemasyarakatan Kelas III Fakfak</option>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Jabatan PK</label>
+                            <select id="editJabatan" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-xs text-slate-800 font-medium">
+                                <option value="">-- Pilih Jabatan PK --</option>
+                                <option value="Pembimbing Kemasyarakatan Ahli Madya">Pembimbing Kemasyarakatan Ahli Madya</option>
+                                <option value="Pembimbing Kemasyarakatan Ahli Muda">Pembimbing Kemasyarakatan Ahli Muda</option>
+                                <option value="Pembimbing Kemasyarakatan Ahli Pertama">Pembimbing Kemasyarakatan Ahli Pertama</option>
+                                <option value="Asisten Pembimbing Kemasyarakatan Penyelia">Asisten Pembimbing Kemasyarakatan Penyelia</option>
+                                <option value="Asisten Pembimbing Kemasyarakatan Mahir">Asisten Pembimbing Kemasyarakatan Mahir</option>
+                                <option value="Asisten Pembimbing Kemasyarakatan Terampil">Asisten Pembimbing Kemasyarakatan Terampil</option>
                             </select>
                         </div>
-                    </div>
 
-                    <!-- Ubah Username -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">Username Login</label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                                <i class="fa-solid fa-user"></i>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Unit Kerja</label>
+                            <input type="text" id="editUnit" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-xs text-slate-800" placeholder="Balai Pemasyarakatan...">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Username Login</label>
+                                <input type="text" id="editUsername" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-xs text-slate-800" placeholder="username">
                             </div>
-                            <input type="text" id="editUsername" required class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-sm text-slate-800 placeholder-slate-400 transition" placeholder="Username (tanpa spasi)">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Kata Sandi Baru</label>
+                                <input type="password" id="editPassword" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-xs text-slate-800" placeholder="Kosongkan jika tetap">
+                            </div>
                         </div>
                     </div>
 
-                    <div class="w-full border-t border-slate-200 my-4"></div>
-
-                    <!-- Ubah Password -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">Kata Sandi Baru</label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                                <i class="fa-solid fa-lock"></i>
+                    <!-- KOLOM KANAN: SPESIMEN TANDA TANGAN -->
+                    <div class="flex flex-col justify-between bg-slate-50/90 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-signature text-blue-600"></i> Spesimen Tanda Tangan
+                                </label>
+                                <div class="flex rounded-lg bg-slate-200/80 p-0.5 text-[10px] font-bold">
+                                    <button type="button" id="tabTtdCoret" onclick="setModeTtdProfil('coret')" class="px-2.5 py-1 rounded-md bg-white text-blue-700 shadow-sm transition">Coret</button>
+                                    <button type="button" id="tabTtdUpload" onclick="setModeTtdProfil('upload')" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-800 transition">Unggah Foto</button>
+                                </div>
                             </div>
-                            <input type="password" id="editPassword" class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none text-sm text-slate-800 placeholder-slate-400 transition" placeholder="Kosongkan jika tidak diubah">
-                        </div>
-                        <p class="text-[10px] text-slate-500 mt-1.5"><i class="fa-solid fa-circle-exclamation text-amber-500 mr-1"></i>Isi hanya jika Anda ingin mengubah kata sandi.</p>
-                    </div>
 
-                    <div class="pt-6 flex gap-3">
-                        <button type="button" onclick="tutupModalProfil()" class="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200 transition text-sm">Batal</button>
-                        <button type="submit" class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-[0_4px_15px_rgba(37,99,235,0.3)] text-sm flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-floppy-disk"></i> Simpan Data
-                        </button>
+                            <!-- MODE 1: CORET DI LAYAR -->
+                            <div id="panelTtdCoret" class="space-y-2">
+                                <div class="relative w-full h-44 bg-white border-2 border-dashed border-slate-300 rounded-xl overflow-hidden touch-none">
+                                    <canvas id="canvasTtdProfil" class="w-full h-full cursor-crosshair"></canvas>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <button type="button" onclick="bersihkanCanvasTtdProfil()" class="px-2.5 py-1 text-[11px] font-bold text-slate-600 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg">
+                                        <i class="fa-solid fa-eraser mr-1"></i>Bersihkan
+                                    </button>
+                                    <button type="button" onclick="pakaiTtdDariCanvas()" class="px-3 py-1 text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm">
+                                        <i class="fa-solid fa-check mr-1"></i>Jadikan Spesimen
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- MODE 2: UNGGAH FOTO & EKSTRAK TTD TRANSPARAN -->
+                            <div id="panelTtdUpload" class="hidden space-y-2">
+                                <div onclick="document.getElementById('inputFotoTtd').click()" class="w-full h-32 bg-white border-2 border-dashed border-blue-300 hover:border-blue-500 rounded-xl flex flex-col items-center justify-center cursor-pointer transition text-center px-3">
+                                    <i class="fa-solid fa-cloud-arrow-up text-blue-500 text-xl mb-1"></i>
+                                    <p class="text-[11px] font-bold text-slate-700">Klik untuk Unggah Foto Tanda Tangan</p>
+                                    <p class="text-[10px] text-slate-400">Latar kertas putih otomatis dihapus &amp; diekstrak</p>
+                                </div>
+                                <input type="file" id="inputFotoTtd" accept="image/*" class="hidden" onchange="prosesUploadFotoTtd(event)">
+                                <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                                    <span class="text-[10px] font-bold text-slate-500 whitespace-nowrap">Ketajaman Tinta:</span>
+                                    <input type="range" id="sliderTtdThreshold" min="15" max="120" value="45" oninput="reEkstrakFotoTtd()" class="w-full accent-blue-600 h-1.5 cursor-pointer">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PRATINJAU SPESIMEN AKTIF -->
+                        <div class="pt-2 border-t border-slate-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Spesimen Aktif (Otomatis di Semua Form)</span>
+                                <button type="button" onclick="hapusSpesimenTtd()" class="text-[10px] font-bold text-red-600 hover:text-red-700">Hapus</button>
+                            </div>
+                            <div class="w-full h-28 rounded-xl border border-slate-200 bg-white flex items-center justify-center overflow-hidden p-2" style="background-image: radial-gradient(#e2e8f0 1px, transparent 1px); background-size: 10px 10px;">
+                                <span id="placeholderTtdSpesimen" class="text-[11px] text-slate-400 italic">Belum ada spesimen tanda tangan</span>
+                                <img id="previewTtdSpesimen" src="" alt="Spesimen TTD" class="hidden max-h-24 max-w-full object-contain">
+                            </div>
+                        </div>
                     </div>
-                </form>
-            </div>
+                </div>
+
+                <!-- TOMBOL AKSI FOOTER (PRESISI TANPA SCROLL) -->
+                <div class="flex items-center justify-end gap-2.5 pt-4 mt-4 border-t border-slate-200">
+                    <button type="button" onclick="tutupModalProfil()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-300 transition">Batal</button>
+                    <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-[0_4px_12px_rgba(37,99,235,0.3)] transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Data
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1463,7 +1489,8 @@
             'kriminogenik': 'Daftar Asesmen Kriminogenik',
             'perawatan': 'Daftar Asesmen Perawatan',
             'ispn': 'Daftar Asesmen Penempatan Narapidana (ISPN)',
-            'rri-anak': 'Daftar Asesmen RRI Anak'
+            'rri-anak': 'Daftar Asesmen RRI Anak',
+            'krim-anak': 'Daftar Asesmen Kriminogenik Anak'
         };
 
         let dataRRIUtuh = [];
@@ -1476,7 +1503,12 @@
         let dataIspnTampil = [];
         let dataRriAnakUtuh = [];
         let dataRriAnakTampil = [];
+        let dataKrimAnakUtuh = [];
+        let dataKrimAnakTampil = [];
         let base64AvatarBaru = null;
+        let base64TtdSpesimen = '';
+        let padTtdProfil = null;
+        let rawImgUploadTtd = null;
         let currentPetugasId = null;
         let currentNamaPetugas = "Petugas Bapas";
 
@@ -1609,6 +1641,7 @@
             setText('cardSubPK4', `PK: ${currentNamaPetugas}`);
             setText('cardSubPK5', `PK: ${currentNamaPetugas}`);
             setText('cardSubPK6', `PK: ${currentNamaPetugas}`);
+            setText('cardSubPK7', `PK: ${currentNamaPetugas}`);
             setText('infoBoxPKName', currentNamaPetugas);
         }
 
@@ -1673,15 +1706,33 @@
             if(userMeta.unit_kerja) {
                 document.getElementById('editUnit').value = userMeta.unit_kerja;
             }
+            if(userMeta.jabatan) {
+                const selJab = document.getElementById('editJabatan');
+                if (selJab) {
+                    const hasOpt = Array.from(selJab.options).some(o => o.value === userMeta.jabatan);
+                    if (!hasOpt) {
+                        const opt = document.createElement('option');
+                        opt.value = userMeta.jabatan; opt.text = userMeta.jabatan;
+                        selJab.appendChild(opt);
+                    }
+                    selJab.value = userMeta.jabatan;
+                }
+            }
+            if(userMeta.ttd_spesimen) {
+                base64TtdSpesimen = userMeta.ttd_spesimen;
+                try { localStorage.setItem('silimbat_ttd_spesimen', base64TtdSpesimen); } catch(e) {}
+                tampilkanPreviewSpesimenTtd();
+            }
 
             loadDataRRI();
             loadDataPerawatan();
             loadDataIspn();
             loadDataRriAnak();
+            loadDataKrimAnak();
 
             const urlParams = new URLSearchParams(window.location.search);
             const tabParam = urlParams.get('tab');
-            if (tabParam && ['dashboard', 'rri', 'rri-anak', 'kriminogenik', 'perawatan', 'ispn'].includes(tabParam)) {
+            if (tabParam && ['dashboard', 'rri', 'rri-anak', 'kriminogenik', 'krim-anak', 'perawatan', 'ispn'].includes(tabParam)) {
                 bukaHalaman(tabParam);
             }
         }
@@ -1691,12 +1742,12 @@
             document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
             
             document.querySelectorAll('aside nav button').forEach(btn => {
-                btn.classList.remove('bg-blue-600', 'bg-teal-600', 'bg-indigo-600', 'bg-amber-600', 'text-white', 'font-bold', 'shadow-[0_4px_15px_rgba(37,99,235,0.3)]', 'shadow-[0_4px_15px_rgba(13,148,136,0.3)]', 'shadow-[0_4px_15px_rgba(79,70,229,0.3)]', 'shadow-[0_4px_15px_rgba(217,119,6,0.3)]');
+                btn.classList.remove('bg-blue-600', 'bg-teal-600', 'bg-indigo-600', 'bg-amber-600', 'bg-fuchsia-600', 'text-white', 'font-bold', 'shadow-[0_4px_15px_rgba(37,99,235,0.3)]', 'shadow-[0_4px_15px_rgba(13,148,136,0.3)]', 'shadow-[0_4px_15px_rgba(79,70,229,0.3)]', 'shadow-[0_4px_15px_rgba(217,119,6,0.3)]', 'shadow-[0_4px_15px_rgba(192,38,211,0.3)]');
                 btn.classList.add('text-slate-600');
             });
             document.querySelectorAll('#bottom-nav button').forEach(btn => {
                 if(!btn.classList.contains('hover:text-red-600')) { 
-                    btn.classList.remove('text-blue-600', 'text-teal-600', 'text-indigo-600', 'text-amber-600');
+                    btn.classList.remove('text-blue-600', 'text-teal-600', 'text-indigo-600', 'text-amber-600', 'text-fuchsia-600');
                     btn.classList.add('text-slate-500');
                 }
             });
@@ -1707,21 +1758,22 @@
             const isPerawatan = pageId === 'perawatan';
             const isIspn = pageId === 'ispn';
             const isRriAnak = pageId === 'rri-anak';
+            const isKrimAnak = pageId === 'krim-anak';
             const activeDesktopBtn = document.getElementById('nav-desktop-' + pageId);
             if(activeDesktopBtn) {
                 activeDesktopBtn.classList.remove('text-slate-600');
                 activeDesktopBtn.classList.add(
-                    isPerawatan ? 'bg-teal-600' : (isIspn ? 'bg-indigo-600' : (isRriAnak ? 'bg-amber-600' : 'bg-blue-600')),
+                    isPerawatan ? 'bg-teal-600' : (isIspn ? 'bg-indigo-600' : (isRriAnak ? 'bg-amber-600' : (isKrimAnak ? 'bg-fuchsia-600' : 'bg-blue-600'))),
                     'text-white',
                     'font-bold',
-                    isPerawatan ? 'shadow-[0_4px_15px_rgba(13,148,136,0.3)]' : (isIspn ? 'shadow-[0_4px_15px_rgba(79,70,229,0.3)]' : (isRriAnak ? 'shadow-[0_4px_15px_rgba(217,119,6,0.3)]' : 'shadow-[0_4px_15px_rgba(37,99,235,0.3)]'))
+                    isPerawatan ? 'shadow-[0_4px_15px_rgba(13,148,136,0.3)]' : (isIspn ? 'shadow-[0_4px_15px_rgba(79,70,229,0.3)]' : (isRriAnak ? 'shadow-[0_4px_15px_rgba(217,119,6,0.3)]' : (isKrimAnak ? 'shadow-[0_4px_15px_rgba(192,38,211,0.3)]' : 'shadow-[0_4px_15px_rgba(37,99,235,0.3)]')))
                 );
             }
 
             const activeMobileBtn = document.getElementById('nav-mobile-' + pageId);
             if(activeMobileBtn) {
                 activeMobileBtn.classList.remove('text-slate-500');
-                activeMobileBtn.classList.add(isPerawatan ? 'text-teal-600' : (isIspn ? 'text-indigo-600' : (isRriAnak ? 'text-amber-600' : 'text-blue-600')));
+                activeMobileBtn.classList.add(isPerawatan ? 'text-teal-600' : (isIspn ? 'text-indigo-600' : (isRriAnak ? 'text-amber-600' : (isKrimAnak ? 'text-fuchsia-600' : 'text-blue-600'))));
             }
 
             document.getElementById('headerTitle').innerText = pageTitles[pageId] || 'SILIMBAT';
@@ -1737,7 +1789,176 @@
         // ==========================================
         function bukaModalProfil() {
             document.getElementById('modalProfil').classList.remove('hidden');
-            document.getElementById('editPassword').value = ''; 
+            document.getElementById('editPassword').value = '';
+            tampilkanPreviewSpesimenTtd();
+            setTimeout(() => initCanvasTtdProfil(), 80);
+        }
+
+        function initCanvasTtdProfil() {
+            const c = document.getElementById('canvasTtdProfil');
+            if (!c || typeof SignaturePad === 'undefined') return;
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            c.width = Math.max(c.offsetWidth, 280) * ratio;
+            c.height = Math.max(c.offsetHeight, 120) * ratio;
+            c.getContext('2d').scale(ratio, ratio);
+            padTtdProfil = new SignaturePad(c, { penColor: '#0f172a', minWidth: 1, maxWidth: 2.3 });
+        }
+
+        function setModeTtdProfil(mode) {
+            const isCoret = mode === 'coret';
+            document.getElementById('panelTtdCoret').classList.toggle('hidden', !isCoret);
+            document.getElementById('panelTtdUpload').classList.toggle('hidden', isCoret);
+            document.getElementById('tabTtdCoret').className = isCoret
+                ? 'px-2.5 py-1 rounded-md bg-white text-blue-700 shadow-sm transition'
+                : 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-800 transition';
+            document.getElementById('tabTtdUpload').className = !isCoret
+                ? 'px-2.5 py-1 rounded-md bg-white text-blue-700 shadow-sm transition'
+                : 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-800 transition';
+            if (isCoret) setTimeout(() => initCanvasTtdProfil(), 50);
+        }
+
+        function bersihkanCanvasTtdProfil() {
+            if (padTtdProfil) padTtdProfil.clear();
+        }
+
+        function trimAndScaleSignatureCanvas(srcCanvas) {
+            const w = srcCanvas.width, h = srcCanvas.height;
+            const ctx = srcCanvas.getContext('2d');
+            const imgData = ctx.getImageData(0, 0, w, h).data;
+            let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const aVal = imgData[(y * w + x) * 4 + 3];
+                    if (aVal > 20) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                        found = true;
+                    }
+                }
+            }
+            if (!found) return '';
+            const pad = 8;
+            minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+            maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+            const cropW = maxX - minX + 1, cropH = maxY - minY + 1;
+            const maxW = 360, maxH = 140;
+            const scale = Math.min(1, maxW / cropW, maxH / cropH);
+            const out = document.createElement('canvas');
+            out.width = Math.max(1, Math.round(cropW * scale));
+            out.height = Math.max(1, Math.round(cropH * scale));
+            out.getContext('2d').drawImage(srcCanvas, minX, minY, cropW, cropH, 0, 0, out.width, out.height);
+            return out.toDataURL('image/png');
+        }
+
+        function pakaiTtdDariCanvas() {
+            if (!padTtdProfil || padTtdProfil.isEmpty()) {
+                Swal.fire({ ...swalLightTheme, icon: 'warning', title: 'Belum Ada Coretan', text: 'Silakan coret tanda tangan Anda pada kotak terlebih dahulu.' });
+                return;
+            }
+            base64TtdSpesimen = trimAndScaleSignatureCanvas(document.getElementById('canvasTtdProfil'));
+            tampilkanPreviewSpesimenTtd();
+        }
+
+        function prosesUploadFotoTtd(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    rawImgUploadTtd = img;
+                    reEkstrakFotoTtd();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function reEkstrakFotoTtd() {
+            if (!rawImgUploadTtd) return;
+            const sensitivitas = parseInt(document.getElementById('sliderTtdThreshold')?.value || '45', 10);
+            const maxDim = 700;
+            const scale = Math.min(1, maxDim / rawImgUploadTtd.width, maxDim / rawImgUploadTtd.height);
+            const w = Math.max(1, Math.round(rawImgUploadTtd.width * scale));
+            const h = Math.max(1, Math.round(rawImgUploadTtd.height * scale));
+            const tmp = document.createElement('canvas');
+            tmp.width = w; tmp.height = h;
+            const ctx = tmp.getContext('2d');
+            ctx.drawImage(rawImgUploadTtd, 0, 0, w, h);
+            const imageData = ctx.getImageData(0, 0, w, h);
+            const d = imageData.data;
+
+            // 1. Cek apakah gambar PNG sudah punya latar transparan
+            let transparentCount = 0;
+            const totalPixels = w * h;
+            for (let i = 3; i < d.length; i += 4) {
+                if (d[i] < 240) transparentCount++;
+            }
+            const alreadyTransparent = (transparentCount / totalPixels) > 0.10;
+
+            if (alreadyTransparent) {
+                // Pertahankan transparansi asli, pertajam warna goresan menjadi tinta gelap rapi
+                for (let i = 0; i < d.length; i += 4) {
+                    if (d[i + 3] < 20) {
+                        d[i + 3] = 0;
+                    } else {
+                        d[i] = 15; d[i + 1] = 23; d[i + 2] = 42;
+                        d[i + 3] = Math.min(255, Math.round(d[i + 3] * 1.25));
+                    }
+                }
+            } else {
+                // 2. Foto kertas / latar solid: deteksi kecerahan latar belakang dari pinggir gambar
+                const borderLums = [];
+                for (let x = 0; x < w; x += Math.max(1, Math.floor(w / 40))) {
+                    for (const y of [0, 1, h - 2, h - 1]) {
+                        const idx = (Math.max(0, Math.min(h - 1, y)) * w + x) * 4;
+                        borderLums.push(0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2]);
+                    }
+                }
+                borderLums.sort((a, b) => a - b);
+                const bgLum = borderLums[Math.floor(borderLums.length * 0.6)] || 240;
+                const isDarkBg = bgLum < 110;
+
+                for (let i = 0; i < d.length; i += 4) {
+                    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    const diff = isDarkBg ? (lum - bgLum) : (bgLum - lum);
+                    if (diff < sensitivitas) {
+                        d[i + 3] = 0; // Hapus latar belakang
+                    } else {
+                        const alpha = Math.min(255, Math.round(((diff - sensitivitas) / Math.max(25, 110 - sensitivitas * 0.5)) * 255 * 1.6));
+                        d[i] = 15; d[i + 1] = 23; d[i + 2] = 42;
+                        d[i + 3] = Math.max(180, alpha);
+                    }
+                }
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            base64TtdSpesimen = trimAndScaleSignatureCanvas(tmp);
+            tampilkanPreviewSpesimenTtd();
+        }
+
+        function hapusSpesimenTtd() {
+            base64TtdSpesimen = '';
+            rawImgUploadTtd = null;
+            if (padTtdProfil) padTtdProfil.clear();
+            tampilkanPreviewSpesimenTtd();
+        }
+
+        function tampilkanPreviewSpesimenTtd() {
+            const img = document.getElementById('previewTtdSpesimen');
+            const ph = document.getElementById('placeholderTtdSpesimen');
+            if (!img || !ph) return;
+            if (base64TtdSpesimen) {
+                img.src = base64TtdSpesimen;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+            }
         }
 
         function tutupModalProfil() {
@@ -1811,6 +2032,11 @@
                 }
 
                 if (base64AvatarBaru) updatePayload.data.avatar_base64 = base64AvatarBaru;
+                if (!base64TtdSpesimen && padTtdProfil && !padTtdProfil.isEmpty()) {
+                    base64TtdSpesimen = trimAndScaleSignatureCanvas(document.getElementById('canvasTtdProfil'));
+                }
+                updatePayload.data.ttd_spesimen = base64TtdSpesimen || '';
+                try { localStorage.setItem('silimbat_ttd_spesimen', base64TtdSpesimen || ''); } catch(e) {}
                 
                 if (passBaru.trim().length > 0) {
                     if (passBaru.length < 6) throw new Error("Kata sandi minimal 6 karakter.");
@@ -4246,8 +4472,228 @@
             }
         }
     
+    
+        // ==========================================
+        // MODUL ASESMEN KRIMINOGENIK ANAK
+        // ==========================================
+        const ASPEK_KRIM_ANAK = [{"kode": "A", "no": 1, "id": "sec-aspek-a", "nama": "Pendidikan dan Pekerjaan/Latihan Kerja", "nama_singkat": "Pendidikan/Pekerjaan", "skala": {"rendah": [0, 3], "sedang": [4, 8], "tinggi": [9, 11]}, "indikator": [{"no": 1, "key": "j1", "teks": "Tidak menyelesaikan pendidikan akhir"}, {"no": 2, "key": "j2", "teks": "Tidak mengeyam bangku sekolah"}, {"no": 3, "key": "j3", "teks": "Tidak mampu menulis/membaca"}, {"no": 4, "key": "j4", "teks": "Tidak memiliki keterampilan"}, {"no": 5, "key": "j5", "teks": "Pernah di-skors atau dikeluarkan dari sekolah karena alasan tidak disiplin, setidaknya 1 (satu) kali"}, {"no": 6, "key": "j6", "teks": "Sudah tidak banyak aktivitas selama lebih dari 12 bulan"}, {"no": 7, "key": "j7", "teks": "Tidak aktif ketika di masyarakat/sekolah (lebih 50% waktunya tidak banyak memiliki aktivitas yang positif)"}, {"no": 8, "key": "j8", "teks": "Kesulitan mencari pekerjaan atau mempertahankan pekerjaan"}, {"no": 9, "key": "j9", "teks": "Tidak akur dengan atasan/guru di tempat kerja/sekolah"}, {"no": 10, "key": "j10", "teks": "Tidak akur dengan sesama teman kerja/murid"}, {"no": 11, "key": "j11", "teks": "Prestasi yang buruk di sekolah/tempat kerja"}], "rekomendasi_groups": [{"key": "rek_a1", "judul": "Rekomendasi Pendidikan & Pekerjaan (Indikator 1–3)", "opsi": ["Mengupayakan sekolah formal dan non formal untuk yang tidak pernah sekolah (belum mengenal baca tulis)", "Mengupayakan bagi Anak yang putus sekolah karena harus menjalani masa hukuman untuk tetap dapat melanjutkan sekolahnya, minimal ke jenjang terakhir saat pendidikan anak tersebut terhenti (jika berhenti dikelas 1 SMP, maka pihak LPKA mengupayakan agar Anak dapat menamatkan pendidikannya minimal sampai tingkat SMP)", "Mengundang lembaga-lembaga belajar untuk datang ke LPKA/LPAS memberikan pendidikan CALISTUNG (BACA TULIS HITUNG) (beberapa lembaga memiliki program/dana CSR, lebih baik dengan melakukan MoU) dan bisa juga mengajari pegawai LPKA/LPAS bagaimana mengajar yang baik dan benar", "Mengundang yayasan-yayasan sosial untuk datang memberikan pelayanan CALISTUNG, termasuk lembaga-lembaga keagamaan, yang bisa datang diakhir minggu", "Menawarkan kepada universitas-universitas setempat untuk melakukan KKN Tematik di LPKA/LPAS (Program KKN yang tidak perlu menginap/tinggal di Lokasi KKN) dengan tema PENDIDIKAN", "Mempersiapkan tenaga/pegawai LPKA/LPAS yang mampu mengajarkan CALISTUNG DASAR bagi Anak yang tidak mampu membaca/menulis", "Menyusun proposal bantuan untuk pengadaan kelas, tutor dan sarana prasarana CALISTUNG"]}, {"key": "rek_a2", "judul": "Rekomendasi Pendidikan & Pekerjaan (Indikator 4–6)", "opsi": ["Memetakan minat, ketertarikan, bakat Anak dan kemudian memfasilitasi minat dan bakat tersebut agar menjadi sebuah modal/skill dasar (melukis, musik, menggambar, pertukangan, sablon, desain, komputer, elektronik) agar dapat dikembangkan oleh Anak saat bebas nanti", "Mendidik, menanamkan nilai-nilai kedisiplinan dan tanggung jawab selama Anak dibina di LPKA/LPAS melalui kegiatan-kegiatan yang memberlakukan reward dan punishment sehingga pemahaman akan pentingnya disiplin diri dan tanggung jawab akan muncul pada diri Anak"]}, {"key": "rek_a3", "judul": "Rekomendasi Pendidikan & Pekerjaan (Indikator 7–9)", "opsi": ["Mengajarkan dan mendorong Anak tentang inovasi dan kreativitas sehingga dapat mengurangi Anak dari minimnya aktivitas saat sudah bebas", "Belajar untuk menjadi pemimpin dan dipimpin, melalui aktivitas-aktivitas pembinaan di LPKA/LPAS. Misal, dibentuk kelompok Piket, ada yang menjadi ketua, yang berhak menentukan giliran/penjadwalan. Situasi tersebut dirotasi agar semua Anak merasakan bekerja didalam sebuah kelompok, dipimpin dan memimpin. Tegaskan juga tentang hak, kewajiban dan tanggung jawab yang harus diemban Anak saat menjadi pemimpin dan yang dipimpin, sehingga dapat tertanam pada diri Anak dan membentuk Anak yang mengenal komitmen dan konsekuensi dari setiap hal yang dilakukannya.", "Berikan ruang dan kesempatan pada Anak untuk berproses dalam kelompok tugas tersebut, petugas hanya memantau dan memastikan tidak ada Anak yang dominan, semena-mena dan tidak ada Anak yang tidak melibatkan diri atau sengaja tidak dilibatkan.", "Dalam aktivitas/tugas Anak, memberlakukan reward dan punishment terkadang ada baiknya juga, sehingga Anak dapat belajar mengenai tanggung jawab, konsekuensi dari tindakannya serta komitmen."]}, {"key": "rek_a4", "judul": "Rekomendasi Pendidikan & Pekerjaan (Indikator 10–11)", "opsi": ["Belajar bersosialisasi, bergaul, bekerja sama melalui aktivitas-aktivitas yang membutuhkan team work (biasanya yang sudah dilakukan, piket bersih-bersih, memasak, kesenian dan rekreasi)", "Melatih Anak agar memiliki rasa memiliki dan kebersamaan, dimulai dari hal-hal kecil didalam kamar Anak. Sebagai contoh, diadakan perlombaan menghias dan membersihkan masing-masing kamar. Anak dalam satu kamar yang sama, didorong untuk bersama-sama membersihkan dan memperindah kamarnya secara bersama-sama, masing-masing Anak harus memberikan kontribusi nyata (mewarnai, melukis, mengecat tembok, melapisi, menempel, mengikis kotoran dll) lalu diadakan penilaian, dan masing-masing Anak harus menceritakan kontribusi positif dari teman temannya, maka Anak akan berusaha mencari hal positif dari teman-temannya, dan sifat-sifat individualis tiap-tiap Anak pun perlahan berkurang karena adanya satu tujuan bersama"]}]}, {"kode": "B", "no": 2, "id": "sec-aspek-b", "nama": "Penyalahgunaan Alkohol, Narkoba, dan Zat Adiktif Lainnya", "nama_singkat": "Alkohol & Narkoba", "skala": {"rendah": [0, 1], "sedang": [2, 2], "tinggi": [3, 4]}, "indikator": [{"no": 12, "key": "j12", "teks": "Penggunaan Narkoba, alkohol dan zat adiktif lainnya menyebabkan masalah dalam keluarga"}, {"no": 13, "key": "j13", "teks": "Penggunaan Narkoba, alkohol dan zat adiktif lainnya menyebabkan masalah di lingkungan pergaulan, sekolah atau tempat kerja"}, {"no": 14, "key": "j14", "teks": "Apakah Anak memiliki sejarah “penyalahgunaan obat-obatan, alkohol dan zat adiktif lainnya” dalam jangka panjang, atau di masa lalu"}, {"no": 15, "key": "j15", "teks": "Narkoba, alkohol dan zat adiktif lainnya menyebabkan masalah medis bagi Anak"}], "rekomendasi_groups": [{"key": "rek_b", "judul": "Rekomendasi Penyalahgunaan Alkohol, Narkoba & Zat Adiktif Lainnya", "opsi": ["Memberi perhatian lebih dan merangkul Anak yang diduga memiliki sejarah riwayat penggunaan narkoba (sebagai bentuk perhatian dan menciptakan kehangatan: hal yang biasanya tidak Anak dapatkan dari keluarga/rumah)", "Menciptakan kehangatan dan rasa percaya antara Anak dan petugas LPKA/LPAS juga penting untuk membuat Anak menjadi lebih terbuka (sebagai tahapan awal untuk melakukan pemulihan melalui konseling)", "Melakukan konseling untuk menumbuhkan rasa tanggung jawab dan komitmen pada Anak untuk berhenti menggunakan narkoba (idealnya ada petugas yang dilatih; biasanya dokter atau perawat untuk melakukan sesi konseling ini, sehingga Anak terpantau dan tercatat dalam masa-masa pemulihan dari ketergantungan narkoba)", "Karena ketersediaan narkoba yang terbatas selama berada di LPKA/LPAS, Anak juga akan berpikir untuk mencari alternatif lain sebagai substitusi, dalam tahap ini, pendampingan tersebut penting untuk dilakukan dengan memberikan kegiatan kegiatan atau aktivitas, agar Anak tidak mudah tergoda dan dapat melupakan keinginannya untuk menggunakan narkotika kembali", "Melakukan kerjasama dengan pihak terkait, baik pemerintah maupun swasta, terkait ketersediaan konselor, rehabilitasi sosial dan medis"]}]}, {"kode": "C", "no": 3, "id": "sec-aspek-c", "nama": "Keuangan dan Waktu Luang", "nama_singkat": "Keuangan & Waktu Luang", "skala": {"rendah": [0, 1], "sedang": [2, 4], "tinggi": [5, 6]}, "indikator": [{"no": 16, "key": "j16", "teks": "Orangtua/wali/keluarga tidak memiliki kemampuan finansial untuk memenuhi kebutuhan Anak"}, {"no": 17, "key": "j17", "teks": "Menjadi tulang punggung ekonomi keluarga"}, {"no": 18, "key": "j18", "teks": "Memiliki hutang pribadi saat ini"}, {"no": 19, "key": "j19", "teks": "Memiliki hutang keluarga yang dibebankan kepada Anak saat ini"}, {"no": 20, "key": "j20", "teks": "Anak tidak mengikuti kegiatan, organisasi yang terstruktur (yang legal)/kegiatan lain pada masa sebelum tindak pidana"}, {"no": 21, "key": "j21", "teks": "Anak memiliki terlalu banyak waktu luang di masyarakat"}], "rekomendasi_groups": [{"key": "rek_c", "judul": "Rekomendasi Aspek Keuangan dan Waktu Luang", "opsi": ["Memberikan perhatian terhadap Anak yang tidak pernah dibesuk, untuk mencari tahu latar belakang keluarganya serta keadaan ekonominya, sehingga petugas bisa memberi penekanan dan perhatian yang lebih pada Anak tersebut", "Mendorong Anak untuk terbuka, terutama terkait kondisi perekonomiannya", "Jika memungkinkan, memanggil orangtua/pihak keluarga Anak, untuk menjelaskan kondisi Anak yang berusaha mengambil peran tanggung jawab keluarga sehingga akhirnya melakukan pelanggaran hukum", "Menegaskan ke orangtua bahwa pemenuhan masalah ekonomi belum menjadi tugas dan tanggung jawab Anak, sehingga keluarga tidak boleh menuntut Anak untuk mencari uang", "Melatih Anak untuk menjadi kreatif, sehingga bisa menghasilkan sesuatu untuk dijual, sebagai contoh, mengundang Balai Latihan Kerja untuk datang memberikan pelatihan skill dasar (dengan melakukan asesmen terlebih dahulu, apa minat utama Anak di LPKA/LPAS tersebut, karena tentu saja tidak mungkin untuk memfasilitasi semua kesenangan, minat dan hobi setiap Anak)", "Jika Anak sudah memiliki skill dan menghasilkan sesuatu karya, secara berkala pihak LPKA/LPAS harus mencarikan media untuk Anak menunjukkan hasil kerja Mereka seperti mengikutsertakan Mereka ke acara pameran, perlombaan, penggalangan dana (selain untuk menghasilkan uang, hal ini penting untuk membuat Anak merasa dihargai dan diapresiasi, sebuah aspek psikologis yang sering tidak didapatkan oleh Anak yang berkonflik dengan hukum)", "Untuk Anak yang selalu menghabiskan waktu dengan cuma-cuma (nongkrong dll) penting untuk memberikan pemahaman bahwa lingkungan yang buruk akan membentuk kebiasaan-kebiasaan yang buruk pula, yang mana akhirnya akan mengembalikan Anak kembali ke LPKA/LPAS dan LP dewasa kelak, sehingga penting bagi pihak LPKA/LPAS untuk menanamkan kesadaran bahwa Anak harus mencari/memilih lingkungan yang baik, yang dapat membantu Anak berubah dan berkembang", "Keluarga, sekolah, dan organisasi-organisasi sosial, agama dan kemasyarakatan menjadi salah satu alternatif agar Anak tidak mencari lingkungan/komunitas awalnya dulu yang menjerumuskan Anak ke perbuatan yang melanggar hukum"]}]}, {"kode": "D", "no": 4, "id": "sec-aspek-d", "nama": "Hubungan keluarga dan sosial", "nama_singkat": "Hubungan Keluarga", "skala": {"rendah": [0, 2], "sedang": [3, 5], "tinggi": [6, 8]}, "indikator": [{"no": 22, "key": "j22", "teks": "Hubungan yang bermasalah dengan keluarga/teman sebaya/lingkungan pada masa menjelang tindak pidana"}, {"no": 23, "key": "j23", "teks": "Anggota keluarga pernah terlibat dalam kegiatan kriminal"}, {"no": 24, "key": "j24", "teks": "Teman atau rekan pernah terlibat dalam kegiatan kriminal"}, {"no": 25, "key": "j25", "teks": "Anggota keluarga memiliki riwayat penyalahgunaan narkotika, obat-obatan dan alkohol, atau zat adiktif lainnya"}, {"no": 26, "key": "j26", "teks": "Anggota keluarga memiliki riwayat kecanduan narkotika, obat-obatan, alkohol, atau zat adiktif lainnya"}, {"no": 27, "key": "j27", "teks": "Tidak memiliki teman-teman yang pro-sosial (non-kriminal)"}, {"no": 28, "key": "j28", "teks": "Tindak pidana dilakukan bersama orang lain"}, {"no": 29, "key": "j29", "teks": "Pergaulan selama proses peradilan/pembinaan mengakibatkan Anak menjadi bermasalah"}], "rekomendasi_groups": [{"key": "rek_d", "judul": "Rekomendasi Aspek Hubungan Keluarga dan Sosial", "opsi": ["Anak harus diberi pemahaman bahwa hal yang sama akan terulang kembali jika dia kembali bergabung pada komunitas dan lingkungannya dulu", "Menjalin kerjasama dengan instansi-instansi pemerintah, pelaku ekonomi dan masyarakat, yang memberikan pendampingan pada Anak yang menjelang atau sudah bebas, pihak LPKA/LPAS juga perlu mencari sebanyak mungkin rekanan yang mampu menerima Anak tersebut (yayasan, organisasi keagamaan), yang kiranya bisa membuat Anak tidak berusaha untuk mencari dan mendatangi lingkungan awalnya dulu", "Kerjasama dengan pihak terkait untuk menyelenggarakan program konseling dan ketangguhan (resiliency) bagi Anak menjelang bebas"]}]}, {"kode": "E", "no": 5, "id": "sec-aspek-e", "nama": "Sikap prokriminal/ anti sosial", "nama_singkat": "Sikap Anti Sosial", "skala": {"rendah": [0, 1], "sedang": [2, 2], "tinggi": [3, 5]}, "indikator": [{"no": 30, "key": "j30", "teks": "Menunjukkan sikap yang tidak sesuai dengan norma di masyarakat"}, {"no": 31, "key": "j31", "teks": "Percaya bahwa pelanggaran/ kejahatan adalah metode yang sah atau diperlukan memenuhi kebutuhan"}, {"no": 32, "key": "j32", "teks": "Sedikit atau tidak ada rasa iba/ kasihan terhadap para korban kejahatan"}, {"no": 33, "key": "j33", "teks": "Menunjukkan sikap penolakan terhadap peraturan dan norma hukum"}, {"no": 34, "key": "j34", "teks": "Menunjukkan sikap penolakan terhadap program pembinaan untuk memperbaiki perilaku kriminal"}], "rekomendasi_groups": [{"key": "rek_e", "judul": "Rekomendasi Aspek Sikap Prokriminal / Anti Sosial", "opsi": ["Untuk Anak yang sudah memiliki cara berpikir seperti ini, perlu proses untuk memperbaiki cara berpikirnya yang keliru", "Biasanya, mereka menyalahkan keadaan (aku miskin, mereka kaya dll) sehingga kejahatan bukanlah sebuah pelanggaran bagi mereka", "Tidak cukup hanya melalui pendidikan, edukasi tentang moral dan juga pemahaman akan agama (semakin mereka merasa disudutkan, maka Anak akan semakin bertahan/resisten dengan apa yang diyakininya tersebut)", "Konseling dan terapi psikologi juga sangat disarankan untuk hal demikian. Menghadirkan psikolog, konselor, dan orang yang paham akan teknik COGNITIVE BEHAVIOR THERAPY (CBT) akan sangat membantu mengurangi dan menata kembali cara berpikir anak yang keliru tentang pelanggaran yang dilakukan Anak tersebut", "Kerjasama dengan institusi pemerintah (seperti Dinas Kesehatan) dan swasta (seperti Himpunan Psikologi Indonesia (HIMPSI)), Universitas yang memiliki fakultas/jurusan Psikologi) terutama yang memiliki program magister Profesi (S2 profesi) Penting bagi mahasiswa profesi untuk dapat berproses langsung dengan Anak (Beberapa universitas tidak menyadari pentingnya menjalin kerjasama dengan pihak LPAS/LPKA karena mereka menganggap tidak banyak masalah di LPKA, sehingga biasanya universitas lebih cenderung menyasar panti asuhan atau SLB)"]}]}, {"kode": "F", "no": 6, "id": "sec-aspek-f", "nama": "Faktor-faktor lainnya", "nama_singkat": "Faktor-faktor Lainnya", "skala": {"rendah": [0, 1], "sedang": [2, 5], "tinggi": [6, 7]}, "indikator": [{"no": 35, "key": "j35", "teks": "Memiliki masalah berjudi (online, kartu, dll) dan atau kecanduan lainnya (kartu/game online/pornografi/ mengutil)"}, {"no": 36, "key": "j36", "teks": "Memiliki masalah dalam pengendalian emosi dan konflik dalam keluarga"}, {"no": 37, "key": "j37", "teks": "Pelaku pidana asusila"}, {"no": 38, "key": "j38", "teks": "Bergabung dalam jaringan kriminal atau geng"}, {"no": 39, "key": "j39", "teks": "Tindak pidana teroganisir / tindak pidana atas kebencian / tindak pidana terorisme"}, {"no": 40, "key": "j40", "teks": "Kurangnya dukungan keluarga atau masyarakat"}, {"no": 41, "key": "j41", "teks": "Berada dibawah ancaman orang lain"}], "rekomendasi_groups": [{"key": "rek_f", "judul": "Rekomendasi Aspek Faktor-Faktor Lainnya", "opsi": ["Mengutil, kecanduan dll juga membutuhkan pendekatan psikologi sebagai salah satu cara untuk merubah perilaku individu, karena hal tersebut juga terjadi pada orang dewasa. Perlu dilihat dari berbagai macam sudut pandang tentang bagaimana perilaku tersebut muncul. Kurangnya pengakuan, minim prestasi dimasa kecil, selalu dinomor-duakan, biasanya menjadi pemicu paling umum mengapa seseorang melakukan tindakan mengutil", "Masalah pengendalian dan gangguan emosi, menurut penelitian, sering terjadi pada individu yang dalam masa kecil atau masa perkembangannya kehilangan hubungan/kelekatan dengan sosok ibu. Oleh karena itu, dalam melakukan pembinaan pada Anak yang memiliki gangguan dalam mengelola emosi, penting untuk melibatkan/menghadirkan sosok ‘ibu’, untuk memfasilitasi kebutuhan afeksi terkait (bisa sebagai pendamping, ibu angkat, konselor dll)", "Jaringan kriminal, dan geng, erat kaitannya dengan peran dan keterlibatan keluarga dalam mengontrol dan mengawasi pergaulan anak", "Penting juga bagi pihak LPKA/LPAS, untuk mengundang tokoh-tokoh masyarakat berdiskusi mengenai isu kontrol dan pengawasan, agar dapat membangun kesadaran dan kepedulian masyarakat bahwa mengontrol dan mengawasi anak, merupakan tugas dari semua pihak (tidak hanya tugas aparat hukum)", "Kerjasama dengan pihak terkait untuk menyelenggarakan program konseling bagi Anak."]}]}];
+
+        async function loadDataKrimAnak() {
+            const tbody = document.getElementById('tableBodyKrimAnak');
+            if (!tbody) return;
+            if (!supabaseClient) {
+                tampilkanTabelKrimAnak([]);
+                return;
+            }
+            tbody.innerHTML = `<tr><td colspan="7" class="p-10 text-center text-slate-500"><i class="fa-solid fa-spinner fa-spin text-3xl mb-3 text-fuchsia-600"></i><p class="text-sm">Menyinkronkan data Kriminogenik Anak milik ${currentNamaPetugas}...</p></td></tr>`;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('asesmen_kriminogenik_anak')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+
+                const namaTarget = (currentNamaPetugas || '').trim().toLowerCase();
+                dataKrimAnakUtuh = (data || []).filter(row => {
+                    const matchId = currentPetugasId && row.petugas_id === currentPetugasId;
+                    const namaDiRow = (row.nama_petugas || '').trim().toLowerCase();
+                    return matchId || (namaDiRow !== '' && namaDiRow === namaTarget);
+                });
+                dataKrimAnakTampil = [...dataKrimAnakUtuh];
+                const statEl = document.getElementById('statKrimAnak');
+                if (statEl) statEl.innerText = dataKrimAnakUtuh.length;
+                tampilkanTabelKrimAnak(dataKrimAnakTampil);
+            } catch (err) {
+                console.error('Error loadDataKrimAnak:', err);
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-fuchsia-800 text-sm">Belum dapat memuat tabel <b>asesmen_kriminogenik_anak</b>. Pastikan skrip SQL tabel sudah dijalankan di Supabase.</td></tr>`;
+            }
+        }
+
+        function filterTabelKrimAnak() {
+            const q = (document.getElementById('searchKrimAnak')?.value || '').toLowerCase().trim();
+            const sk = document.getElementById('filterSkalaKrimAnak')?.value || 'ALL';
+            dataKrimAnakTampil = dataKrimAnakUtuh.filter(item => {
+                const matchText = !q || (item.nama_anak || '').toLowerCase().includes(q);
+                const matchSk = sk === 'ALL' || (item.skala_total === sk);
+                return matchText && matchSk;
+            });
+            tampilkanTabelKrimAnak(dataKrimAnakTampil);
+        }
+
+        function tampilkanTabelKrimAnak(arr) {
+            const tbody = document.getElementById('tableBodyKrimAnak');
+            if (!tbody) return;
+            if (!arr || arr.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-10 text-center text-slate-400"><i class="fa-solid fa-folder-open text-3xl mb-2 text-slate-300 block"></i><p class="text-sm font-medium">Belum ada data Asesmen Kriminogenik Anak.</p></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = arr.map((row, idx) => {
+                const sk = row.skala_total || 'Rendah';
+                const badgeCls = sk === 'Tinggi'
+                    ? 'bg-red-100 text-red-700 border-red-200'
+                    : (sk === 'Sedang' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-700 border-emerald-200');
+                return `
+                    <tr class="hover:bg-fuchsia-50/40 transition">
+                        <td class="p-4 font-bold text-slate-500">${idx + 1}</td>
+                        <td class="p-4 text-xs font-semibold text-slate-600 whitespace-nowrap">${fmtTglIndoRria(row.tanggal_penilaian)}</td>
+                        <td class="p-4 font-bold text-slate-800">${escHtmlRria(row.nama_anak)}</td>
+                        <td class="p-4 text-center text-[11px] font-semibold text-slate-600">
+                            A:${row.skor_a ?? 0} &bull; B:${row.skor_b ?? 0} &bull; C:${row.skor_c ?? 0} &bull; D:${row.skor_d ?? 0} &bull; E:${row.skor_e ?? 0} &bull; F:${row.skor_f ?? 0}
+                        </td>
+                        <td class="p-4 text-center font-black text-slate-900 text-base">${row.skor_total ?? 0}</td>
+                        <td class="p-4 text-center">
+                            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold border ${badgeCls}">${escHtmlRria(sk)}</span>
+                        </td>
+                        <td class="p-4">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="lihatDetailKrimAnak('${row.id}')" class="p-2 bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white rounded-lg transition" title="Lihat Detail"><i class="fa-solid fa-eye"></i></button>
+                                <button onclick="cetakPdfKrimAnakById('${row.id}')" class="p-2 bg-fuchsia-50 hover:bg-fuchsia-600 text-fuchsia-700 hover:text-white rounded-lg transition" title="Cetak Ulang PDF"><i class="fa-solid fa-file-pdf"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function lihatDetailKrimAnak(id) {
+            const row = dataKrimAnakUtuh.find(r => r.id === id);
+            if (!row) return;
+            const d = row.detail_jawaban || {};
+            const rek = d.rekomendasi || {};
+            Swal.fire({
+                title: `Detail Kriminogenik Anak: ${escHtmlRria(row.nama_anak)}`,
+                width: '740px',
+                html: `
+                    <div class="text-left text-xs space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+                        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <div><b>Tanggal Penilaian:</b> ${fmtTglIndoRria(row.tanggal_penilaian)}</div>
+                            <div><b>Total Nilai:</b> <b>${row.skor_total}</b> (<b>${escHtmlRria(row.skala_total)}</b>)</div>
+                            <div><b>1. Pendidikan/Pekerjaan:</b> ${row.skor_a} (${row.skala_a})</div>
+                            <div><b>2. Alkohol &amp; Narkoba:</b> ${row.skor_b} (${row.skala_b})</div>
+                            <div><b>3. Keuangan &amp; Waktu Luang:</b> ${row.skor_c} (${row.skala_c})</div>
+                            <div><b>4. Hubungan Keluarga:</b> ${row.skor_d} (${row.skala_d})</div>
+                            <div><b>5. Sikap Anti Sosial:</b> ${row.skor_e} (${row.skala_e})</div>
+                            <div><b>6. Faktor Lainnya:</b> ${row.skor_f} (${row.skala_f})</div>
+                        </div>
+                        <div class="font-bold text-fuchsia-900 uppercase">Ringkasan Rekomendasi</div>
+                        <div class="space-y-1.5 text-[11px] bg-white p-3 rounded-xl border border-slate-200">
+                            <div><b>Pendidikan (1–3):</b> ${escHtmlRria(rek.rek_a1 || '-')}</div>
+                            <div><b>Pendidikan (4–6):</b> ${escHtmlRria(rek.rek_a2 || '-')}</div>
+                            <div><b>Pendidikan (7–9):</b> ${escHtmlRria(rek.rek_a3 || '-')}</div>
+                            <div><b>Pendidikan (10–11):</b> ${escHtmlRria(rek.rek_a4 || '-')}</div>
+                            <div><b>Alkohol &amp; Narkoba:</b> ${escHtmlRria(rek.rek_b || '-')}</div>
+                            <div><b>Keuangan &amp; Waktu Luang:</b> ${escHtmlRria(rek.rek_c || '-')}</div>
+                            <div><b>Hubungan Keluarga:</b> ${escHtmlRria(rek.rek_d || '-')}</div>
+                            <div><b>Sikap Anti Sosial:</b> ${escHtmlRria(rek.rek_e || '-')}</div>
+                            <div><b>Faktor Lainnya:</b> ${escHtmlRria(rek.rek_f || '-')}</div>
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: '<i class="fa-solid fa-file-pdf mr-1"></i> Cetak PDF',
+                confirmButtonColor: '#c026d3',
+                cancelButtonText: 'Tutup'
+            }).then(r => { if (r.isConfirmed) cetakPdfKrimAnakById(id); });
+        }
+
+        async function cetakPdfKrimAnakById(id) {
+            const row = dataKrimAnakUtuh.find(r => r.id === id);
+            if (!row) return;
+            const d = row.detail_jawaban || {};
+            const jwb = d.jawaban || {};
+            const cat = d.catatan || {};
+            const rek = d.rekomendasi || {};
+
+            const buildAspekRows = (subset) => subset.map(asp => {
+                const n = asp.indikator.length;
+                let h = `<tr><td rowspan="${n}" style="text-align:center;font-weight:bold;width:5%;">${asp.no}</td><td rowspan="${n}" style="font-weight:bold;width:22%;">${escHtmlRria(asp.nama)}</td><td style="width:61%;">1. ${escHtmlRria(asp.indikator[0].teks)}</td><td style="text-align:center;font-weight:bold;width:12%;">${escHtmlRria(jwb[asp.indikator[0].key] || 'Tidak')}</td></tr>`;
+                for (let i = 1; i < n; i++) {
+                    h += `<tr><td>${i+1}. ${escHtmlRria(asp.indikator[i].teks)}</td><td style="text-align:center;font-weight:bold;">${escHtmlRria(jwb[asp.indikator[i].key] || 'Tidak')}</td></tr>`;
+                }
+                const sv = row['skor_' + asp.kode.toLowerCase()] ?? 0;
+                h += `<tr class="pdf-ka-sub"><td colspan="3" style="text-align:right;padding-right:10px;">SKOR TOTAL</td><td style="text-align:center;font-size:9.5pt;">${sv}</td></tr>`;
+                h += `<tr><td colspan="4" style="font-style:italic;background:#fafafa;"><b>Catatan :</b> ${escHtmlRria(cat[asp.kode] || '-')}</td></tr>`;
+                return h;
+            }).join('');
+
+            const tblHdr = `<tr class="pdf-ka-hdr"><th style="width:5%;">NO</th><th style="width:22%;">ASPEK PENILAIAN</th><th style="width:61%;">INDIKATOR</th><th style="width:12%;">JAWABAN</th></tr>`;
+            const pdfEl = document.getElementById('dokumenPdfKrimAnak');
+            pdfEl.innerHTML = `
+                <div style="padding: 8px 12px; background:#fff; color:#000;">
+                    <table class="pdf-ka-kop">
+                        <tr>
+                            <td style="width:14%;text-align:center;"><img src="${LOGO_PEMASYARAKATAN_RRIA_B64}" alt="Logo Pemasyarakatan" style="width:62px;height:62px;object-fit:contain;display:block;margin:0 auto;"></td>
+                            <td style="width:72%;text-align:center;line-height:1.3;">
+                                <div style="font-size:11.5pt;font-weight:bold;">DIREKTORAT JENDERAL PEMASYARAKATAN</div>
+                                <div style="font-size:10.5pt;font-weight:bold;">KEMENTERIAN IMIGRASI DAN PEMASYARAKATAN</div>
+                                <div style="font-size:10pt;font-weight:bold;">REPUBLIK INDONESIA</div>
+                            </td>
+                            <td style="width:14%;"></td>
+                        </tr>
+                    </table>
+                    <div style="text-align:center;font-weight:bold;font-size:10.5pt;background:#dbeafe;border:1px solid #000;padding:5px;margin-bottom:6px;">INSTRUMEN PENILAIAN FAKTOR KRIMINOGENIK ANAK</div>
+                    <table class="pdf-ka-table" style="margin-bottom:8px;">
+                        <tr><td style="width:18%;font-weight:bold;">Nama Anak</td><td style="width:32%;">${escHtmlRria(row.nama_anak)}</td><td style="width:20%;font-weight:bold;">Tanggal Penilaian</td><td style="width:30%;">${fmtTglIndoRria(row.tanggal_penilaian)}</td></tr>
+                        <tr><td style="font-weight:bold;">Nama PK</td><td>${escHtmlRria(row.nama_petugas || '-')}</td><td style="font-weight:bold;">Hasil Akhir</td><td style="font-weight:bold;">Skor ${row.skor_total} (${escHtmlRria(row.skala_total)})</td></tr>
+                    </table>
+                    <div style="font-weight:bold;font-size:9.5pt;margin:4px 0;">1. FAKTOR KRIMINOGENIK</div>
+                    <table class="pdf-ka-table">${tblHdr}${buildAspekRows([ASPEK_KRIM_ANAK[0], ASPEK_KRIM_ANAK[1]])}</table>
+                    <div class="html2pdf__page-break"></div>
+                    <table class="pdf-ka-table">${tblHdr}${buildAspekRows([ASPEK_KRIM_ANAK[2], ASPEK_KRIM_ANAK[3]])}</table>
+                    <div class="html2pdf__page-break"></div>
+                    <table class="pdf-ka-table">${tblHdr}${buildAspekRows([ASPEK_KRIM_ANAK[4], ASPEK_KRIM_ANAK[5]])}</table>
+                    <div style="font-weight:bold;font-size:9.5pt;margin:10px 0 4px 0;">2. PENORMAAN</div>
+                    <table class="pdf-ka-table">
+                        <tr class="pdf-ka-hdr"><th style="width:45%;">ASPEK PENILAIAN</th><th style="width:20%;">SKOR</th><th style="width:35%;">INTERPRETASI SKOR</th></tr>
+                        <tr><td style="font-weight:bold;">Pendidikan/Pekerjaan</td><td style="text-align:center;font-weight:bold;">${row.skor_a}</td><td style="text-align:center;font-weight:bold;">${escHtmlRria(row.skala_a)}</td></tr>
+                        <tr><td style="font-weight:bold;">Alkohol &amp; Narkoba</td><td style="text-align:center;font-weight:bold;">${row.skor_b}</td><td style="text-align:center;font-weight:bold;">${escHtmlRria(row.skala_b)}</td></tr>
+                        <tr><td style="font-weight:bold;">Keuangan &amp; Waktu Luang</td><td style="text-align:center;font-weight:bold;">${row.skor_c}</td><td style="text-align:center;font-weight:bold;">${escHtmlRria(row.skala_c)}</td></tr>
+                        <tr><td style="font-weight:bold;">Hubungan Keluarga</td><td style="text-align:center;font-weight:bold;">${row.skor_d}</td><td style="text-align:center;font-weight:bold;">${escHtmlRria(row.skala_d)}</td></tr>
+                        <tr><td style="font-weight:bold;">Sikap Anti Sosial</td><td style="text-align:center;font-weight:bold;">${row.skor_e}</td><td style="text-align:center;font-weight:bold;">${escHtmlRria(row.skala_e)}</td></tr>
+                        <tr><td style="font-weight:bold;">Faktor-faktor Lainnya</td><td style="text-align:center;font-weight:bold;">${row.skor_f}</td><td style="text-align:center;font-weight:bold;">${escHtmlRria(row.skala_f)}</td></tr>
+                        <tr style="background:#fef3c7;"><td style="font-weight:bold;">Total Nilai</td><td style="text-align:center;font-weight:bold;font-size:10pt;">${row.skor_total}</td><td style="text-align:center;font-weight:bold;font-size:10pt;">${escHtmlRria(row.skala_total)}</td></tr>
+                    </table>
+                    <div class="html2pdf__page-break"></div>
+                    <div style="font-weight:bold;font-size:9.5pt;margin:4px 0;">LEMBAR REKOMENDASI</div>
+                    <table class="pdf-ka-table">
+                        <tr class="pdf-ka-hdr"><th style="width:26%;">ASPEK PENILAIAN</th><th style="width:74%;">ALTERNATIF REKOMENDASI</th></tr>
+                        <tr><td rowspan="4" style="font-weight:bold;">Pendidikan/Pekerjaan</td><td><b>(Indikator 1–3):</b> ${escHtmlRria(rek.rek_a1 || '-')}</td></tr>
+                        <tr><td><b>(Indikator 4–6):</b> ${escHtmlRria(rek.rek_a2 || '-')}</td></tr>
+                        <tr><td><b>(Indikator 7–9):</b> ${escHtmlRria(rek.rek_a3 || '-')}</td></tr>
+                        <tr><td><b>(Indikator 10–11):</b> ${escHtmlRria(rek.rek_a4 || '-')}</td></tr>
+                        <tr><td style="font-weight:bold;">Alkohol &amp; Narkoba</td><td>${escHtmlRria(rek.rek_b || '-')}</td></tr>
+                        <tr><td style="font-weight:bold;">Keuangan &amp; Waktu Luang</td><td>${escHtmlRria(rek.rek_c || '-')}</td></tr>
+                        <tr><td style="font-weight:bold;">Hubungan Keluarga</td><td>${escHtmlRria(rek.rek_d || '-')}</td></tr>
+                        <tr><td style="font-weight:bold;">Sikap Anti Sosial</td><td>${escHtmlRria(rek.rek_e || '-')}</td></tr>
+                        <tr><td style="font-weight:bold;">Faktor-faktor Lainnya</td><td>${escHtmlRria(rek.rek_f || '-')}</td></tr>
+                    </table>
+                    <table class="pdf-ka-table" style="margin-top:10px;">
+                        <tr class="pdf-ka-hdr"><th style="width:34%;">ASPEK</th><th style="width:22%;">TINGGI</th><th style="width:22%;">SEDANG</th><th style="width:22%;">RENDAH</th></tr>
+                        <tr style="text-align:center;"><td style="text-align:left;font-weight:bold;">Pendidikan/Pekerjaan</td><td>9 – 11</td><td>4 – 8</td><td>0 – 3</td></tr>
+                        <tr style="text-align:center;"><td style="text-align:left;font-weight:bold;">Alkohol &amp; Narkoba</td><td>3 – 4</td><td>2</td><td>0 – 1</td></tr>
+                        <tr style="text-align:center;"><td style="text-align:left;font-weight:bold;">Keuangan &amp; Waktu Luang</td><td>5 – 6</td><td>2 – 4</td><td>0 – 1</td></tr>
+                        <tr style="text-align:center;"><td style="text-align:left;font-weight:bold;">Hubungan Keluarga</td><td>6 – 8</td><td>3 – 5</td><td>0 – 2</td></tr>
+                        <tr style="text-align:center;"><td style="text-align:left;font-weight:bold;">Sikap Anti Sosial</td><td>3 – 5</td><td>2</td><td>0 – 1</td></tr>
+                        <tr style="text-align:center;"><td style="text-align:left;font-weight:bold;">Faktor-faktor Lainnya</td><td>6 – 7</td><td>2 – 5</td><td>0 – 1</td></tr>
+                        <tr style="text-align:center;font-weight:bold;background:#f1f5f9;"><td style="text-align:left;">Total Nilai</td><td>29 – 41</td><td>14 – 28</td><td>0 – 13</td></tr>
+                    </table>
+                </div>
+            `;
+            const safeName = (row.nama_anak || 'Anak').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+            await html2pdf().set({
+                margin: [7, 8, 7, 8],
+                filename: `Asesmen_Kriminogenik_Anak_${safeName}.pdf`,
+                image: { type: 'jpeg', quality: 0.96 },
+                html2canvas: { scale: 2, useCORS: true, logging: false },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'] }
+            }).from(pdfEl).save();
+        }
+    
     </script>
 
     <div style="position:fixed; left:-9999px; top:0; width:740px; background:#fff; z-index:-1;"><div id="dokumenPdfRriAnak"></div></div>
+
+    <div style="position:fixed; left:-9999px; top:0; width:740px; background:#fff; z-index:-1;"><div id="dokumenPdfKrimAnak"></div></div>
 </body>
 </html>
