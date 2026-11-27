@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Asesmen Perawatan | ASESMEN INDONESIA</title>
+
+    <link rel="icon" type="image/png" href="logo.png">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .glass-sidebar { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html.swal2-shown, html.swal2-height-auto,
+        body.swal2-shown, body.swal2-height-auto { padding-right: 0 !important; height: 100vh !important; overflow: hidden !important; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.35); }
+
+        .canvas-container {
+            position: relative; width: 100%; height: 160px;
+            background-color: #f8fafc;
+            border: 2px dashed #cbd5e1; border-radius: 1rem;
+            touch-action: none; overflow: hidden;
+        }
+        canvas { width: 100%; height: 100%; border-radius: 1rem; }
+
+        input.peer:checked + div .badge-nilai {
+            background-color: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            cursor: pointer; opacity: 0.75; transition: opacity 0.2s, transform 0.2s;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator:hover,
+        input[type="time"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1; transform: scale(1.12);
+        }
+
+        /* CSS KHUSUS CETAK PDF ASESMEN PERAWATAN */
+        #dokumenPdf {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #000000;
+            background: #ffffff;
+            font-size: 9.5pt;
+            line-height: 1.35;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+        }
+        .pdf-page-break {
+            page-break-before: always;
+            break-before: page;
+        }
+        .pdf-title {
+            text-align: center;
+            font-size: 13pt;
+            font-weight: bold;
+            text-decoration: underline;
+            margin: 0 0 10px 0;
+            letter-spacing: 0.5px;
+        }
+        .pdf-section-heading {
+            font-size: 10.5pt;
+            font-weight: bold;
+            margin: 12px 0 5px 0;
+        }
+        .pdf-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            font-size: 9pt;
+            border: 1px solid #000000;
+        }
+        .pdf-tbl th, .pdf-tbl td {
+            border: 1px solid #000000;
+            padding: 4px 6px;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+        .pdf-tbl tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .pdf-tbl-head {
+            background-color: #d9e2f3;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        .pdf-tbl-sub {
+            background-color: #edf2f7;
+            font-weight: bold;
+        }
+        .pdf-tbl-total {
+            background-color: #e2efda;
+            font-weight: bold;
+        }
+        .pdf-foto-portrait-box {
+            width: 105px;
+            height: 140px;
+            margin: 0 auto 10px auto;
+            border: 1.5px solid #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: #f8fafc;
+        }
+        .pdf-foto-portrait-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen overflow-hidden relative antialiased selection:bg-teal-600 selection:text-white flex"
+      style="background: linear-gradient(135deg, #f1f5f9 0%, #e0f2fe 50%, #f0fdfa 100%);">
+
+    <div class="absolute inset-0 bg-gradient-to-br from-slate-100/85 via-white/80 to-teal-50/85 pointer-events-none z-0"></div>
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-30 hidden md:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed md:relative inset-y-0 left-0 transform -translate-x-full md:translate-x-0 w-72 min-w-[18rem] max-w-[18rem] flex-shrink-0 glass-sidebar border-r border-slate-200/80 text-slate-800 flex flex-col h-full shadow-[5px_0_25px_rgba(0,0,0,0.06)] z-40 transition-transform duration-300 ease-in-out">
+        <div class="p-6 flex items-center justify-between border-b border-slate-200/80 shrink-0">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 md:w-12 md:h-12 shrink-0 rounded-xl bg-blue-600/10 flex items-center justify-center overflow-hidden">
+                    <img src="logo.png" alt="Logo Kemenimipas" class="w-full h-full object-contain filter drop-shadow-sm" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <i class="fa-solid fa-user-shield text-blue-600 text-2xl hidden"></i>
+                </div>
+                <div class="flex flex-col justify-center">
+                    <span class="text-red-600 text-sm md:text-[15px] font-black tracking-widest leading-none">ASESMEN</span>
+                    <span class="text-slate-800 text-sm md:text-[15px] font-black tracking-widest leading-none mt-1">INDONESIA</span>
+                </div>
+            </div>
+            <button type="button" onclick="toggleSidebar()" class="md:hidden text-slate-600 hover:text-slate-900 focus:outline-none">
+                <i class="fa-solid fa-xmark text-2xl"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto no-scrollbar py-6">
+            <ul class="space-y-2 px-4">
+                <li>
+                    <a href="asesmen.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-blue-50 hover:text-blue-600 font-medium">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                        <span>Dashboard Utama</span>
+                    </a>
+                </li>
+                <li class="pt-6 pb-2 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Menu Asesmen</li>
+                <li>
+                    <a href="form_asesmen_rri.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-blue-50 hover:text-blue-600 font-medium">
+                        <i class="fa-solid fa-file-signature w-5 text-center"></i>
+                        <span>Asesmen RRI</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="form_asesmen_rri_anak.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-amber-50 hover:text-amber-600 font-medium">
+                        <i class="fa-solid fa-child w-5 text-center"></i>
+                        <span>Asesmen RRI Anak</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="form_asesmen_kriminogenik.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-blue-50 hover:text-blue-600 font-medium">
+                        <i class="fa-solid fa-brain w-5 text-center"></i>
+                        <span>Asesmen Kriminogenik</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#topForm" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all bg-teal-600 text-white font-bold shadow-[0_4px_15px_rgba(13,148,136,0.3)]">
+                        <i class="fa-solid fa-heart-pulse w-5 text-center"></i>
+                        <span>Asesmen Perawatan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="form_asesmen_ispn.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 font-medium">
+                        <i class="fa-solid fa-user-shield w-5 text-center"></i>
+                        <span>Asesmen ISPN</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Quick Jump Section Links -->
+            <div class="mt-6 px-4">
+                <p class="px-4 pb-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">Navigasi Bagian</p>
+                <div class="space-y-1 text-xs font-semibold">
+                    <a href="#sec-1" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">1. Informasi Awal</a>
+                    <a href="#sec-2" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">2. Identitas Tahanan (A)</a>
+                    <a href="#sec-3" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">3. Identitas Keluarga (B &amp; C)</a>
+                    <a href="#sec-4" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">4. Interaksi Sosial (D)</a>
+                    <a href="#sec-5" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">5. Data Fisik (E)</a>
+                    <a href="#sec-6" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">6. Riwayat Hukum (F)</a>
+                    <a href="#sec-7" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">7. Asesmen Khusus (G1–G6)</a>
+                    <a href="#sec-rekap" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">8. Kesimpulan &amp; TTD</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p-5 border-t border-slate-200/80 bg-slate-50/70 shrink-0 relative group">
+            <div class="flex items-center gap-3 mb-4 cursor-pointer hover:bg-white p-2 -mx-2 rounded-xl transition" onclick="kembaliKeDashboard()">
+                <div class="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-bold shrink-0 border border-teal-200 overflow-hidden shadow-inner" id="userInitialContainer">
+                    <span id="userInitial">P</span>
+                </div>
+                <div class="overflow-hidden flex-1">
+                    <p class="text-sm font-bold text-slate-800 truncate" id="userName">Petugas Bapas</p>
+                    <p class="text-[10px] text-slate-500 truncate uppercase tracking-wide" id="userRole">Pembimbing Kemasyarakatan</p>
+                </div>
+            </div>
+            <button type="button" onclick="prosesLogout()" class="w-full py-2.5 bg-red-50 border border-red-200 hover:bg-red-600 text-red-600 hover:text-white rounded-xl text-sm font-bold transition flex justify-center items-center gap-2">
+                <i class="fa-solid fa-right-from-bracket"></i> Keluar
+            </button>
+        </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative z-10 w-full">
+        <header class="glass-panel shadow-sm border-b border-slate-200/80 px-5 md:px-8 py-4 flex items-center justify-between z-20 shrink-0">
+            <div class="flex items-center gap-4">
+                <button type="button" onclick="toggleSidebar()" class="md:hidden text-slate-600 hover:text-slate-900 focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <a href="asesmen.html" class="hidden md:flex w-10 h-10 bg-white hover:bg-teal-50 border border-slate-200 text-slate-700 rounded-full items-center justify-center transition shrink-0 shadow-sm">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h2 class="text-lg md:text-2xl font-bold text-slate-800 tracking-tight" id="headerTitle">Form Asesmen Perawatan</h2>
+                    <p class="text-[11px] text-teal-700 font-semibold hidden sm:block">Instrumen Asesmen Litmas Perawatan Tahanan &amp; Narapidana — SILIMBAT</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex items-center gap-2 bg-teal-50 border border-teal-200 px-3.5 py-1.5 rounded-xl">
+                    <span class="text-xs font-bold text-teal-800">Skor Total:</span>
+                    <span id="liveHeaderSkor" class="text-base font-black text-teal-950 font-mono">0</span>
+                    <span id="liveHeaderKategori" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-green-100 text-green-700 border border-green-300">RINGAN</span>
+                </div>
+                <div class="md:hidden flex items-center cursor-pointer" onclick="kembaliKeDashboard()">
+                    <div class="w-9 h-9 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-bold text-sm border border-teal-200 overflow-hidden shadow-sm" id="mobileUserInitialContainer">
+                        <span id="mobileUserInitial">P</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="topForm" class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 pb-28 md:pb-10 relative scroll-smooth">
+            <div class="w-full">
+
+                <div class="md:hidden mb-4 flex items-center justify-between gap-2">
+                    <a href="asesmen.html" class="inline-flex items-center text-xs font-bold text-teal-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Dashboard
+                    </a>
+                    <div class="flex items-center gap-1.5 bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-xl">
+                        <span class="text-[11px] font-bold text-teal-800">Skor:</span>
+                        <span id="liveMobileSkor" class="text-sm font-black text-teal-950 font-mono">0</span>
+                        <span id="liveMobileKategori" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-green-100 text-green-700 border border-green-300">RINGAN</span>
+                    </div>
+                </div>
+
+                <!-- PANEL RINGKAS PANDUAN -->
+                <div class="glass-panel border border-slate-200/80 rounded-2xl mb-6 overflow-hidden shadow-md">
+                    <div class="bg-gradient-to-r from-teal-600 to-blue-600 px-6 py-3.5 flex items-center justify-between text-white cursor-pointer" onclick="togglePanduan()">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-book-medical text-lg"></i>
+                            <h2 class="text-sm md:text-base font-bold tracking-wide">PANDUAN SINGKAT &amp; ACUAN KLASIFIKASI ASESMEN PERAWATAN</h2>
+                        </div>
+                        <button type="button" class="text-xs font-bold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+                            <span id="labelTogglePanduan">Sembunyikan</span>
+                            <i id="iconTogglePanduan" class="fa-solid fa-chevron-up"></i>
+                        </button>
+                    </div>
+                    <div id="kontenPanduan" class="p-5 md:p-6 text-xs md:text-sm text-slate-700 bg-white/75 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div>
+                            <p class="font-bold text-slate-900 mb-1.5">Struktur Penilaian (Umum &amp; Khusus)</p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>Asesmen Umum:</strong> Bagian A (Identitas/Perkara), Bagian B (Keluarga Orangtua), Bagian C (Keluarga Inti), Bagian D (Interaksi Sosial), dan Bagian F (Riwayat Hukum &amp; Persepsi Pasal).</li>
+                                <li><strong>Asesmen Khusus:</strong> Bagian G1 (Narkotika), G2 (Minuman Keras), G3 (Risiko Bunuh Diri), G4 (Kesehatan Mental), G5 (Kesehatan Fisik — 31 item), dan G6 (Kebutuhan Penahanan Khusus — 7 item).</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-900 mb-1.5">Acuan Klasifikasi Skor Total</p>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <span class="px-3 py-1.5 rounded-lg bg-green-100 text-green-800 border border-green-300 font-bold text-xs">RINGAN: &le; 23</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 font-bold text-xs">MENENGAH: 23,01 – 48</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-red-100 text-red-800 border border-red-300 font-bold text-xs">TINGGI: &gt; 48</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-2">Seluruh skor per aspek, klasifikasi huruf, dan skor total dihitung otomatis sesuai rumus spreadsheet resmi <em>Assesmen Litmas Perawatan</em>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="formPerawatan" onsubmit="event.preventDefault(); submitDataPerawatan();">
+
+                    <!-- ==================== 1. INFORMASI AWAL ==================== -->
+                    <section id="sec-1" class="glass-panel border border-slate-200/80 rounded-2xl mb-6 shadow-md overflow-hidden">
+                        <div class="bg-blue-50/90 px-6 py-4 border-b border-blue-200/80 flex items-center justify-between">
+                            <h2 class="text-base font-extrabold text-blue-900 tracking-wide flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-blue-700 flex items-center justify-center text-xs font-black shadow-sm">1</span>
+                                INFORMASI AWAL PEMERIKSAAN
+                            </h2>
+                            <span class="text-xs font-bold text-blue-600 hidden sm:inline">Wajib Diisi</span>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tanggal Asesmen *</label>
+                                <input type="date" id="tanggalAsesmen" required style="color-scheme: light;" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Waktu Awal Asesmen *</label>
+                                <input type="time" id="waktuAsesmen" required style="color-scheme: light;" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tempat Asesmen *</label>
+                                <input type="text" id="tempatAsesmen" required placeholder="Contoh: Rutan Kelas I Cipinang / Bapas Jaktim-Utara" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Asesor / Petugas PK *</label>
+                                <input type="text" id="namaAsesor" required placeholder="Nama lengkap & gelar petugas" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">NIP Asesor</label>
+                                <input type="text" id="nipAsesor" placeholder="18 digit NIP (opsional)" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Jabatan / Unit Bapas</label>
+                                <input type="text" id="jabatanAsesor" placeholder="Contoh: PK Ahli Pertama - Bapas Kelas I Jaktim-Utara" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 2. IDENTITAS TAHANAN (BAGIAN A) ==================== -->
+                    <section id="sec-2" class="glass-panel border border-slate-200/80 rounded-2xl mb-6 shadow-md overflow-hidden">
+                        <div class="bg-teal-50/90 px-6 py-4 border-b border-teal-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <h2 class="text-base font-extrabold text-teal-900 tracking-wide flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-teal-700 flex items-center justify-center text-xs font-black shadow-sm">2</span>
+                                IDENTITAS TAHANAN / KLIEN (BAGIAN A)
+                            </h2>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-teal-700">Skor A:</span>
+                                <span id="subSkor_A" class="px-2.5 py-0.5 rounded-lg bg-white font-black text-sm text-teal-900 shadow-sm font-mono">0</span>
+                                <span id="subHuruf_A" class="px-2 py-0.5 rounded-md bg-green-100 text-green-700 border border-green-300 text-[10px] font-bold uppercase">Ringan</span>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-6">
+
+                            <!-- FITUR FOTO KLIEN PORTRAIT 3:4 (UPLOAD & KAMERA LIVE) -->
+                            <div class="bg-slate-50/90 border border-slate-200 rounded-2xl p-5">
+                                <div class="flex flex-col md:flex-row items-center gap-6">
+                                    <div class="w-32 h-44 rounded-xl border-2 border-dashed border-slate-300 bg-white flex flex-col items-center justify-center overflow-hidden shrink-0 shadow-inner relative" id="fotoPreviewBox">
+                                        <img id="fotoPreviewImg" src="" alt="Foto Klien" class="hidden w-full h-full object-cover">
+                                        <div id="fotoPlaceholder" class="text-center p-3 text-slate-400">
+                                            <i class="fa-solid fa-user-tie text-3xl mb-2 block"></i>
+                                            <span class="text-[11px] font-semibold block">Foto Portrait 3:4</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1 text-center md:text-left space-y-3 w-full">
+                                        <div>
+                                            <h3 class="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Foto Klien / Tahanan (Portrait 3:4)</h3>
+                                            <p class="text-xs text-slate-500 mt-0.5">Unggah foto dari perangkat atau ambil langsung melalui kamera. Foto akan dicetak otomatis di bagian Identitas Tahanan pada PDF.</p>
+                                        </div>
+                                        <div class="flex flex-wrap justify-center md:justify-start gap-2.5">
+                                            <label class="cursor-pointer px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-2">
+                                                <i class="fa-solid fa-upload"></i> Upload Foto
+                                                <input type="file" id="inputUploadFoto" accept="image/*" class="hidden" onchange="handleUploadFoto(event)">
+                                            </label>
+                                            <button type="button" onclick="bukaKamera()" class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-2">
+                                                <i class="fa-solid fa-camera"></i> Buka Kamera
+                                            </button>
+                                            <button type="button" id="btnHapusFoto" onclick="hapusFotoKlien()" class="hidden px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold rounded-xl transition inline-flex items-center gap-2">
+                                                <i class="fa-solid fa-trash"></i> Hapus Foto
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- GRID IDENTITAS -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nomor Registrasi *</label>
+                                    <input type="text" id="noRegister" required placeholder="Contoh: REG.A.123/2026" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Lengkap *</label>
+                                    <input type="text" id="namaLengkap" required placeholder="Nama lengkap klien/tahanan" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Panggilan / Alias</label>
+                                    <input type="text" id="namaAlias" placeholder="-" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                </div>
+                                <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tempat Lahir *</label>
+                                        <input type="text" id="tempatLahirKlien" required placeholder="Contoh: Jakarta" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tanggal Lahir *</label>
+                                        <input type="date" id="tglLahirKlien" required style="color-scheme: light;" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-700 focus:ring-2 focus:ring-teal-600 outline-none shadow-sm cursor-pointer">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Jenis Kelamin *</label>
+                                    <select id="jenisKelamin" required class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                        <option value="">-- Pilih Jenis Kelamin --</option>
+                                        <option value="Laki-Laki">Laki-Laki</option>
+                                        <option value="Perempuan">Perempuan</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Warga Negara *</label>
+                                    <select id="wargaNegara" required class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                        <option value="WNI">WNI</option>
+                                        <option value="WNA">WNA</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Suku Bangsa</label>
+                                    <input type="text" id="sukuBangsa" placeholder="Contoh: Jawa / Betawi / Sunda" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Agama *</label>
+                                    <select id="agama" required class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                        <option value="">-- Pilih Agama --</option>
+                                        <option value="Islam">Islam</option>
+                                        <option value="Kristen Protestan">Kristen Protestan</option>
+                                        <option value="Kristen Katolik">Kristen Katolik</option>
+                                        <option value="Hindu">Hindu</option>
+                                        <option value="Budha">Budha</option>
+                                        <option value="Konghucu">Konghucu</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Hobby</label>
+                                    <input type="text" id="hobby" placeholder="Contoh: Olahraga / Membaca" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                </div>
+                                <div class="md:col-span-2 lg:col-span-3">
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Alamat Lengkap *</label>
+                                    <textarea id="alamatKlien" rows="2" required placeholder="Alamat domisili sesuai KTP / tempat tinggal terakhir" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- ITEM BERSKOR BAGIAN A -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-4 border-t border-slate-200">
+                                <div>
+                                    <label class="block text-xs font-bold text-teal-800 uppercase tracking-wider mb-1.5">Pendidikan Terakhir (Skor A1) *</label>
+                                    <select id="pendidikanTerakhir" required onchange="hitungSemuaSkor()" class="w-full px-4 py-3 bg-teal-50/40 border border-teal-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                        <option value="">-- Pilih Pendidikan --</option>
+                                        <option value="Tidak Lulus SD">Tidak Lulus SD (=0.125)</option>
+                                        <option value="Lulus SD/MI">Lulus SD/MI (=0.25)</option>
+                                        <option value="Lulus SMP/MTS">Lulus SMP/MTS (=0.325)</option>
+                                        <option value="Lulus SMA/SMK/MA">Lulus SMA/SMK/MA (=0.5)</option>
+                                        <option value="Lulus D1/D2/D3">Lulus D1/D2/D3 (=0.625)</option>
+                                        <option value="Lulus S1">Lulus S1 (=0.75)</option>
+                                        <option value="Lulus S2">Lulus S2 (=0.875)</option>
+                                        <option value="Lulus S3">Lulus S3 (=1)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Pekerjaan Terakhir</label>
+                                    <input type="text" id="pekerjaanTerakhir" placeholder="Contoh: Karyawan Swasta / Wiraswasta" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-teal-800 uppercase tracking-wider mb-1.5">Penghasilan (Skor A2) *</label>
+                                    <select id="penghasilan" required onchange="hitungSemuaSkor()" class="w-full px-4 py-3 bg-teal-50/40 border border-teal-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                        <option value="">-- Pilih Penghasilan --</option>
+                                        <option value="<Rp. 1.000.000">&lt;Rp. 1.000.000 (=1)</option>
+                                        <option value="Rp. 1.000.000 < x > Rp. 3.000.000">Rp. 1.000.000 &lt; x &gt; Rp. 3.000.000 (=0.8)</option>
+                                        <option value="Rp. 3.000.000 < x > Rp. 5.000.000">Rp. 3.000.000 &lt; x &gt; Rp. 5.000.000 (=0.6)</option>
+                                        <option value="Rp. 5.000.000 < x > Rp. 7.000.000">Rp. 5.000.000 &lt; x &gt; Rp. 7.000.000 (=0.4)</option>
+                                        <option value=">= Rp. 7.000.000">&gt;= Rp. 7.000.000 (=0.2)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Jenis Perkara *</label>
+                                    <input type="text" id="jenisPerkara" required placeholder="Contoh: Narkotika Pasal 114 / Pencurian 362 KUHP" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-teal-800 uppercase tracking-wider mb-1.5">Ancaman Pidana (Skor A3) *</label>
+                                    <select id="ancamanPidana" required onchange="hitungSemuaSkor()" class="w-full px-4 py-3 bg-teal-50/40 border border-teal-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                        <option value="">-- Pilih Ancaman Pidana --</option>
+                                        <option value="< 2 Tahun">&lt; 2 Tahun (=1)</option>
+                                        <option value="2 - 5 Tahun">2 - 5 Tahun (=2)</option>
+                                        <option value="5 - 10 Tahun">5 - 10 Tahun (=3)</option>
+                                        <option value="10 - 20 Tahun">10 - 20 Tahun (=4)</option>
+                                        <option value="> 20 Tahun">&gt; 20 Tahun (=5)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tingkat Penahanan *</label>
+                                    <select id="tingkatPenahanan" required class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none shadow-sm">
+                                        <option value="">-- Pilih Tingkat Penahanan --</option>
+                                        <option value="A.I">A.I (Penyidikan)</option>
+                                        <option value="A.II">A.II (Penuntutan)</option>
+                                        <option value="A.III">A.III (Pengadilan Negeri)</option>
+                                        <option value="A.IV">A.IV (Banding / PT)</option>
+                                        <option value="A.V">A.V (Kasasi / MA)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Catatan Tambahan Tentang Pendidikan</label>
+                                    <textarea id="catatanPendidikan" rows="2" placeholder="-" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Catatan Tambahan Tentang Pekerjaan</label>
+                                    <textarea id="catatanPekerjaan" rows="2" placeholder="-" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Catatan Tambahan Masalah Ekonomi</label>
+                                    <textarea id="catatanEkonomi" rows="2" placeholder="-" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 outline-none"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 3. IDENTITAS KELUARGA (BAGIAN B & C) ==================== -->
+                    <section id="sec-3" class="glass-panel border border-slate-200/80 rounded-2xl mb-6 shadow-md overflow-hidden">
+                        <div class="bg-indigo-50/90 px-6 py-4 border-b border-indigo-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <h2 class="text-base font-extrabold text-indigo-900 tracking-wide flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-indigo-700 flex items-center justify-center text-xs font-black shadow-sm">3</span>
+                                IDENTITAS KELUARGA — ORANG TUA (B) &amp; KELUARGA INTI (C)
+                            </h2>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-indigo-700">Skor B:</span>
+                                    <span id="subSkor_B" class="px-2 py-0.5 rounded-lg bg-white font-black text-sm text-indigo-900 shadow-sm font-mono">0</span>
+                                    <span id="subHuruf_B" class="px-2 py-0.5 rounded-md bg-green-100 text-green-700 border border-green-300 text-[10px] font-bold uppercase">Ringan</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-indigo-700">Skor C:</span>
+                                    <span id="subSkor_C" class="px-2 py-0.5 rounded-lg bg-white font-black text-sm text-indigo-900 shadow-sm font-mono">0</span>
+                                    <span id="subHuruf_C" class="px-2 py-0.5 rounded-md bg-green-100 text-green-700 border border-green-300 text-[10px] font-bold uppercase">Ringan</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <!-- DATA AYAH & IBU -->
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <!-- AYAH -->
+                                <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 space-y-3">
+                                    <h3 class="text-sm font-extrabold text-slate-800 border-b border-slate-200 pb-2"><i class="fa-solid fa-person text-blue-600 mr-2"></i>Data Ayah</h3>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <input type="text" id="namaAyah" placeholder="Nama Ayah" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="tempatLahirAyah" placeholder="Tempat Lahir Ayah" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="date" id="tglLahirAyah" title="Tanggal Lahir Ayah" style="color-scheme: light;" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                                        <input type="text" id="agamaAyah" placeholder="Agama Ayah" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="pekerjaanAyah" placeholder="Pekerjaan Ayah" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="pendidikanAyah" placeholder="Pendidikan Ayah" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="wargaNegaraAyah" value="WNI" placeholder="Warga Negara Ayah" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="sukuAyah" placeholder="Suku Bangsa Ayah" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="alamatAyah" placeholder="Alamat / No. Telp Ayah" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                    </div>
+                                </div>
+                                <!-- IBU -->
+                                <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 space-y-3">
+                                    <h3 class="text-sm font-extrabold text-slate-800 border-b border-slate-200 pb-2"><i class="fa-solid fa-person-dress text-pink-600 mr-2"></i>Data Ibu</h3>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <input type="text" id="namaIbu" placeholder="Nama Ibu" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="tempatLahirIbu" placeholder="Tempat Lahir Ibu" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="date" id="tglLahirIbu" title="Tanggal Lahir Ibu" style="color-scheme: light;" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                                        <input type="text" id="agamaIbu" placeholder="Agama Ibu" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="pekerjaanIbu" placeholder="Pekerjaan Ibu" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="pendidikanIbu" placeholder="Pendidikan Ibu" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="wargaNegaraIbu" value="WNI" placeholder="Warga Negara Ibu" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="sukuIbu" placeholder="Suku Bangsa Ibu" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="alamatIbu" placeholder="Alamat / No. Telp Ibu" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SKOR B1 & B2 -->
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Anak Ke</label>
+                                    <input type="number" id="anakKe" min="1" placeholder="1" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Dari (Bersaudara)</label>
+                                    <input type="number" id="dariBersaudara" min="1" placeholder="3" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-800 uppercase tracking-wider mb-1.5">Status Pernikahan Orangtua (B1) *</label>
+                                    <select id="statusNikahOrtu" required onchange="hitungSemuaSkor()" class="w-full px-4 py-3 bg-indigo-50/40 border border-indigo-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-600">
+                                        <option value="">-- Pilih Status --</option>
+                                        <option value="Menikah">Menikah (=0)</option>
+                                        <option value="Bercerai">Bercerai (=1)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-800 uppercase tracking-wider mb-1.5">Hubungan Dengan Orangtua (B2) *</label>
+                                    <select id="hubunganOrtu" required onchange="hitungSemuaSkor()" class="w-full px-4 py-3 bg-indigo-50/40 border border-indigo-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-600">
+                                        <option value="">-- Pilih Hubungan --</option>
+                                        <option value="Harmonis">Harmonis (=0)</option>
+                                        <option value="Tidak Harmonis">Tidak Harmonis (=1)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Catatan Tambahan Tentang Latar Belakang Keluarga</label>
+                                <textarea id="catatanKeluarga" rows="2" placeholder="-" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                            </div>
+
+                            <!-- BAGIAN C: KELUARGA INTI -->
+                            <div class="pt-5 border-t-2 border-slate-200 space-y-4">
+                                <h3 class="text-sm font-extrabold text-indigo-900 uppercase tracking-wider">Latar Belakang Keluarga Inti (Bagian C)</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                    <div>
+                                        <label class="block text-xs font-bold text-indigo-800 uppercase tracking-wider mb-1.5">Status Pernikahan Klien (C1) *</label>
+                                        <select id="statusPernikahan" required onchange="toggleKeluargaInti(); hitungSemuaSkor();" class="w-full px-4 py-3 bg-indigo-50/40 border border-indigo-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-600">
+                                            <option value="">-- Pilih Status --</option>
+                                            <option value="Belum Menikah">Belum Menikah (=0)</option>
+                                            <option value="Menikah">Menikah (=0)</option>
+                                            <option value="Cerai Mati">Cerai Mati (=1)</option>
+                                            <option value="Cerai Hidup">Cerai Hidup (=1)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-indigo-800 uppercase tracking-wider mb-1.5">Hubungan Dengan Pasangan (C2)</label>
+                                        <select id="hubunganPasangan" onchange="hitungSemuaSkor()" class="w-full px-4 py-3 bg-indigo-50/40 border border-indigo-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-600">
+                                            <option value="-">- / Belum Menikah (=0)</option>
+                                            <option value="Harmonis">Harmonis (=0)</option>
+                                            <option value="Tidak Harmonis">Tidak Harmonis (=1)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-indigo-800 uppercase tracking-wider mb-1.5">Jumlah Anak (C3)</label>
+                                        <select id="jumlahAnak" onchange="hitungSemuaSkor(); cekAutoBarisAnak();" class="w-full px-4 py-3 bg-indigo-50/40 border border-indigo-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-600">
+                                            <option value="-">- / Belum Punya Anak (=0)</option>
+                                            <option value="1 s/d 3 Anak">1 s/d 3 Anak (=0)</option>
+                                            <option value="Anak lebih dari 3">Anak lebih dari 3 (=1)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div id="blokPasangan" class="hidden bg-slate-50/80 border border-slate-200 rounded-2xl p-5 space-y-5">
+                                    <p class="text-xs font-bold text-slate-600 uppercase tracking-wider">Data Suami / Istri</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                        <input type="text" id="namaPasangan" placeholder="Nama Suami / Istri" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="tempatLahirPasangan" placeholder="Tempat Lahir Suami / Istri" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="date" id="tglLahirPasangan" title="Tanggal Lahir Suami / Istri" style="color-scheme: light;" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                                        <input type="text" id="telpPasangan" placeholder="No. Telepon / HP Pasangan" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="agamaPasangan" placeholder="Agama Pasangan" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="pendidikanPasangan" placeholder="Pendidikan Pasangan" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="pekerjaanPasangan" placeholder="Pekerjaan Pasangan" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="wargaNegaraPasangan" value="WNI" placeholder="Warga Negara Pasangan" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="sukuPasangan" placeholder="Suku Bangsa Pasangan" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="alamatPasangan" placeholder="Alamat Pasangan" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="tahunMenikah" placeholder="Tahun Menikah" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="tahunCerai" placeholder="Tahun Cerai (jika bercerai)" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                    </div>
+
+                                    <!-- DATA ANAK DINAMIS -->
+                                    <div class="pt-4 border-t border-slate-200 space-y-3">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <div>
+                                                <p class="text-xs font-bold text-indigo-800 uppercase tracking-wider"><i class="fa-solid fa-children mr-1.5"></i>Data Anak</p>
+                                                <p class="text-[11px] text-slate-500">Tambahkan baris sesuai jumlah anak (Nama Anak, Usia, Jenis Kelamin, Status).</p>
+                                            </div>
+                                            <button type="button" onclick="tambahBarisAnak()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                                                <i class="fa-solid fa-plus"></i> Tambah Data Anak
+                                            </button>
+                                        </div>
+                                        <div id="containerDataAnak" class="space-y-2.5"></div>
+                                        <p id="emptyDataAnak" class="text-xs text-slate-400 italic">Belum ada data anak ditambahkan. Klik tombol "Tambah Data Anak" jika klien memiliki anak.</p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Catatan Tambahan Tentang Latar Belakang Keluarga Inti</label>
+                                    <textarea id="catatanKeluargaInti" rows="2" placeholder="-" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 4. INTERAKSI SOSIAL (BAGIAN D) ==================== -->
+                    <section id="sec-4" class="glass-panel border border-slate-200/80 rounded-2xl mb-6 shadow-md overflow-hidden">
+                        <div class="bg-sky-50/90 px-6 py-4 border-b border-sky-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <h2 class="text-base font-extrabold text-sky-900 tracking-wide flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-sky-700 flex items-center justify-center text-xs font-black shadow-sm">4</span>
+                                INTERAKSI SOSIAL TAHANAN (BAGIAN D)
+                            </h2>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-sky-700">Skor D:</span>
+                                <span id="subSkor_D" class="px-2.5 py-0.5 rounded-lg bg-white font-black text-sm text-sky-900 shadow-sm font-mono">0</span>
+                                <span id="subHuruf_D" class="px-2 py-0.5 rounded-md bg-green-100 text-green-700 border border-green-300 text-[10px] font-bold uppercase">Ringan</span>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <!-- D1 -->
+                            <div class="space-y-4">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <p class="font-bold text-slate-800 text-sm">D.1 Adakah orang terdekat yang memberikan dukungan positif? *</p>
+                                    <div class="flex gap-3">
+                                        <label class="cursor-pointer select-none">
+                                            <input type="radio" name="d1" value="Ada" required onchange="toggleBlokD(); hitungSemuaSkor();" class="peer hidden">
+                                            <div class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 transition flex items-center gap-2">
+                                                <span>Ada</span><span class="badge-nilai px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono">=0</span>
+                                            </div>
+                                        </label>
+                                        <label class="cursor-pointer select-none">
+                                            <input type="radio" name="d1" value="Tidak Ada" required onchange="toggleBlokD(); hitungSemuaSkor();" class="peer hidden">
+                                            <div class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600 transition flex items-center gap-2">
+                                                <span>Tidak Ada</span><span class="badge-nilai px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono">=1</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div id="blokD1" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                    <input type="text" id="d1Nama" placeholder="Nama pemberi dukungan positif" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                    <input type="text" id="d1Hubungan" placeholder="Hubungan dengan klien" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                    <select id="d1JK" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                        <option value="-">-- Jenis Kelamin --</option>
+                                        <option value="Laki-Laki">Laki-Laki</option>
+                                        <option value="Perempuan">Perempuan</option>
+                                    </select>
+                                    <input type="text" id="d1Hp" placeholder="No. HP Orang Terdekat" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                    <input type="text" id="d1Alamat" placeholder="Alamat Orang Terdekat" class="sm:col-span-2 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                    <input type="text" id="d1Alasan" placeholder="Alasan Kedekatan" class="sm:col-span-2 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                    <input type="text" id="d1Masalah" placeholder="Masalah dalam interaksi" class="sm:col-span-2 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                    <input type="text" id="d1Harapan" placeholder="Harapan dalam interaksi" class="sm:col-span-2 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                </div>
+                            </div>
+
+                            <!-- D2 -->
+                            <div class="space-y-4 pt-5 border-t border-slate-200">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <p class="font-bold text-slate-800 text-sm">D.2 Adakah orang lain yang mempengaruhi tahanan untuk melakukan pelanggaran hukum? *</p>
+                                    <div class="flex gap-3">
+                                        <label class="cursor-pointer select-none">
+                                            <input type="radio" name="d2" value="Ada" required onchange="toggleBlokD(); hitungSemuaSkor();" class="peer hidden">
+                                            <div class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition flex items-center gap-2">
+                                                <span>Ada</span><span class="badge-nilai px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono">=1</span>
+                                            </div>
+                                        </label>
+                                        <label class="cursor-pointer select-none">
+                                            <input type="radio" name="d2" value="Tidak Ada" required onchange="toggleBlokD(); hitungSemuaSkor();" class="peer hidden">
+                                            <div class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 transition flex items-center gap-2">
+                                                <span>Tidak Ada</span><span class="badge-nilai px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono">=0</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div id="blokD2" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-rose-50/40 p-4 rounded-xl border border-rose-200">
+                                    <input type="text" id="d2Nama" placeholder="Nama yang mempengaruhi pelanggaran hukum" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                    <input type="text" id="d2Hubungan" placeholder="Hubungan dengan tahanan" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                    <input type="text" id="d2Alasan" placeholder="Alasan tahanan mengikuti pengaruh tersebut" class="sm:col-span-2 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                    <input type="text" id="d2Masalah" placeholder="Masalah dalam interaksi" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                    <input type="text" id="d2Harapan" placeholder="Harapan dalam interaksi" class="px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 5. DATA FISIK TAHANAN (BAGIAN E) ==================== -->
+                    <section id="sec-5" class="glass-panel border border-slate-200/80 rounded-2xl mb-6 shadow-md overflow-hidden">
+                        <div class="bg-slate-100/90 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="text-base font-extrabold text-slate-800 tracking-wide flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-slate-700 flex items-center justify-center text-xs font-black shadow-sm">5</span>
+                                DATA FISIK TAHANAN (BAGIAN E)
+                            </h2>
+                            <span class="text-xs font-semibold text-slate-500">Gambaran Fisik</span>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tinggi Badan (cm)</label>
+                                <input type="number" id="tinggiBadan" placeholder="Contoh: 170" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Berat Badan (kg)</label>
+                                <input type="number" id="beratBadan" placeholder="Contoh: 65" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Warna Mata</label>
+                                <input type="text" id="warnaMata" placeholder="Contoh: Hitam / Cokelat" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Golongan Darah</label>
+                                <select id="golonganDarah" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-600">
+                                    <option value="-">-</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="AB">AB</option>
+                                    <option value="O">O</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Cacat Fisik</label>
+                                <input type="text" id="cacatFisikE" placeholder="-" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Ciri Khusus</label>
+                                <input type="text" id="ciriKhusus" placeholder="Tato / bekas luka / tahi lalat" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-600">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Rumus Sidik Jari</label>
+                                <input type="text" id="rumusSidikJari" placeholder="-" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-600">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 6. RIWAYAT HUKUM (BAGIAN F) ==================== -->
+                    <section id="sec-6" class="glass-panel border border-slate-200/80 rounded-2xl mb-6 shadow-md overflow-hidden">
+                        <div class="bg-amber-50/90 px-6 py-4 border-b border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <h2 class="text-base font-extrabold text-amber-900 tracking-wide flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-amber-700 flex items-center justify-center text-xs font-black shadow-sm">6</span>
+                                RIWAYAT HUKUM &amp; BANTUAN HUKUM (BAGIAN F)
+                            </h2>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-amber-800">Skor FA:</span>
+                                    <span id="subSkor_FA" class="px-2 py-0.5 rounded-lg bg-white font-black text-sm text-amber-900 shadow-sm font-mono">0</span>
+                                    <span id="subHuruf_FA" class="px-2 py-0.5 rounded-md bg-green-100 text-green-700 border border-green-300 text-[10px] font-bold uppercase">Ringan</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-amber-800">Skor F:</span>
+                                    <span id="subSkor_F" class="px-2 py-0.5 rounded-lg bg-white font-black text-sm text-amber-900 shadow-sm font-mono">0</span>
+                                    <span id="subHuruf_F" class="px-2 py-0.5 rounded-md bg-green-100 text-green-700 border border-green-300 text-[10px] font-bold uppercase">Ringan</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-5">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-amber-900 uppercase tracking-wider mb-1.5">F.1 Pernah Melakukan Pelanggaran Hukum Sebelumnya? *</label>
+                                    <select id="f1" required onchange="sinkronkanF1F2F3()" class="w-full px-4 py-3 bg-amber-50/40 border border-amber-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-amber-600">
+                                        <option value="Tidak">Tidak Pernah (=0)</option>
+                                        <option value="Ya, Satu Kali">Ya, Satu Kali (=1)</option>
+                                        <option value="Ya, Lebih dari satu kali">Ya, Lebih dari satu kali (=2)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-amber-900 uppercase tracking-wider mb-1.5">F.2 Masa Pidana Sebelumnya</label>
+                                    <select id="f2" onchange="hitungSemuaSkor()" class="w-full px-4 py-3 bg-amber-50/40 border border-amber-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-amber-600">
+                                        <option value="-">- (=0)</option>
+                                        <option value="< 2 Tahun">&lt; 2 Tahun (=1)</option>
+                                        <option value="2 - 5 Tahun">2 - 5 Tahun (=2)</option>
+                                        <option value="5 - 10 Tahun">5 - 10 Tahun (=3)</option>
+                                        <option value="10 - 20 Tahun">10 - 20 Tahun (=4)</option>
+                                        <option value="> 20 Tahun">&gt; 20 Tahun (=5)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-amber-900 uppercase tracking-wider mb-1.5">F.3 Alasan Keluar dari Lapas Sebelumnya</label>
+                                    <select id="f3" onchange="hitungSemuaSkor()" class="w-full px-4 py-3 bg-amber-50/40 border border-amber-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-amber-600">
+                                        <option value="-">- (=0)</option>
+                                        <option value="Menyelesaikan masa hukuman">Menyelesaikan masa hukuman (=0)</option>
+                                        <option value="Melarikan diri dari penjara">Melarikan diri dari penjara (=1)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-slate-200">
+                                <div>
+                                    <label class="block text-xs font-bold text-amber-900 uppercase tracking-wider mb-1.5">F.4 Apakah Tahanan Menerima Pasal Pidana yang Dituduhkan? *</label>
+                                    <select id="f4" required onchange="hitungSemuaSkor()" class="w-full px-4 py-3 bg-amber-50/40 border border-amber-300 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-amber-600">
+                                        <option value="Menerima">Menerima (=0)</option>
+                                        <option value="Tidak Menerima">Tidak Menerima (=1)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Alasan Persepsi Terhadap Pasal</label>
+                                    <input type="text" id="f4Alasan" placeholder="Jelaskan alasan klien menerima / menolak pasal..." class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-amber-600">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 border-t border-slate-200">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Pendampingan Pengacara</label>
+                                    <select id="pendampinganPengacara" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                        <option value="Tidak">Tidak</option>
+                                        <option value="Ya">Ya</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Pendampingan Bantuan Hukum</label>
+                                    <select id="pendampinganBantuanHukum" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                        <option value="Tidak">Tidak</option>
+                                        <option value="Ya">Ya</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Belum Mendapatkan Bantuan Hukum</label>
+                                    <select id="belumBantuanHukum" class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none">
+                                        <option value="Tidak">Tidak</option>
+                                        <option value="Ya">Ya</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 7. LEMBAR ASESMEN KHUSUS (BAGIAN G1 - G6) ==================== -->
+                    <section id="sec-7" class="space-y-6 mb-6">
+                        <div>
+                            <h2 class="text-xl font-black text-slate-800 tracking-tight">7. LEMBAR ASESMEN KHUSUS (BAGIAN G1 – G6)</h2>
+                            <p class="text-xs text-slate-500">Pilih <strong>Ya (=1)</strong> atau <strong>Tidak (=0)</strong> pada tiap indikator. Secara default seluruh indikator bernilai <strong>Tidak (=0)</strong> untuk mempercepat pengisian.</p>
+                        </div>
+                        <div id="containerBagianG" class="space-y-6"></div>
+                    </section>
+
+                    <!-- ==================== 8. REKAPITULASI & KESIMPULAN KLASIFIKASI ==================== -->
+                    <section id="sec-rekap" class="glass-panel border-2 border-teal-300 rounded-2xl mb-6 overflow-hidden shadow-lg">
+                        <div class="bg-teal-100/90 px-6 py-4 border-b border-teal-200 flex items-center justify-between">
+                            <h2 class="text-base md:text-lg font-extrabold text-teal-950 tracking-wide"><i class="fa-solid fa-calculator mr-2"></i>8. KESIMPULAN ASESMEN &amp; KLASIFIKASI</h2>
+                            <span class="text-xs font-bold text-teal-700">Otomatis Terhitung</span>
+                        </div>
+                        <div class="p-6 space-y-5">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <!-- Asesmen Umum -->
+                                <div>
+                                    <h3 class="text-xs font-black text-slate-500 uppercase tracking-widest mb-2.5">Asesmen Umum</h3>
+                                    <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                                        <table class="w-full text-xs text-left">
+                                            <thead class="bg-slate-100 text-slate-600 font-bold uppercase">
+                                                <tr><th class="px-3 py-2.5">Aspek Asesmen</th><th class="px-3 py-2.5 text-center w-20">Skor</th><th class="px-3 py-2.5 text-center w-28">Klasifikasi</th></tr>
+                                            </thead>
+                                            <tbody id="tbodyRekapUmum" class="divide-y divide-slate-100"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <!-- Asesmen Khusus -->
+                                <div>
+                                    <h3 class="text-xs font-black text-slate-500 uppercase tracking-widest mb-2.5">Asesmen Khusus</h3>
+                                    <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                                        <table class="w-full text-xs text-left">
+                                            <thead class="bg-slate-100 text-slate-600 font-bold uppercase">
+                                                <tr><th class="px-3 py-2.5">Aspek Asesmen</th><th class="px-3 py-2.5 text-center w-20">Skor</th><th class="px-3 py-2.5 text-center w-28">Klasifikasi</th></tr>
+                                            </thead>
+                                            <tbody id="tbodyRekapKhusus" class="divide-y divide-slate-100"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-6 py-5 bg-gradient-to-r from-teal-700 to-blue-700 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <p class="text-xs uppercase tracking-widest text-teal-200 font-bold">Skor Total Asesmen Umum &amp; Asesmen Khusus</p>
+                                <p class="text-xs text-blue-100 mt-0.5">Acuan: RINGAN (&le; 23) &bull; MENENGAH (23,01 – 48) &bull; TINGGI (&gt; 48)</p>
+                            </div>
+                            <div class="flex items-center gap-5">
+                                <div class="text-right">
+                                    <span class="text-xs text-teal-200 block">Skor Total</span>
+                                    <span id="rekapTotalSkor" class="text-3xl font-black font-mono">0</span>
+                                </div>
+                                <div class="h-10 w-px bg-white/25"></div>
+                                <div>
+                                    <span class="text-xs text-teal-200 block">Klasifikasi</span>
+                                    <span id="rekapTotalKategori" class="inline-block mt-0.5 px-3.5 py-1 rounded-lg bg-white text-teal-900 font-black text-sm tracking-wider uppercase">RINGAN</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== TANDA TANGAN DIGITAL ==================== -->
+                    <section class="glass-panel border border-slate-200/80 rounded-2xl mb-6 overflow-hidden shadow-md">
+                        <div class="bg-slate-100/90 px-6 py-4 border-b border-slate-200">
+                            <h2 class="text-base font-extrabold text-slate-800 tracking-wide"><i class="fa-solid fa-pen-nib mr-2 text-teal-600"></i>Pengesahan (Paraf / Tanda Tangan Digital)</h2>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="flex flex-col items-center">
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-widest mb-2.5">Paraf / TTD Asesor (Petugas PK)</label>
+                                <div class="canvas-container shadow-inner">
+                                    <canvas id="canvasPetugas" class="cursor-crosshair"></canvas>
+                                </div>
+                                <button type="button" id="btnClearPetugas" class="mt-3 text-xs text-red-600 font-bold hover:text-red-700 transition px-4 py-2 bg-red-50 border border-red-200 hover:bg-red-100 rounded-lg">
+                                    <i class="fa-solid fa-eraser mr-1"></i> Hapus / Ulangi
+                                </button>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-widest mb-2.5">TTD Tahanan / Klien</label>
+                                <div class="canvas-container shadow-inner">
+                                    <canvas id="canvasKlien" class="cursor-crosshair"></canvas>
+                                </div>
+                                <button type="button" id="btnClearKlien" class="mt-3 text-xs text-red-600 font-bold hover:text-red-700 transition px-4 py-2 bg-red-50 border border-red-200 hover:bg-red-100 rounded-lg">
+                                    <i class="fa-solid fa-eraser mr-1"></i> Hapus / Ulangi
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- TOMBOL AKSI -->
+                    <div class="flex flex-col-reverse md:flex-row justify-end gap-3 mb-8 pt-2">
+                        <a href="asesmen.html" class="w-full md:w-auto px-7 py-3.5 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300 transition text-center shadow-sm border border-slate-300 text-sm">Batal</a>
+                        <button type="submit" id="btnSubmit" class="w-full md:w-auto px-10 py-3.5 bg-teal-600 text-white rounded-xl font-bold hover:bg-teal-700 shadow-[0_4px_15px_rgba(13,148,136,0.3)] transition active:scale-95 flex justify-center items-center gap-2 text-sm">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Asesmen
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- BOTTOM NAV MOBILE -->
+    <nav id="bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 flex justify-around items-center px-2 pb-2 pt-3 shadow-[0_-8px_20px_rgba(0,0,0,0.06)]">
+        <a href="asesmen.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-blue-600 transition">
+            <i class="fa-solid fa-chart-pie text-lg"></i><span class="text-[10px] font-bold">Utama</span>
+        </a>
+        <a href="form_asesmen_rri.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-blue-600 transition">
+            <i class="fa-solid fa-file-signature text-lg"></i><span class="text-[10px] font-bold">RRI</span>
+        </a>
+        <a href="form_asesmen_rri_anak.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-amber-600"><i class="fa-solid fa-child text-lg"></i><span class="text-[9px] font-bold">Anak</span></a>
+        <a href="form_asesmen_kriminogenik.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-blue-600 transition">
+            <i class="fa-solid fa-brain text-lg"></i><span class="text-[10px] font-bold">Krim</span>
+        </a>
+        <a href="#topForm" class="flex-1 flex flex-col items-center gap-1 text-teal-600 transition">
+            <i class="fa-solid fa-heart-pulse text-lg"></i><span class="text-[10px] font-bold">Perawatan</span>
+        </a>
+            <a href="form_asesmen_ispn.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-indigo-600">
+            <i class="fa-solid fa-user-shield text-lg"></i><span class="text-[10px] font-bold">ISPN</span>
+        </a>
+    </nav>
+
+    <!-- MODAL KAMERA LIVE -->
+    <div id="modalKamera" class="fixed inset-0 z-[80] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-800"><i class="fa-solid fa-camera text-teal-600 mr-2"></i>Ambil Foto Klien (Portrait 3:4)</h3>
+                <button type="button" onclick="tutupKamera()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 flex flex-col items-center gap-4">
+                <div class="w-60 h-80 bg-slate-900 rounded-2xl overflow-hidden relative border-2 border-teal-500 shadow-inner">
+                    <video id="videoKamera" autoplay playsinline class="w-full h-full object-cover"></video>
+                </div>
+                <div class="flex items-center gap-3 w-full">
+                    <button type="button" onclick="gantiKamera()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-camera-rotate"></i> Putar Kamera
+                    </button>
+                    <button type="button" onclick="ambilJepretan()" class="flex-1 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-md">
+                        <i class="fa-solid fa-circle-dot"></i> Ambil Foto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TEMPLATE CETAK PDF (SESUAI TEMPLATE RESMI) ==================== -->
+    <div style="display: none;">
+        <div id="dokumenPdf"></div>
+    </div>
+
+    <script>
+        // ==================== 1. KONFIGURASI SUPABASE ====================
+        const SUPABASE_URL = 'https://udghusxmebnjfastiwmi.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZ2h1c3htZWJuamZhc3Rpd21pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyODE2OTQsImV4cCI6MjEwNjg1NzY5NH0.ZX8KGUuGll4xnm4AEJH6_xfGS086dDRyI23QRKo56dM';
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+        const swalLightTheme = {
+            heightAuto: false,
+            scrollbarPadding: false,
+            background: '#ffffff',
+            color: '#1e293b',
+            customClass: { popup: 'border border-slate-200 rounded-3xl shadow-2xl' }
+        };
+
+        let globalNamaPetugas = 'Petugas Asesmen';
+        let globalPetugasId = null;
+        let fotoKlienBase64 = '';
+        let mediaStream = null;
+        let facingMode = 'environment';
+        let padPetugas, padKlien;
+
+        // ==================== 2. TABEL BOBOT SKOR RESMI (DARI SHEET2) ====================
+        const MAP_A1 = {
+            'Tidak Lulus SD': 0.125, 'Lulus SD/MI': 0.25, 'Lulus SMP/MTS': 0.325,
+            'Lulus SMA/SMK/MA': 0.5, 'Lulus D1/D2/D3': 0.625, 'Lulus S1': 0.75,
+            'Lulus S2': 0.875, 'Lulus S3': 1
+        };
+        const MAP_A2 = {
+            '<Rp. 1.000.000': 1,
+            'Rp. 1.000.000 < x > Rp. 3.000.000': 0.8,
+            'Rp. 3.000.000 < x > Rp. 5.000.000': 0.6,
+            'Rp. 5.000.000 < x > Rp. 7.000.000': 0.4,
+            '>= Rp. 7.000.000': 0.2
+        };
+        const MAP_A3 = { '< 2 Tahun': 1, '2 - 5 Tahun': 2, '5 - 10 Tahun': 3, '10 - 20 Tahun': 4, '> 20 Tahun': 5 };
+        const MAP_B1 = { 'Menikah': 0, 'Bercerai': 1 };
+        const MAP_B2 = { 'Harmonis': 0, 'Tidak Harmonis': 1 };
+        const MAP_C1 = { 'Belum Menikah': 0, 'Menikah': 0, 'Cerai Mati': 1, 'Cerai Hidup': 1 };
+        const MAP_C2 = { '-': 0, 'Harmonis': 0, 'Tidak Harmonis': 1 };
+        const MAP_C3 = { '-': 0, '1 s/d 3 Anak': 0, 'Anak lebih dari 3': 1 };
+        const MAP_D1 = { 'Ada': 0, 'Tidak Ada': 1 };
+        const MAP_D2 = { 'Ada': 1, 'Tidak Ada': 0 };
+        const MAP_F1 = { 'Tidak': 0, 'Tidak Pernah': 0, 'Ya, Satu Kali': 1, 'Ya, Lebih dari satu kali': 2 };
+        const MAP_F2 = { '-': 0, '< 2 Tahun': 1, '2 - 5 Tahun': 2, '5 - 10 Tahun': 3, '10 - 20 Tahun': 4, '> 20 Tahun': 5 };
+        const MAP_F3 = { '-': 0, 'Menyelesaikan masa hukuman': 0, 'Melarikan diri dari penjara': 1 };
+        const MAP_F4 = { 'Menerima': 0, 'Tidak Menerima': 1 };
+
+        // ==================== 3. STRUKTUR BAGIAN G1 - G6 ====================
+        const STRUKTUR_G = [
+            {
+                kode: 'G1', judul: '1. Penyalahgunaan Narkoba', warna: 'rose',
+                batas: [0.99, 1.99],
+                items: [
+                    { id: 'g11', label: 'Gejala dalam pengaruh Narkotika' },
+                    { id: 'g12', label: 'Gejala overdosis Narkotika' },
+                    { id: 'g13', label: 'Gejala putus obat Narkotika' }
+                ],
+                extras: [
+                    { id: 'g1_tipe', label: 'Tipe Narkotika yang digunakan', placeholder: '-' },
+                    { id: 'g1_jumlah', label: 'Jumlah yang dikonsumsi per hari', placeholder: '-' },
+                    { id: 'g1_lama', label: 'Lamanya penggunaan', placeholder: '-' },
+                    { id: 'g1_catatan', label: 'Catatan Khusus tentang Penyalahgunaan Narkotika', full: true, placeholder: '-' }
+                ]
+            },
+            {
+                kode: 'G2', judul: '2. Penyalahgunaan Minuman Keras', warna: 'orange',
+                batas: [0.66, 1.34],
+                items: [
+                    { id: 'g21', label: 'Gejala dalam pengaruh minuman keras' },
+                    { id: 'g22', label: 'Gejala berhenti dari minuman keras' }
+                ],
+                extras: [
+                    { id: 'g2_tipe', label: 'Tipe minuman keras yang digunakan', placeholder: '-' },
+                    { id: 'g2_jumlah', label: 'Jumlah yang dikonsumsi per hari', placeholder: '-' },
+                    { id: 'g2_lama', label: 'Lamanya penggunaan', placeholder: '-' },
+                    { id: 'g2_catatan', label: 'Catatan Khusus tentang Penyalahgunaan Minuman Keras', full: true, placeholder: '-' }
+                ]
+            },
+            {
+                kode: 'G3', judul: '3. Risiko Bunuh Diri', warna: 'purple',
+                batas: [1.99, 4.0],
+                items: [
+                    { id: 'g31', label: 'Mengancam bunuh diri' },
+                    { id: 'g32', label: 'Pengalaman kondisi stress sebelum masuk penjara' },
+                    { id: 'g33', label: 'Rasa malu berlebihan / ekstrim' },
+                    { id: 'g34', label: 'Rasa gugup berlebihan / ekstrim' },
+                    { id: 'g35', label: 'Depresi berlebihan / ekstrim' },
+                    { id: 'g36', label: 'Menarik diri dari lingkungan / tidak komunikatif' }
+                ],
+                extras: [
+                    { id: 'g3_catatan', label: 'Catatan Khusus tentang Risiko Bunuh Diri', full: true, placeholder: '-' }
+                ]
+            },
+            {
+                kode: 'G4', judul: '4. Kesehatan Mental', warna: 'indigo',
+                batas: [0.99, 1.99],
+                items: [
+                    { id: 'g41', label: 'Pernah mendapatkan perawatan mental psikolog / psikiater' },
+                    { id: 'g42', label: 'Penggunaan obat-obatan psikotropika dari dokter' },
+                    { id: 'g43', label: 'Perilaku abnormal yang tampak' }
+                ],
+                extras: [
+                    { id: 'g4_tipe', label: 'Tipe obat psikotropika yang diminum', placeholder: '-' },
+                    { id: 'g4_dosis', label: 'Dosis obat yang diminum', placeholder: '-' },
+                    { id: 'g4_frekuensi', label: 'Frekuensi / lama penggunaan psikotropika', placeholder: '-' },
+                    { id: 'g4_catatan', label: 'Catatan khusus perilaku abnormal yang muncul', full: true, placeholder: '-' }
+                ]
+            },
+            {
+                kode: 'G5', judul: '5. Kesehatan Fisik (31 Indikator)', warna: 'teal',
+                batas: [10.32, 20.66],
+                items: [
+                    { id: 'g51', label: 'Menjalani perawatan dokter', subInput: { id: 'g5_catatan_dokter', ph: 'Catatan perawatan yang diterima saat ini...' } },
+                    { id: 'g52', label: 'Penggunaan obat-obatan perawatan dari dokter', subMulti: [
+                        { id: 'g5_obat_tipe', ph: 'Tipe obat' }, { id: 'g5_obat_dosis', ph: 'Dosis' }, { id: 'g5_obat_frek', ph: 'Frekuensi / lama' }
+                    ]},
+                    { id: 'g53', label: 'Diet khusus dari dokter' },
+                    { id: 'g54', label: 'Dalam perawatan di Rumah Sakit', subMulti: [
+                        { id: 'g5_rs_penyakit', ph: 'Jenis penyakit' }, { id: 'g5_rs_nama', ph: 'Nama Rumah Sakit' }, { id: 'g5_rs_alamat', ph: 'Alamat Rumah Sakit' }
+                    ]},
+                    { id: 'g55', label: 'Cedera kepala' },
+                    { id: 'g56', label: 'Kondisi tidak sadar (unconscious)' },
+                    { id: 'g57', label: 'Rasa sakit yang tampak' },
+                    { id: 'g58', label: 'Batuk kronis' },
+                    { id: 'g59', label: 'Diare kronis' },
+                    { id: 'g510', label: 'Gatal kronis' },
+                    { id: 'g511', label: 'Luka berdarah / luka terbuka' },
+                    { id: 'g512', label: 'Masalah jantung' },
+                    { id: 'g513', label: 'Diabetes' },
+                    { id: 'g514', label: 'Epilepsi' },
+                    { id: 'g515', label: 'Asma' },
+                    { id: 'g516', label: 'Maag' },
+                    { id: 'g517', label: 'Pernah terpapar TBC' },
+                    { id: 'g518', label: 'Perokok' },
+                    { id: 'g519', label: 'Pernah terpapar PMS' },
+                    { id: 'g520', label: 'Menderita hepatitis' },
+                    { id: 'g521', label: 'AIDS / HIV' },
+                    { id: 'g522', label: 'Alergi', subInput: { id: 'g5_alergi_jenis', ph: 'Sebutkan jenis alergi...' } },
+                    { id: 'g523', label: 'Mengalami kehamilan', subInput: { id: 'g5_hamil_bulan', ph: 'Bulan kehamilan ke-...' } },
+                    { id: 'g524', label: 'Penggunaan alat kontrasepsi', subInput: { id: 'g5_kontrasepsi_jenis', ph: 'Jenis alat kontrasepsi...' } },
+                    { id: 'g525', label: 'Masalah gigi dan mulut (gigi berlubang, sakit gigi, dll)' },
+                    { id: 'g526', label: 'Kacamata / lensa kontak', subInput: { id: 'g5_lensa_ukuran', ph: 'Ukuran lensa (mis. -1.5)...' } },
+                    { id: 'g527', label: 'Cacat fisik', subInput: { id: 'g5_cacat_jenis', ph: 'Jenis cacat fisik...' } },
+                    { id: 'g528', label: 'Keterbatasan gerak' },
+                    { id: 'g529', label: 'Kutu' },
+                    { id: 'g530', label: 'Memar / luka benda tumpul' },
+                    { id: 'g531', label: 'Infeksi saluran pernafasan / influenza' }
+                ],
+                extras: [
+                    { id: 'g5_catatan', label: 'Catatan Kesehatan Fisik', full: true, placeholder: '-' }
+                ]
+            },
+            {
+                kode: 'G6', judul: '6. Kebutuhan Penahanan Khusus', warna: 'red',
+                batas: [2.66, 5.67],
+                items: [
+                    { id: 'g61', label: 'Terindikasi keterbelakangan mental' },
+                    { id: 'g62', label: 'Menjadi saksi di Pengadilan' },
+                    { id: 'g63', label: 'Menjadi bagian dari penegak hukum' },
+                    { id: 'g64', label: 'Potensi bahaya secara fisik dan mental bagi tahanan lain' },
+                    { id: 'g65', label: 'Kecenderungan homoseksual' },
+                    { id: 'g66', label: 'Kecenderungan menjadi korban' },
+                    { id: 'g67', label: 'Melakukan kejahatan keji' }
+                ],
+                extras: [
+                    { id: 'g6_penanganan', label: 'Penanganan Karena Pertimbangan Khusus', placeholder: 'Ya / Tidak atau uraian penanganan' },
+                    { id: 'g6_alasan', label: 'Alasan Kebutuhan Penahanan Khusus (Prioritas)', full: true, placeholder: 'Isi jika terdapat kebutuhan penahanan khusus (atau "-")' }
+                ]
+            }
+        ];
+
+        // ==================== 4. RENDER BAGIAN G DINAMIS ====================
+        function renderBagianG() {
+            const container = document.getElementById('containerBagianG');
+            const colorMap = {
+                rose:   { head: 'bg-rose-50/90 text-rose-900 border-rose-200', badge: 'text-rose-700', activeYa: 'peer-checked:bg-rose-600 peer-checked:border-rose-600' },
+                orange: { head: 'bg-orange-50/90 text-orange-900 border-orange-200', badge: 'text-orange-700', activeYa: 'peer-checked:bg-orange-600 peer-checked:border-orange-600' },
+                purple: { head: 'bg-purple-50/90 text-purple-900 border-purple-200', badge: 'text-purple-700', activeYa: 'peer-checked:bg-purple-600 peer-checked:border-purple-600' },
+                indigo: { head: 'bg-indigo-50/90 text-indigo-900 border-indigo-200', badge: 'text-indigo-700', activeYa: 'peer-checked:bg-indigo-600 peer-checked:border-indigo-600' },
+                teal:   { head: 'bg-teal-50/90 text-teal-900 border-teal-200', badge: 'text-teal-700', activeYa: 'peer-checked:bg-teal-600 peer-checked:border-teal-600' },
+                red:    { head: 'bg-red-50/90 text-red-900 border-red-200', badge: 'text-red-700', activeYa: 'peer-checked:bg-red-600 peer-checked:border-red-600' }
+            };
+
+            container.innerHTML = STRUKTUR_G.map(sec => {
+                const c = colorMap[sec.warna] || colorMap.teal;
+                const itemsHtml = sec.items.map((item, idx) => {
+                    let subHtml = '';
+                    if (item.subInput) {
+                        subHtml = `<div id="sub_${item.id}" class="hidden mt-2"><input type="text" id="${item.subInput.id}" placeholder="${item.subInput.ph}" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs outline-none focus:bg-white focus:ring-1 focus:ring-teal-500"></div>`;
+                    }
+                    if (item.subMulti) {
+                        subHtml = `<div id="sub_${item.id}" class="hidden mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">${item.subMulti.map(m => `<input type="text" id="${m.id}" placeholder="${m.ph}" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs outline-none focus:bg-white focus:ring-1 focus:ring-teal-500">`).join('')}</div>`;
+                    }
+                    return `
+                        <div class="p-3.5 rounded-xl border border-slate-200/80 bg-white/80 hover:border-slate-300 transition">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                <p class="text-xs md:text-sm font-semibold text-slate-700"><span class="font-mono text-slate-400 mr-1.5">${idx + 1}.</span>${item.label}</p>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <label class="cursor-pointer select-none">
+                                        <input type="radio" name="${item.id}" value="Ya" onchange="toggleSubG('${item.id}', true); hitungSemuaSkor();" class="peer hidden">
+                                        <div class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-600 font-bold text-xs ${c.activeYa} peer-checked:text-white transition">Ya (=1)</div>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="radio" name="${item.id}" value="Tidak" checked onchange="toggleSubG('${item.id}', false); hitungSemuaSkor();" class="peer hidden">
+                                        <div class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-600 font-bold text-xs peer-checked:bg-slate-700 peer-checked:border-slate-700 peer-checked:text-white transition">Tidak (=0)</div>
+                                    </label>
+                                </div>
+                            </div>
+                            ${subHtml}
+                        </div>
+                    `;
+                }).join('');
+
+                const extrasHtml = sec.extras.map(ex => `
+                    <div class="${ex.full ? 'md:col-span-3' : ''}">
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">${ex.label}</label>
+                        <input type="text" id="${ex.id}" placeholder="${ex.placeholder}" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs md:text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="glass-panel border border-slate-200/80 rounded-2xl overflow-hidden shadow-md">
+                        <div class="${c.head} px-6 py-3.5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <h3 class="text-sm md:text-base font-extrabold tracking-wide flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md bg-white/90 ${c.badge} text-xs font-black shadow-sm">${sec.kode}</span>
+                                ${sec.judul}
+                            </h3>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold opacity-80">Skor ${sec.kode}:</span>
+                                <span id="subSkor_${sec.kode}" class="px-2.5 py-0.5 rounded-lg bg-white font-black text-sm shadow-sm font-mono">0</span>
+                                <span id="subHuruf_${sec.kode}" class="px-2 py-0.5 rounded-md bg-green-100 text-green-700 border border-green-300 text-[10px] font-bold uppercase">Ringan</span>
+                            </div>
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <div class="grid grid-cols-1 ${sec.kode === 'G5' ? 'lg:grid-cols-2' : ''} gap-2.5">
+                                ${itemsHtml}
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
+                                ${extrasHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleSubG(id, show) {
+            const el = document.getElementById('sub_' + id);
+            if (!el) return;
+            if (show) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+        }
+
+        function toggleKeluargaInti() {
+            const st = document.getElementById('statusPernikahan').value;
+            const blok = document.getElementById('blokPasangan');
+            if (st && st !== 'Belum Menikah') blok.classList.remove('hidden');
+            else blok.classList.add('hidden');
+        }
+
+        function toggleBlokD() {
+            const d1 = document.querySelector('input[name="d1"]:checked')?.value;
+            const d2 = document.querySelector('input[name="d2"]:checked')?.value;
+            document.getElementById('blokD1').classList.toggle('hidden', d1 !== 'Ada');
+            document.getElementById('blokD2').classList.toggle('hidden', d2 !== 'Ada');
+        }
+
+        function togglePanduan() {
+            const k = document.getElementById('kontenPanduan');
+            const l = document.getElementById('labelTogglePanduan');
+            const i = document.getElementById('iconTogglePanduan');
+            k.classList.toggle('hidden');
+            const hidden = k.classList.contains('hidden');
+            l.innerText = hidden ? 'Tampilkan' : 'Sembunyikan';
+            i.className = hidden ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
+        }
+
+        // ==================== 5. KALKULASI SKOR & KLASIFIKASI (EXACT FORMULAS) ====================
+        function getHuruf(skor, b1, b2, upper = false) {
+            let h = skor <= b1 ? 'Ringan' : (skor <= b2 ? 'Menengah' : 'Tinggi');
+            return upper ? h.toUpperCase() : h;
+        }
+
+        function badgeClassHuruf(h) {
+            const u = h.toUpperCase();
+            if (u === 'RINGAN') return 'bg-green-100 text-green-700 border-green-300';
+            if (u === 'MENENGAH') return 'bg-amber-100 text-amber-800 border-amber-300';
+            return 'bg-red-100 text-red-700 border-red-300';
+        }
+
+        function fmtNum(n) {
+            return Number.isInteger(n) ? String(n) : Number(n.toFixed(3)).toString();
+        }
+
+        function hitungSemuaSkor() {
+            const a1 = MAP_A1[document.getElementById('pendidikanTerakhir').value] ?? 0;
+            const a2 = MAP_A2[document.getElementById('penghasilan').value] ?? 0;
+            const a3 = MAP_A3[document.getElementById('ancamanPidana').value] ?? 0;
+            const skorA = Number((a1 + a2 + a3).toFixed(3));
+            const hurufA = getHuruf(skorA, 2.33, 4.66);
+
+            const b1 = MAP_B1[document.getElementById('statusNikahOrtu').value] ?? 0;
+            const b2 = MAP_B2[document.getElementById('hubunganOrtu').value] ?? 0;
+            const skorB = b1 + b2;
+            const hurufB = getHuruf(skorB, 2.33, 4.66);
+
+            const c1 = MAP_C1[document.getElementById('statusPernikahan').value] ?? 0;
+            const c2 = MAP_C2[document.getElementById('hubunganPasangan').value] ?? 0;
+            const c3 = MAP_C3[document.getElementById('jumlahAnak').value] ?? 0;
+            const skorC = c1 + c2 + c3;
+            const hurufC = getHuruf(skorC, 0.66, 1.33);
+
+            const d1Val = document.querySelector('input[name="d1"]:checked')?.value || '';
+            const d2Val = document.querySelector('input[name="d2"]:checked')?.value || '';
+            const d1 = MAP_D1[d1Val] ?? 0;
+            const d2 = MAP_D2[d2Val] ?? 0;
+            const skorD = d1 + d2;
+            const hurufD = getHuruf(skorD, 0.66, 1.33);
+
+            const f1 = MAP_F1[document.getElementById('f1').value] ?? 0;
+            const f2 = MAP_F2[document.getElementById('f2').value] ?? 0;
+            const f3 = MAP_F3[document.getElementById('f3').value] ?? 0;
+            const skorFA = f1 + f2 + f3;
+            const hurufFA = getHuruf(skorFA, 2.66, 5.66);
+
+            const f4 = MAP_F4[document.getElementById('f4').value] ?? 0;
+            const skorF = f4;
+            const hurufF = getHuruf(skorF, 2.66, 5.66);
+
+            const skorG = {};
+            const hurufG = {};
+            const jawabG = {};
+            let sumG = 0;
+
+            STRUKTUR_G.forEach(sec => {
+                let s = 0;
+                sec.items.forEach(item => {
+                    const val = document.querySelector(`input[name="${item.id}"]:checked`)?.value || 'Tidak';
+                    const pts = val === 'Ya' ? 1 : 0;
+                    jawabG[item.id] = { jawab: val, skor: pts };
+                    s += pts;
+                });
+                skorG[sec.kode] = s;
+                hurufG[sec.kode] = getHuruf(s, sec.batas[0], sec.batas[1]);
+                sumG += s;
+
+                const elS = document.getElementById('subSkor_' + sec.kode);
+                const elH = document.getElementById('subHuruf_' + sec.kode);
+                if (elS) elS.innerText = fmtNum(s);
+                if (elH) {
+                    elH.innerText = hurufG[sec.kode];
+                    elH.className = `px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase ${badgeClassHuruf(hurufG[sec.kode])}`;
+                }
+            });
+
+            const skorTotal = Number((skorA + skorB + skorC + skorD + skorFA + skorF + sumG).toFixed(3));
+            const hurufTotal = getHuruf(skorTotal, 23, 48, true);
+
+            // Update Section Badges
+            [['A', skorA, hurufA], ['B', skorB, hurufB], ['C', skorC, hurufC], ['D', skorD, hurufD], ['FA', skorFA, hurufFA], ['F', skorF, hurufF]].forEach(([k, s, h]) => {
+                const elS = document.getElementById('subSkor_' + k);
+                const elH = document.getElementById('subHuruf_' + k);
+                if (elS) elS.innerText = fmtNum(s);
+                if (elH) {
+                    elH.innerText = h;
+                    elH.className = `px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase ${badgeClassHuruf(h)}`;
+                }
+            });
+
+            // Update Header & Summary
+            document.getElementById('liveHeaderSkor').innerText = fmtNum(skorTotal);
+            document.getElementById('liveHeaderKategori').innerText = hurufTotal;
+            document.getElementById('liveHeaderKategori').className = `text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${badgeClassHuruf(hurufTotal)}`;
+
+            document.getElementById('liveMobileSkor').innerText = fmtNum(skorTotal);
+            document.getElementById('liveMobileKategori').innerText = hurufTotal;
+            document.getElementById('liveMobileKategori').className = `text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${badgeClassHuruf(hurufTotal)}`;
+
+            document.getElementById('rekapTotalSkor').innerText = fmtNum(skorTotal);
+            document.getElementById('rekapTotalKategori').innerText = hurufTotal;
+
+            // Update Summary Tables
+            const rowsUmum = [
+                ['IDENTITAS', skorA, hurufA],
+                ['LATAR BELAKANG KELUARGA', skorB, hurufB],
+                ['LATAR BELAKANG KELUARGA INTI', skorC, hurufC],
+                ['INTERAKSI SOSIAL TAHANAN', skorD, hurufD],
+                ['PELANGGARAN HUKUM YANG PERNAH DILAKUKAN', skorFA, hurufFA],
+                ['PERSEPSI TAHANAN TERHADAP PASAL YANG DITUDUHKAN', skorF, hurufF]
+            ];
+            document.getElementById('tbodyRekapUmum').innerHTML = rowsUmum.map(([nm, sc, hr]) => `
+                <tr>
+                    <td class="px-3 py-2 font-semibold text-slate-700">${nm}</td>
+                    <td class="px-3 py-2 text-center font-mono font-bold text-slate-900">${fmtNum(sc)}</td>
+                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${badgeClassHuruf(hr)}">${hr}</span></td>
+                </tr>
+            `).join('');
+
+            const rowsKhusus = [
+                ['PENYALAHGUNAAN NARKOTIKA', skorG.G1, hurufG.G1],
+                ['PENYALAHGUNAAN MINUMAN KERAS', skorG.G2, hurufG.G2],
+                ['RISIKO BUNUH DIRI', skorG.G3, hurufG.G3],
+                ['KESEHATAN MENTAL', skorG.G4, hurufG.G4],
+                ['KESEHATAN FISIK', skorG.G5, hurufG.G5],
+                ['KEBUTUHAN PENAHANAN KHUSUS', skorG.G6, hurufG.G6]
+            ];
+            document.getElementById('tbodyRekapKhusus').innerHTML = rowsKhusus.map(([nm, sc, hr]) => `
+                <tr>
+                    <td class="px-3 py-2 font-semibold text-slate-700">${nm}</td>
+                    <td class="px-3 py-2 text-center font-mono font-bold text-slate-900">${fmtNum(sc)}</td>
+                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${badgeClassHuruf(hr)}">${hr}</span></td>
+                </tr>
+            `).join('');
+
+            return {
+                a1, a2, a3, skorA, hurufA,
+                b1, b2, skorB, hurufB,
+                c1, c2, c3, skorC, hurufC,
+                d1, d2, d1Val, d2Val, skorD, hurufD,
+                f1, f2, f3, skorFA, hurufFA,
+                f4, skorF, hurufF,
+                skorG, hurufG, jawabG,
+                skorTotal, hurufTotal
+            };
+        }
+
+        // ==================== 6. FITUR FOTO PORTRAIT 3:4 (UPLOAD & KAMERA) ====================
+        function cropImageToPortrait34(sourceEl, srcW, srcH) {
+            const targetW = 360, targetH = 480; // Rasio 3:4
+            const targetRatio = targetW / targetH;
+            const srcRatio = srcW / srcH;
+            let sx = 0, sy = 0, sw = srcW, sh = srcH;
+            if (srcRatio > targetRatio) {
+                sw = srcH * targetRatio;
+                sx = (srcW - sw) / 2;
+            } else {
+                sh = srcW / targetRatio;
+                sy = (srcH - sh) / 2;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW; canvas.height = targetH;
+            canvas.getContext('2d').drawImage(sourceEl, sx, sy, sw, sh, 0, 0, targetW, targetH);
+            return canvas.toDataURL('image/jpeg', 0.85);
+        }
+
+        function setFotoPreview(dataUrl) {
+            fotoKlienBase64 = dataUrl;
+            const img = document.getElementById('fotoPreviewImg');
+            const ph = document.getElementById('fotoPlaceholder');
+            const btnHapus = document.getElementById('btnHapusFoto');
+            if (dataUrl) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+                btnHapus.classList.remove('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+                btnHapus.classList.add('hidden');
+            }
+        }
+
+        function handleUploadFoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => setFotoPreview(cropImageToPortrait34(img, img.width, img.height));
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function hapusFotoKlien() {
+            document.getElementById('inputUploadFoto').value = '';
+            setFotoPreview('');
+        }
+
+        async function bukaKamera() {
+            const modal = document.getElementById('modalKamera');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            await startCameraStream();
+        }
+
+        async function startCameraStream() {
+            if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
+                document.getElementById('videoKamera').srcObject = mediaStream;
+            } catch (err) {
+                tutupKamera();
+                Swal.fire({ ...swalLightTheme, icon: 'error', title: 'Kamera Tidak Tersedia', text: 'Pastikan izin kamera diaktifkan pada browser Anda atau gunakan tombol Upload Foto.', confirmButtonColor: '#0d9488' });
+            }
+        }
+
+        async function gantiKamera() {
+            facingMode = facingMode === 'environment' ? 'user' : 'environment';
+            await startCameraStream();
+        }
+
+        function ambilJepretan() {
+            const video = document.getElementById('videoKamera');
+            if (!video.videoWidth) return;
+            setFotoPreview(cropImageToPortrait34(video, video.videoWidth, video.videoHeight));
+            tutupKamera();
+        }
+
+        function tutupKamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(t => t.stop());
+                mediaStream = null;
+            }
+            const modal = document.getElementById('modalKamera');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==================== 7. KUMPULKAN DATA & BANGUN HTML PDF ====================
+        function val(id, fallback = '-') {
+            const el = document.getElementById(id);
+            const v = el ? el.value.trim() : '';
+            return v || fallback;
+        }
+
+        function formatTanggalIndo(tglStr) {
+            if (!tglStr) return '-';
+            const dt = new Date(tglStr + 'T00:00:00');
+            if (isNaN(dt.getTime())) return tglStr;
+            return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+
+        function gabungTTL(idTempat, idTgl) {
+            const tempat = (document.getElementById(idTempat)?.value || '').trim();
+            const tglRaw = (document.getElementById(idTgl)?.value || '').trim();
+            let tglIndo = '';
+            if (tglRaw) {
+                const dt = new Date(tglRaw + 'T00:00:00');
+                if (!isNaN(dt.getTime())) {
+                    tglIndo = dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+                } else {
+                    tglIndo = tglRaw;
+                }
+            }
+            if (tempat && tglIndo) return `${tempat}, ${tglIndo}`;
+            return tempat || tglIndo || '-';
+        }
+
+        function tambahBarisAnak(data = {}) {
+            const container = document.getElementById('containerDataAnak');
+            const emptyHint = document.getElementById('emptyDataAnak');
+            if (!container) return;
+            if (emptyHint) emptyHint.classList.add('hidden');
+
+            const idx = container.children.length + 1;
+            const row = document.createElement('div');
+            row.className = 'anak-row bg-white border border-slate-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center shadow-sm';
+            row.innerHTML = `
+                <div class="sm:col-span-4">
+                    <input type="text" class="anak-nama w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Nama Anak ke-${idx}" value="${esc(data.nama || '')}">
+                </div>
+                <div class="sm:col-span-2">
+                    <input type="text" class="anak-usia w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Usia (th)" value="${esc(data.usia || '')}">
+                </div>
+                <div class="sm:col-span-2">
+                    <select class="anak-jk w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="">Jenis Kelamin</option>
+                        <option value="Laki-Laki" ${data.jk === 'Laki-Laki' ? 'selected' : ''}>Laki-Laki</option>
+                        <option value="Perempuan" ${data.jk === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-3">
+                    <input type="text" class="anak-status w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Status (Pelajar/Bekerja/dll)" value="${esc(data.status || '')}">
+                </div>
+                <div class="sm:col-span-1 flex justify-end">
+                    <button type="button" onclick="hapusBarisAnak(this)" class="w-8 h-8 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 flex items-center justify-center transition" title="Hapus Baris Anak">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function hapusBarisAnak(btn) {
+            const row = btn.closest('.anak-row');
+            if (row) row.remove();
+            const container = document.getElementById('containerDataAnak');
+            const emptyHint = document.getElementById('emptyDataAnak');
+            if (container && container.children.length === 0 && emptyHint) {
+                emptyHint.classList.remove('hidden');
+            }
+        }
+
+        function cekAutoBarisAnak() {
+            const valAnak = document.getElementById('jumlahAnak')?.value || '-';
+            const container = document.getElementById('containerDataAnak');
+            if (valAnak !== '-' && container && container.children.length === 0) {
+                tambahBarisAnak();
+            }
+        }
+
+        function kumpulkanDaftarAnak() {
+            const rows = document.querySelectorAll('#containerDataAnak .anak-row');
+            const items = [];
+            rows.forEach(r => {
+                const nama = (r.querySelector('.anak-nama')?.value || '').trim();
+                const usia = (r.querySelector('.anak-usia')?.value || '').trim();
+                const jk = (r.querySelector('.anak-jk')?.value || '').trim();
+                const status = (r.querySelector('.anak-status')?.value || '').trim();
+                if (nama || usia || jk || status) {
+                    items.push({ nama: nama || '-', usia: usia || '-', jk: jk || '-', status: status || '-' });
+                }
+            });
+            if (items.length === 0) return { ringkasan: '-', items: [] };
+            const ringkasan = items.map((a, i) => `${i + 1}. ${a.nama} (${a.usia} th, ${a.jk}, ${a.status})`).join('; ');
+            return { ringkasan, items };
+        }
+
+        function sinkronkanF1F2F3() {
+            const f1El = document.getElementById('f1');
+            const f2El = document.getElementById('f2');
+            const f3El = document.getElementById('f3');
+            if (!f1El || !f2El || !f3El) return;
+
+            if (f1El.value === 'Tidak') {
+                f2El.value = '-';
+                f3El.value = '-';
+                f2El.disabled = true;
+                f3El.disabled = true;
+                f2El.classList.add('opacity-60', 'bg-slate-100', 'cursor-not-allowed');
+                f3El.classList.add('opacity-60', 'bg-slate-100', 'cursor-not-allowed');
+            } else {
+                f2El.disabled = false;
+                f3El.disabled = false;
+                f2El.classList.remove('opacity-60', 'bg-slate-100', 'cursor-not-allowed');
+                f3El.classList.remove('opacity-60', 'bg-slate-100', 'cursor-not-allowed');
+            }
+            hitungSemuaSkor();
+        }
+
+        function kumpulkanPayload() {
+            const skor = hitungSemuaSkor();
+            const ttdPetugas = (padPetugas && !padPetugas.isEmpty()) ? padPetugas.toDataURL('image/png') : '';
+            const ttdKlien = (padKlien && !padKlien.isEmpty()) ? padKlien.toDataURL('image/png') : '';
+            const anakKe = val('anakKe', '');
+            const dariSdr = val('dariBersaudara', '');
+            const anakKeCetak = (anakKe && dariSdr) ? `Anak ke-${anakKe} dari ${dariSdr} bersaudara` : (anakKe || '-');
+            const tinggi = val('tinggiBadan', '');
+            const berat = val('beratBadan', '');
+
+            const extrasG = {};
+            STRUKTUR_G.forEach(sec => {
+                sec.extras.forEach(ex => { extrasG[ex.id] = val(ex.id, '-'); });
+                sec.items.forEach(it => {
+                    if (it.subInput) extrasG[it.subInput.id] = val(it.subInput.id, '');
+                    if (it.subMulti) it.subMulti.forEach(m => { extrasG[m.id] = val(m.id, ''); });
+                });
+            });
+
+            return {
+                info: {
+                    tanggal_asesmen: val('tanggalAsesmen', ''),
+                    tanggal_cetak: formatTanggalIndo(val('tanggalAsesmen', '')),
+                    waktu_asesmen: val('waktuAsesmen', '-'),
+                    tempat_asesmen: val('tempatAsesmen', '-'),
+                    nama_asesor: val('namaAsesor', globalNamaPetugas),
+                    nip_asesor: val('nipAsesor', '-'),
+                    jabatan_asesor: val('jabatanAsesor', '-')
+                },
+                identitas: {
+                    no_register: val('noRegister', '-'),
+                    nama_lengkap: val('namaLengkap', '-'),
+                    nama_alias: val('namaAlias', '-'),
+                    ttl: gabungTTL('tempatLahirKlien', 'tglLahirKlien'),
+                    jenis_kelamin: val('jenisKelamin', '-'),
+                    warga_negara: val('wargaNegara', 'WNI'),
+                    suku_bangsa: val('sukuBangsa', '-'),
+                    agama: val('agama', '-'),
+                    alamat: val('alamatKlien', '-'),
+                    pendidikan: val('pendidikanTerakhir', '-'),
+                    pekerjaan: val('pekerjaanTerakhir', '-'),
+                    penghasilan: val('penghasilan', '-'),
+                    hobby: val('hobby', '-'),
+                    jenis_perkara: val('jenisPerkara', '-'),
+                    ancaman_pidana: val('ancamanPidana', '-'),
+                    tingkat_penahanan: val('tingkatPenahanan', '-'),
+                    catatan_pendidikan: val('catatanPendidikan', '-'),
+                    catatan_pekerjaan: val('catatanPekerjaan', '-'),
+                    catatan_ekonomi: val('catatanEkonomi', '-')
+                },
+                keluarga: {
+                    ayah: { nama: val('namaAyah'), ttl: gabungTTL('tempatLahirAyah', 'tglLahirAyah'), agama: val('agamaAyah'), pekerjaan: val('pekerjaanAyah'), pendidikan: val('pendidikanAyah'), alamat: val('alamatAyah'), wn: val('wargaNegaraAyah'), suku: val('sukuAyah') },
+                    ibu:  { nama: val('namaIbu'), ttl: gabungTTL('tempatLahirIbu', 'tglLahirIbu'), agama: val('agamaIbu'), pekerjaan: val('pekerjaanIbu'), pendidikan: val('pendidikanIbu'), alamat: val('alamatIbu'), wn: val('wargaNegaraIbu'), suku: val('sukuIbu') },
+                    anak_ke_cetak: anakKeCetak,
+                    status_nikah_ortu: val('statusNikahOrtu', '-'),
+                    hubungan_ortu: val('hubunganOrtu', '-'),
+                    catatan_keluarga: val('catatanKeluarga', '-'),
+                    status_pernikahan: val('statusPernikahan', '-'),
+                    hubungan_pasangan: val('hubunganPasangan', '-'),
+                    pasangan: { nama: val('namaPasangan'), ttl: gabungTTL('tempatLahirPasangan', 'tglLahirPasangan'), telp: val('telpPasangan'), agama: val('agamaPasangan'), pendidikan: val('pendidikanPasangan'), pekerjaan: val('pekerjaanPasangan'), wn: val('wargaNegaraPasangan'), suku: val('sukuPasangan'), alamat: val('alamatPasangan'), tahun_menikah: val('tahunMenikah'), tahun_cerai: val('tahunCerai') },
+                    jumlah_anak: val('jumlahAnak', '-'),
+                    daftar_anak: kumpulkanDaftarAnak().ringkasan,
+                    daftar_anak_items: kumpulkanDaftarAnak().items,
+                    catatan_keluarga_inti: val('catatanKeluargaInti', '-')
+                },
+                interaksi: {
+                    d1_jawab: skor.d1Val || '-',
+                    d1_nama: val('d1Nama'), d1_hubungan: val('d1Hubungan'), d1_jk: val('d1JK'), d1_alamat: val('d1Alamat'), d1_hp: val('d1Hp'), d1_alasan: val('d1Alasan'), d1_masalah: val('d1Masalah'), d1_harapan: val('d1Harapan'),
+                    d2_jawab: skor.d2Val || '-',
+                    d2_nama: val('d2Nama'), d2_hubungan: val('d2Hubungan'), d2_alasan: val('d2Alasan'), d2_masalah: val('d2Masalah'), d2_harapan: val('d2Harapan')
+                },
+                fisik: {
+                    tinggi_cetak: tinggi ? `${tinggi} cm` : '-',
+                    berat_cetak: berat ? `${berat} kg` : '-',
+                    cacat_fisik: val('cacatFisikE'), ciri_khusus: val('ciriKhusus'), sidik_jari: val('rumusSidikJari'), warna_mata: val('warnaMata'), golongan_darah: val('golonganDarah')
+                },
+                hukum: {
+                    f1: val('f1'), f2: val('f2'), f3: val('f3'), f4: val('f4'), f4_alasan: val('f4Alasan'),
+                    pengacara: val('pendampinganPengacara'), bantuan_hukum: val('pendampinganBantuanHukum'), belum_bantuan_hukum: val('belumBantuanHukum')
+                },
+                asesmen_khusus: { jawab: skor.jawabG, extras: extrasG },
+                skor,
+                foto_klien: fotoKlienBase64,
+                ttd_petugas: ttdPetugas,
+                ttd_klien: ttdKlien
+            };
+        }
+
+        function esc(s) {
+            return String(s ?? '-').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function bangunTemplatePdf(p) {
+            const s = p.skor;
+            const ex = p.asesmen_khusus.extras;
+            const jg = p.asesmen_khusus.jawab;
+
+            const fotoHtml = p.foto_klien
+                ? `<div class="pdf-foto-portrait-box"><img src="${p.foto_klien}" alt="Foto Klien" /></div>`
+                : '';
+
+            const parafAsesorHtml = p.ttd_petugas
+                ? `<img src="${p.ttd_petugas}" style="max-height:42px; max-width:120px;" />`
+                : '';
+
+            const g5DetailLabel = (item) => {
+                if (item.id === 'g522' && ex.g5_alergi_jenis) return `${item.label} (${esc(ex.g5_alergi_jenis)})`;
+                if (item.id === 'g523' && ex.g5_hamil_bulan) return `${item.label} (Bulan ke-${esc(ex.g5_hamil_bulan)})`;
+                if (item.id === 'g524' && ex.g5_kontrasepsi_jenis) return `${item.label} (${esc(ex.g5_kontrasepsi_jenis)})`;
+                if (item.id === 'g526' && ex.g5_lensa_ukuran) return `${item.label} (${esc(ex.g5_lensa_ukuran)})`;
+                if (item.id === 'g527' && ex.g5_cacat_jenis) return `${item.label} (${esc(ex.g5_cacat_jenis)})`;
+                return item.label;
+            };
+
+            const rsGabung = [ex.g5_rs_nama, ex.g5_rs_alamat].filter(Boolean).join(' - ') || '-';
+
+            const g5Rows = STRUKTUR_G[4].items.map(it => {
+                const j = jg[it.id] || { jawab: 'Tidak', skor: 0 };
+                let extraRow = '';
+                if (it.id === 'g51') {
+                    extraRow = `<tr><td colspan="3">Catatan perawatan yang diterima saat ini : <b>${esc(ex.g5_catatan_dokter || '-')}</b></td></tr>`;
+                } else if (it.id === 'g52') {
+                    extraRow = `
+                        <tr><td style="padding-left:18px;">Tipe</td><td colspan="2">: <b>${esc(ex.g5_obat_tipe || '-')}</b></td></tr>
+                        <tr><td style="padding-left:18px;">Dosis</td><td colspan="2">: <b>${esc(ex.g5_obat_dosis || '-')}</b></td></tr>
+                        <tr><td style="padding-left:18px;">Frekuensi / lama penggunaan</td><td colspan="2">: <b>${esc(ex.g5_obat_frek || '-')}</b></td></tr>`;
+                } else if (it.id === 'g54') {
+                    extraRow = `
+                        <tr><td style="padding-left:18px;">Jenis Penyakit</td><td colspan="2">: <b>${esc(ex.g5_rs_penyakit || '-')}</b></td></tr>
+                        <tr><td style="padding-left:18px;">Nama RS dan alamat</td><td colspan="2">: <b>${esc(rsGabung)}</b></td></tr>`;
+                }
+                return `<tr><td>${g5DetailLabel(it)}</td><td style="text-align:center;font-weight:bold;">${esc(j.jawab)}</td><td style="text-align:center;font-weight:bold;">${j.skor}</td></tr>${extraRow}`;
+            }).join('');
+
+            const g6Rows = STRUKTUR_G[5].items.map(it => {
+                const j = jg[it.id] || { jawab: 'Tidak', skor: 0 };
+                return `<tr><td>${esc(it.label)}</td><td style="text-align:center;font-weight:bold;">${esc(j.jawab)}</td><td style="text-align:center;font-weight:bold;">${j.skor}</td></tr>`;
+            }).join('');
+
+            const container = document.getElementById('dokumenPdf');
+            container.innerHTML = `
+                <div class="pdf-title">LEMBAR ASESMEN PERAWATAN</div>
+
+                <div class="pdf-section-heading">1. Informasi Awal</div>
+                <table class="pdf-tbl">
+                    <tr><td colspan="3" class="pdf-tbl-head">INFORMASI PEMERIKSAAN</td></tr>
+                    <tr><td style="width:32%;font-weight:bold;">Tanggal Asesmen</td><td style="width:3%;text-align:center;">:</td><td><b>${esc(p.info.tanggal_cetak)}</b></td></tr>
+                    <tr><td style="font-weight:bold;">Waktu Asesmen</td><td style="text-align:center;">:</td><td><b>${esc(p.info.waktu_asesmen)} WIB</b></td></tr>
+                    <tr><td style="font-weight:bold;">Nama Asesor</td><td style="text-align:center;">:</td><td><b>${esc(p.info.nama_asesor)}</b></td></tr>
+                    <tr><td style="font-weight:bold;">Paraf Asesor</td><td style="text-align:center;">:</td><td>${parafAsesorHtml}</td></tr>
+                    <tr><td style="font-weight:bold;">Tempat Asesmen</td><td style="text-align:center;">:</td><td><b>${esc(p.info.tempat_asesmen)}</b></td></tr>
+                </table>
+
+                <div class="pdf-section-heading">2. Identitas Tahanan</div>
+                ${fotoHtml}
+                <table class="pdf-tbl">
+                    <tr><td colspan="6" class="pdf-tbl-head">IDENTITAS TAHANAN / KLIEN</td></tr>
+                    <tr><td style="width:28%;">Nomor Registrasi</td><td style="width:2%;">:</td><td colspan="4"><b>${esc(p.identitas.no_register)}</b></td></tr>
+                    <tr><td>Nama Lengkap</td><td>:</td><td colspan="4"><b>${esc(p.identitas.nama_lengkap)}</b></td></tr>
+                    <tr><td>Nama Panggilan / Alias</td><td>:</td><td colspan="4"><b>${esc(p.identitas.nama_alias)}</b></td></tr>
+                    <tr><td>Tempat / Tgl Lahir</td><td>:</td><td colspan="4"><b>${esc(p.identitas.ttl)}</b></td></tr>
+                    <tr><td>Jenis Kelamin</td><td>:</td><td colspan="4"><b>${esc(p.identitas.jenis_kelamin)}</b></td></tr>
+                    <tr><td>Warganegara</td><td>:</td><td colspan="4"><b>${esc(p.identitas.warga_negara)}</b></td></tr>
+                    <tr><td>Suku Bangsa</td><td>:</td><td colspan="4"><b>${esc(p.identitas.suku_bangsa)}</b></td></tr>
+                    <tr><td>Agama</td><td>:</td><td colspan="4"><b>${esc(p.identitas.agama)}</b></td></tr>
+                    <tr><td>Alamat</td><td>:</td><td colspan="4"><b>${esc(p.identitas.alamat)}</b></td></tr>
+                    <tr><td>Pendidikan Terakhir</td><td>:</td><td style="width:45%;"><b>${esc(p.identitas.pendidikan)}</b></td><td style="width:10%;font-weight:bold;">Skor</td><td style="width:2%;">:</td><td style="width:13%;text-align:center;"><b>${fmtNum(s.a1)}</b></td></tr>
+                    <tr><td>Pekerjaan Terakhir</td><td>:</td><td colspan="4"><b>${esc(p.identitas.pekerjaan)}</b></td></tr>
+                    <tr><td>Penghasilan</td><td>:</td><td><b>${esc(p.identitas.penghasilan)}</b></td><td style="font-weight:bold;">Skor</td><td>:</td><td style="text-align:center;"><b>${fmtNum(s.a2)}</b></td></tr>
+                    <tr><td>Hobby</td><td>:</td><td colspan="4"><b>${esc(p.identitas.hobby)}</b></td></tr>
+                    <tr><td>Jenis Perkara</td><td>:</td><td colspan="4"><b>${esc(p.identitas.jenis_perkara)}</b></td></tr>
+                    <tr><td>Ancaman Pidana</td><td>:</td><td><b>${esc(p.identitas.ancaman_pidana)}</b></td><td style="font-weight:bold;">Skor</td><td>:</td><td style="text-align:center;"><b>${fmtNum(s.a3)}</b></td></tr>
+                    <tr><td>Tingkat Penahanan</td><td>:</td><td colspan="4"><b>${esc(p.identitas.tingkat_penahanan)}</b></td></tr>
+                    <tr><td colspan="6" class="pdf-tbl-sub">CATATAN TAMBAHAN TENTANG PENDIDIKAN</td></tr>
+                    <tr><td colspan="6">${esc(p.identitas.catatan_pendidikan)}</td></tr>
+                    <tr><td colspan="6" class="pdf-tbl-sub">CATATAN TAMBAHAN TENTANG PEKERJAAN</td></tr>
+                    <tr><td colspan="6">${esc(p.identitas.catatan_pekerjaan)}</td></tr>
+                    <tr class="pdf-tbl-total"><td colspan="3">SKOR TOTAL IDENTITAS TAHANAN</td><td>Skor</td><td>:</td><td style="text-align:center;">${fmtNum(s.skorA)}</td></tr>
+                </table>
+
+                <div class="html2pdf__page-break"></div>
+                <div class="pdf-section-heading">3. Identitas Keluarga</div>
+                <table class="pdf-tbl">
+                    <tr><td colspan="6" class="pdf-tbl-head">LATAR BELAKANG KELUARGA</td></tr>
+                    <tr class="pdf-tbl-sub"><td colspan="3" style="text-align:center;">AYAH</td><td colspan="3" style="text-align:center;">IBU</td></tr>
+                    <tr><td style="width:15%;">Nama</td><td style="width:2%;">:</td><td style="width:33%;"><b>${esc(p.keluarga.ayah.nama)}</b></td><td style="width:15%;">Nama</td><td style="width:2%;">:</td><td style="width:33%;"><b>${esc(p.keluarga.ibu.nama)}</b></td></tr>
+                    <tr><td>TTL</td><td>:</td><td><b>${esc(p.keluarga.ayah.ttl)}</b></td><td>TTL</td><td>:</td><td><b>${esc(p.keluarga.ibu.ttl)}</b></td></tr>
+                    <tr><td>Agama</td><td>:</td><td><b>${esc(p.keluarga.ayah.agama)}</b></td><td>Agama</td><td>:</td><td><b>${esc(p.keluarga.ibu.agama)}</b></td></tr>
+                    <tr><td>Pekerjaan</td><td>:</td><td><b>${esc(p.keluarga.ayah.pekerjaan)}</b></td><td>Pekerjaan</td><td>:</td><td><b>${esc(p.keluarga.ibu.pekerjaan)}</b></td></tr>
+                    <tr><td>Pendidikan</td><td>:</td><td><b>${esc(p.keluarga.ayah.pendidikan)}</b></td><td>Pendidikan</td><td>:</td><td><b>${esc(p.keluarga.ibu.pendidikan)}</b></td></tr>
+                    <tr><td>Alamat/Telp.</td><td>:</td><td><b>${esc(p.keluarga.ayah.alamat)}</b></td><td>Alamat/Telp.</td><td>:</td><td><b>${esc(p.keluarga.ibu.alamat)}</b></td></tr>
+                    <tr><td>Warga Negara</td><td>:</td><td><b>${esc(p.keluarga.ayah.wn)}</b></td><td>Warga Negara</td><td>:</td><td><b>${esc(p.keluarga.ibu.wn)}</b></td></tr>
+                    <tr><td>Suku Bangsa</td><td>:</td><td><b>${esc(p.keluarga.ayah.suku)}</b></td><td>Suku Bangsa</td><td>:</td><td><b>${esc(p.keluarga.ibu.suku)}</b></td></tr>
+                    <tr><td>Anak ke</td><td>:</td><td colspan="4"><b>${esc(p.keluarga.anak_ke_cetak)}</b></td></tr>
+                    <tr><td colspan="2">Status Pernikahan Orangtua</td><td><b>${esc(p.keluarga.status_nikah_ortu)}</b></td><td style="font-weight:bold;">Skor</td><td>:</td><td style="text-align:center;"><b>${fmtNum(s.b1)}</b></td></tr>
+                    <tr><td colspan="2">Hubungan Dengan Orangtua</td><td><b>${esc(p.keluarga.hubungan_ortu)}</b></td><td style="font-weight:bold;">Skor</td><td>:</td><td style="text-align:center;"><b>${fmtNum(s.b2)}</b></td></tr>
+                    <tr><td colspan="6" class="pdf-tbl-sub">CATATAN TAMBAHAN TENTANG LATAR BELAKANG KELUARGA</td></tr>
+                    <tr><td colspan="6">${esc(p.keluarga.catatan_keluarga)}</td></tr>
+                    <tr class="pdf-tbl-total"><td colspan="3">SKOR TOTAL LATAR BELAKANG ORANGTUA</td><td>Skor</td><td>:</td><td style="text-align:center;">${fmtNum(s.skorB)}</td></tr>
+                    <tr><td colspan="6" class="pdf-tbl-head">LATAR BELAKANG KELUARGA INTI</td></tr>
+                    <tr><td colspan="2">Status Pernikahan</td><td><b>${esc(p.keluarga.status_pernikahan)}</b></td><td style="font-weight:bold;">Skor</td><td>:</td><td style="text-align:center;"><b>${fmtNum(s.c1)}</b></td></tr>
+                    <tr><td colspan="2">*) Hubungan dengan pasangan</td><td><b>${esc(p.keluarga.hubungan_pasangan)}</b></td><td style="font-weight:bold;">Skor</td><td>:</td><td style="text-align:center;"><b>${fmtNum(s.c2)}</b></td></tr>
+                    <tr><td colspan="2">Nama Suami / Istri</td><td colspan="4"><b>${esc(p.keluarga.pasangan.nama)}</b></td></tr>
+                    <tr><td colspan="2">TTL Suami / Istri</td><td colspan="4"><b>${esc(p.keluarga.pasangan.ttl)}</b></td></tr>
+                    <tr><td colspan="2">Nomor Telepon / HP</td><td colspan="4"><b>${esc(p.keluarga.pasangan.telp)}</b></td></tr>
+                    <tr><td colspan="2">Agama / Pendidikan / Pekerjaan</td><td colspan="4"><b>${esc(p.keluarga.pasangan.agama)} / ${esc(p.keluarga.pasangan.pendidikan)} / ${esc(p.keluarga.pasangan.pekerjaan)}</b></td></tr>
+                    <tr><td colspan="2">Warga Negara / Suku Bangsa</td><td colspan="4"><b>${esc(p.keluarga.pasangan.wn)} / ${esc(p.keluarga.pasangan.suku)}</b></td></tr>
+                    <tr><td colspan="2">Alamat Suami / Istri</td><td colspan="4"><b>${esc(p.keluarga.pasangan.alamat)}</b></td></tr>
+                    <tr><td colspan="2">Tahun Menikah / Tahun Cerai</td><td colspan="4"><b>${esc(p.keluarga.pasangan.tahun_menikah)} / ${esc(p.keluarga.pasangan.tahun_cerai)}</b></td></tr>
+                    <tr><td colspan="2">Jumlah Anak</td><td><b>${esc(p.keluarga.jumlah_anak)}</b></td><td style="font-weight:bold;">Skor</td><td>:</td><td style="text-align:center;"><b>${fmtNum(s.c3)}</b></td></tr>
+                    <tr><td colspan="6">Nama Anak / Usia / Jenis Kelamin / Status Anak : <b>${esc(p.keluarga.daftar_anak)}</b></td></tr>
+                    <tr><td colspan="6" class="pdf-tbl-sub">CATATAN TAMBAHAN TENTANG LATAR BELAKANG KELUARGA INTI</td></tr>
+                    <tr><td colspan="6">${esc(p.keluarga.catatan_keluarga_inti)}</td></tr>
+                    <tr class="pdf-tbl-total"><td colspan="3">SKOR TOTAL LATAR BELAKANG KELUARGA INTI</td><td>Skor</td><td>:</td><td style="text-align:center;">${fmtNum(s.skorC)}</td></tr>
+                </table>
+
+                <div class="html2pdf__page-break"></div>
+                <div class="pdf-section-heading" style="margin-top: 4px;">4. Interaksi Sosial</div>
+                <table class="pdf-tbl">
+                    <tr><td colspan="6" class="pdf-tbl-head">INTERAKSI SOSIAL TAHANAN</td></tr>
+                    <tr><td style="width:40%;">Adakah Orang Terdekat yang memberikan dukungan positif</td><td style="width:2%;">:</td><td style="width:33%;"><b>${esc(p.interaksi.d1_jawab)}</b></td><td style="width:10%;font-weight:bold;">Skor</td><td style="width:2%;">:</td><td style="width:13%;text-align:center;"><b>${fmtNum(s.d1)}</b></td></tr>
+                    <tr><td>Nama / Hubungan / JK</td><td>:</td><td colspan="4"><b>${esc(p.interaksi.d1_nama)} / ${esc(p.interaksi.d1_hubungan)} / ${esc(p.interaksi.d1_jk)}</b></td></tr>
+                    <tr><td>Alamat / No. HP Orang Terdekat</td><td>:</td><td colspan="4"><b>${esc(p.interaksi.d1_alamat)} (${esc(p.interaksi.d1_hp)})</b></td></tr>
+                    <tr><td>Alasan Kedekatan</td><td>:</td><td colspan="4"><b>${esc(p.interaksi.d1_alasan)}</b></td></tr>
+                    <tr><td>Masalah / Harapan dalam Interaksi</td><td>:</td><td colspan="4"><b>${esc(p.interaksi.d1_masalah)} | Harapan: ${esc(p.interaksi.d1_harapan)}</b></td></tr>
+                    <tr><td>Orang lain yang mempengaruhi pelanggaran hukum</td><td>:</td><td><b>${esc(p.interaksi.d2_jawab)}</b></td><td style="font-weight:bold;">Skor</td><td>:</td><td style="text-align:center;"><b>${fmtNum(s.d2)}</b></td></tr>
+                    <tr><td>Nama / Hubungan dengan tahanan</td><td>:</td><td colspan="4"><b>${esc(p.interaksi.d2_nama)} / ${esc(p.interaksi.d2_hubungan)}</b></td></tr>
+                    <tr><td>Alasan mengikuti pengaruh</td><td>:</td><td colspan="4"><b>${esc(p.interaksi.d2_alasan)}</b></td></tr>
+                    <tr><td>Masalah / Harapan dalam Interaksi</td><td>:</td><td colspan="4"><b>${esc(p.interaksi.d2_masalah)} | Harapan: ${esc(p.interaksi.d2_harapan)}</b></td></tr>
+                    <tr class="pdf-tbl-total"><td colspan="3">SKOR TOTAL INTERAKSI SOSIAL TAHANAN</td><td>Skor</td><td>:</td><td style="text-align:center;">${fmtNum(s.skorD)}</td></tr>
+                </table>
+
+                <div class="pdf-section-heading">5. Data Fisik Tahanan</div>
+                <table class="pdf-tbl">
+                    <tr><td colspan="3" class="pdf-tbl-head">GAMBARAN FISIK TAHANAN</td></tr>
+                    <tr><td style="width:32%;">Tinggi / Berat Badan</td><td style="width:2%;">:</td><td><b>${esc(p.fisik.tinggi_cetak)} / ${esc(p.fisik.berat_cetak)}</b></td></tr>
+                    <tr><td>Cacat Fisik / Ciri Khusus</td><td>:</td><td><b>${esc(p.fisik.cacat_fisik)} / ${esc(p.fisik.ciri_khusus)}</b></td></tr>
+                    <tr><td>Rumus Sidik Jari</td><td>:</td><td><b>${esc(p.fisik.sidik_jari)}</b></td></tr>
+                    <tr><td>Warna Mata / Golongan Darah</td><td>:</td><td><b>${esc(p.fisik.warna_mata)} / ${esc(p.fisik.golongan_darah)}</b></td></tr>
+                </table>
+
+                <div class="pdf-section-heading">6. Riwayat Hukum</div>
+                <table class="pdf-tbl">
+                    <tr><td colspan="6" class="pdf-tbl-head">PELANGGARAN HUKUM YANG PERNAH DILAKUKAN</td></tr>
+                    <tr><td style="width:45%;">Pernah melakukan pelanggaran hukum sebelumnya</td><td style="width:2%;">:</td><td style="width:28%;"><b>${esc(p.hukum.f1)}</b></td><td style="width:10%;font-weight:bold;">Skor</td><td style="width:2%;">:</td><td style="width:13%;text-align:center;"><b>${fmtNum(s.f1)}</b></td></tr>
+                    <tr><td>Masa pidana bila pernah melakukan pelanggaran hukum</td><td>:</td><td><b>${esc(p.hukum.f2)}</b></td><td style="font-weight:bold;">Skor</td><td>:</td><td style="text-align:center;"><b>${fmtNum(s.f2)}</b></td></tr>
+                    <tr><td>Alasan keluar dari lembaga pemasyarakatan sebelumnya</td><td>:</td><td><b>${esc(p.hukum.f3)}</b></td><td style="font-weight:bold;">Skor</td><td>:</td><td style="text-align:center;"><b>${fmtNum(s.f3)}</b></td></tr>
+                    <tr class="pdf-tbl-total"><td colspan="3">SKOR TOTAL PELANGGARAN HUKUM YANG PERNAH DILAKUKAN</td><td>Skor</td><td>:</td><td style="text-align:center;">${fmtNum(s.skorFA)}</td></tr>
+                    <tr><td colspan="6" class="pdf-tbl-sub">PERSEPSI TAHANAN TERHADAP PASAL YANG DITUDUHKAN</td></tr>
+                    <tr><td>Apakah tahanan menerima pasal pidana yang dituduhkan</td><td>:</td><td><b>${esc(p.hukum.f4)}</b></td><td style="font-weight:bold;">Skor</td><td>:</td><td style="text-align:center;"><b>${fmtNum(s.f4)}</b></td></tr>
+                    <tr><td colspan="6">Alasan : <b>${esc(p.hukum.f4_alasan)}</b></td></tr>
+                    <tr class="pdf-tbl-total"><td colspan="3">SKOR TOTAL PERSEPSI TAHANAN TERHADAP PASAL</td><td>Skor</td><td>:</td><td style="text-align:center;">${fmtNum(s.skorF)}</td></tr>
+                    <tr><td colspan="6" class="pdf-tbl-sub">STATUS PENDAMPINGAN HUKUM</td></tr>
+                    <tr><td colspan="2">Pendampingan Pengacara : <b>${esc(p.hukum.pengacara)}</b></td><td colspan="2">Bantuan Hukum : <b>${esc(p.hukum.bantuan_hukum)}</b></td><td colspan="2">Belum Mendapatkan : <b>${esc(p.hukum.belum_bantuan_hukum)}</b></td></tr>
+                </table>
+
+                <div class="html2pdf__page-break"></div>
+                <div class="pdf-section-heading" style="margin-top: 4px;">7. Lembar Asesmen Khusus</div>
+                <table class="pdf-tbl">
+                    <tr class="pdf-tbl-head"><td style="width:72%;text-align:left;">1. Penyalahgunaan Narkoba</td><td style="width:16%;">Jawaban</td><td style="width:12%;">Skor</td></tr>
+                    ${STRUKTUR_G[0].items.map(it => `<tr><td>${esc(it.label)}</td><td style="text-align:center;font-weight:bold;">${esc(jg[it.id].jawab)}</td><td style="text-align:center;font-weight:bold;">${jg[it.id].skor}</td></tr>`).join('')}
+                    <tr><td colspan="3">Keterangan — Tipe: <b>${esc(ex.g1_tipe)}</b> | Jumlah/hari: <b>${esc(ex.g1_jumlah)}</b> | Lama: <b>${esc(ex.g1_lama)}</b><br>Catatan Khusus: <b>${esc(ex.g1_catatan)}</b></td></tr>
+                    <tr class="pdf-tbl-total"><td colspan="2">SKOR TOTAL PENYALAHGUNAAN NARKOTIKA</td><td style="text-align:center;">${fmtNum(s.skorG.G1)}</td></tr>
+
+                    <tr class="pdf-tbl-head"><td style="text-align:left;">2. Penyalahgunaan Minuman Keras</td><td>Jawaban</td><td>Skor</td></tr>
+                    ${STRUKTUR_G[1].items.map(it => `<tr><td>${esc(it.label)}</td><td style="text-align:center;font-weight:bold;">${esc(jg[it.id].jawab)}</td><td style="text-align:center;font-weight:bold;">${jg[it.id].skor}</td></tr>`).join('')}
+                    <tr><td colspan="3">Keterangan — Tipe: <b>${esc(ex.g2_tipe)}</b> | Jumlah/hari: <b>${esc(ex.g2_jumlah)}</b> | Lama: <b>${esc(ex.g2_lama)}</b><br>Catatan Khusus: <b>${esc(ex.g2_catatan)}</b></td></tr>
+                    <tr class="pdf-tbl-total"><td colspan="2">SKOR TOTAL PENYALAHGUNAAN MINUMAN KERAS</td><td style="text-align:center;">${fmtNum(s.skorG.G2)}</td></tr>
+
+                    <tr class="pdf-tbl-head"><td style="text-align:left;">3. Risiko Bunuh Diri</td><td>Jawaban</td><td>Skor</td></tr>
+                    ${STRUKTUR_G[2].items.map(it => `<tr><td>${esc(it.label)}</td><td style="text-align:center;font-weight:bold;">${esc(jg[it.id].jawab)}</td><td style="text-align:center;font-weight:bold;">${jg[it.id].skor}</td></tr>`).join('')}
+                    <tr><td colspan="3">Catatan khusus risiko bunuh diri: <b>${esc(ex.g3_catatan)}</b></td></tr>
+                    <tr class="pdf-tbl-total"><td colspan="2">SKOR TOTAL RISIKO BUNUH DIRI</td><td style="text-align:center;">${fmtNum(s.skorG.G3)}</td></tr>
+
+                    <tr class="pdf-tbl-head"><td style="text-align:left;">4. Kesehatan Mental</td><td>Jawaban</td><td>Skor</td></tr>
+                    ${STRUKTUR_G[3].items.map(it => `<tr><td>${esc(it.label)}</td><td style="text-align:center;font-weight:bold;">${esc(jg[it.id].jawab)}</td><td style="text-align:center;font-weight:bold;">${jg[it.id].skor}</td></tr>`).join('')}
+                    <tr><td colspan="3">Obat Psikotropika — Tipe: <b>${esc(ex.g4_tipe)}</b> | Dosis: <b>${esc(ex.g4_dosis)}</b> | Frekuensi: <b>${esc(ex.g4_frekuensi)}</b><br>Catatan perilaku abnormal: <b>${esc(ex.g4_catatan)}</b></td></tr>
+                    <tr class="pdf-tbl-total"><td colspan="2">SKOR TOTAL KESEHATAN MENTAL</td><td style="text-align:center;">${fmtNum(s.skorG.G4)}</td></tr>
+                </table>
+
+                <div class="html2pdf__page-break"></div>
+                <div style="padding-top: 6px;">
+                    <table class="pdf-tbl" style="font-size: 8.4pt;">
+                        <tr class="pdf-tbl-head"><td style="width:72%;text-align:left;">5. Kesehatan Fisik</td><td style="width:16%;">Jawaban</td><td style="width:12%;">Skor</td></tr>
+                        ${g5Rows}
+                        <tr><td colspan="3">Catatan Kesehatan Fisik : <b>${esc(ex.g5_catatan)}</b></td></tr>
+                        <tr class="pdf-tbl-total"><td colspan="2">SKOR TOTAL KESEHATAN FISIK</td><td style="text-align:center;">${fmtNum(s.skorG.G5)}</td></tr>
+                    </table>
+                </div>
+
+                <div class="html2pdf__page-break"></div>
+                <div style="padding-top: 6px;">
+                    <table class="pdf-tbl">
+                        <tr class="pdf-tbl-head"><td style="width:72%;text-align:left;">6. Kebutuhan Penahanan Khusus</td><td style="width:16%;">Jawaban</td><td style="width:12%;">Skor</td></tr>
+                        ${g6Rows}
+                        <tr><td colspan="3">Penanganan karena pertimbangan khusus : <b>${esc(ex.g6_penanganan)}</b></td></tr>
+                        <tr class="pdf-tbl-total"><td colspan="2">SKOR TOTAL KEBUTUHAN PENAHANAN KHUSUS</td><td style="text-align:center;">${fmtNum(s.skorG.G6)}</td></tr>
+                    </table>
+                </div>
+
+                <div class="html2pdf__page-break"></div>
+                <div class="pdf-section-heading" style="margin-top: 4px;">8. Kesimpulan Asesmen dan Klasifikasi</div>
+                <table class="pdf-tbl">
+                    <tr><td colspan="3" class="pdf-tbl-head">IDENTITAS TAHANAN</td></tr>
+                    <tr><td style="width:30%;">Nomor Registrasi</td><td style="width:2%;">:</td><td><b>${esc(p.identitas.no_register)}</b></td></tr>
+                    <tr><td>Nama Lengkap</td><td>:</td><td><b>${esc(p.identitas.nama_lengkap)}</b></td></tr>
+                    <tr><td>Nama Panggilan / Alias</td><td>:</td><td><b>${esc(p.identitas.nama_alias)}</b></td></tr>
+                    <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td><b>${esc(p.identitas.ttl)}</b></td></tr>
+                    <tr><td>Jenis Kelamin</td><td>:</td><td><b>${esc(p.identitas.jenis_kelamin)}</b></td></tr>
+                    <tr><td>Alamat</td><td>:</td><td><b>${esc(p.identitas.alamat)}</b></td></tr>
+                </table>
+
+                <div class="pdf-section-heading">Prioritas</div>
+                <table class="pdf-tbl">
+                    <tr><td><b>KEBUTUHAN PENAHANAN KHUSUS</b>, dengan alasan : <b>${esc(ex.g6_alasan)}</b></td></tr>
+                </table>
+
+                <div class="pdf-section-heading">Asesmen Umum</div>
+                <table class="pdf-tbl">
+                    <tr class="pdf-tbl-head"><td style="text-align:left;">ASPEK ASESMEN</td><td style="width:18%;">SKOR</td><td style="width:24%;">KLASIFIKASI</td></tr>
+                    <tr><td><b>IDENTITAS</b></td><td style="text-align:center;"><b>${fmtNum(s.skorA)}</b></td><td style="text-align:center;"><b>${esc(s.hurufA)}</b></td></tr>
+                    <tr><td><b>LATAR BELAKANG KELUARGA</b></td><td style="text-align:center;"><b>${fmtNum(s.skorB)}</b></td><td style="text-align:center;"><b>${esc(s.hurufB)}</b></td></tr>
+                    <tr><td><b>LATAR BELAKANG KELUARGA INTI</b></td><td style="text-align:center;"><b>${fmtNum(s.skorC)}</b></td><td style="text-align:center;"><b>${esc(s.hurufC)}</b></td></tr>
+                    <tr><td><b>INTERAKSI SOSIAL TAHANAN</b></td><td style="text-align:center;"><b>${fmtNum(s.skorD)}</b></td><td style="text-align:center;"><b>${esc(s.hurufD)}</b></td></tr>
+                    <tr><td><b>PELANGGARAN HUKUM YANG PERNAH DILAKUKAN</b></td><td style="text-align:center;"><b>${fmtNum(s.skorFA)}</b></td><td style="text-align:center;"><b>${esc(s.hurufFA)}</b></td></tr>
+                    <tr><td><b>PERSEPSI TAHANAN TERHADAP PASAL YANG DITUDUHKAN</b></td><td style="text-align:center;"><b>${fmtNum(s.skorF)}</b></td><td style="text-align:center;"><b>${esc(s.hurufF)}</b></td></tr>
+                </table>
+
+                <div class="pdf-section-heading">Asesmen Khusus</div>
+                <table class="pdf-tbl">
+                    <tr class="pdf-tbl-head"><td style="text-align:left;">ASPEK ASESMEN</td><td style="width:18%;">SKOR</td><td style="width:24%;">KLASIFIKASI</td></tr>
+                    <tr><td><b>PENYALAHGUNAAN NARKOTIKA</b></td><td style="text-align:center;"><b>${fmtNum(s.skorG.G1)}</b></td><td style="text-align:center;"><b>${esc(s.hurufG.G1)}</b></td></tr>
+                    <tr><td><b>PENYALAHGUNAAN MINUMAN KERAS</b></td><td style="text-align:center;"><b>${fmtNum(s.skorG.G2)}</b></td><td style="text-align:center;"><b>${esc(s.hurufG.G2)}</b></td></tr>
+                    <tr><td><b>RISIKO BUNUH DIRI</b></td><td style="text-align:center;"><b>${fmtNum(s.skorG.G3)}</b></td><td style="text-align:center;"><b>${esc(s.hurufG.G3)}</b></td></tr>
+                    <tr><td><b>KESEHATAN MENTAL</b></td><td style="text-align:center;"><b>${fmtNum(s.skorG.G4)}</b></td><td style="text-align:center;"><b>${esc(s.hurufG.G4)}</b></td></tr>
+                    <tr><td><b>KESEHATAN FISIK</b></td><td style="text-align:center;"><b>${fmtNum(s.skorG.G5)}</b></td><td style="text-align:center;"><b>${esc(s.hurufG.G5)}</b></td></tr>
+                    <tr><td><b>KEBUTUHAN PENAHANAN KHUSUS</b></td><td style="text-align:center;"><b>${fmtNum(s.skorG.G6)}</b></td><td style="text-align:center;"><b>${esc(s.hurufG.G6)}</b></td></tr>
+                </table>
+
+                <div class="pdf-section-heading">Kesimpulan Umum Asesmen</div>
+                <table class="pdf-tbl">
+                    <tr class="pdf-tbl-total"><td>SKOR TOTAL ASESMEN UMUM DAN ASESMEN KHUSUS</td><td style="width:18%;text-align:center;">${fmtNum(s.skorTotal)}</td><td style="width:24%;text-align:center;">${esc(s.hurufTotal)}</td></tr>
+                </table>
+
+                <div class="pdf-section-heading">Kesimpulan Klasifikasi</div>
+                <p style="margin:0 0 6px 0;">Berdasarkan Asesmen Umum dan Asesmen Khusus, dapat disimpulkan bahwa tahanan masuk dalam klasifikasi berikut:</p>
+                <table class="pdf-tbl">
+                    <tr><td style="text-align:center;font-size:11pt;font-weight:bold;padding:8px;background:#e2efda;">KLASIFIKASI : ${esc(s.hurufTotal)}</td></tr>
+                </table>
+
+                <table style="width:100%; margin-top:18px; text-align:center; font-size:9.5pt;">
+                    <tr>
+                        <td style="width:40%; vertical-align:bottom;">
+                            <p style="margin:0;">Asesor / Pembimbing Kemasyarakatan</p>
+                            <div style="height:68px; display:flex; align-items:center; justify-content:center; margin:4px 0;">
+                                ${p.ttd_petugas ? `<img src="${p.ttd_petugas}" style="max-height:64px; max-width:160px;" />` : ''}
+                            </div>
+                            <p style="margin:0; font-weight:bold; text-decoration:underline;">${esc(p.info.nama_asesor)}</p>
+                            <p style="margin:5px 0 0 0; font-size:8.5pt;">NIP. ${esc(p.info.nip_asesor)}</p>
+                        </td>
+                        <td style="width:20%; vertical-align:middle;">
+                            <div id="pdfQrContainer" style="display:inline-block; padding:4px; border:1px solid #cbd5e1;"></div>
+                        </td>
+                        <td style="width:40%; vertical-align:bottom;">
+                            <p style="margin:0;">Jakarta, ${esc(p.info.tanggal_cetak)}</p>
+                            <p style="margin:0;">Tahanan / Klien</p>
+                            <div style="height:68px; display:flex; align-items:center; justify-content:center; margin:4px 0;">
+                                ${p.ttd_klien ? `<img src="${p.ttd_klien}" style="max-height:64px; max-width:160px;" />` : ''}
+                            </div>
+                            <p style="margin:0; font-weight:bold; text-decoration:underline;">${esc(p.identitas.nama_lengkap)}</p>
+                        </td>
+                    </tr>
+                </table>
+            `;
+
+            // Render QR Code Verifikasi
+            const qrEl = document.getElementById('pdfQrContainer');
+            if (qrEl && typeof QRCode !== 'undefined') {
+                qrEl.innerHTML = '';
+                const qrPayload = `ASESMEN PERAWATAN | ${p.identitas.no_register} | ${p.identitas.nama_lengkap} | SKOR: ${fmtNum(s.skorTotal)} (${s.hurufTotal}) | ${p.info.tanggal_cetak}`;
+                new QRCode(qrEl, { text: qrPayload, width: 76, height: 76, correctLevel: QRCode.CorrectLevel.M });
+            }
+        }
+
+        function unduhPdf(namaKlien) {
+            const element = document.getElementById('dokumenPdf');
+            const cleanName = (namaKlien || 'Klien').replace(/\s+/g, '_');
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: `Asesmen_Perawatan_${cleanName}.pdf`,
+                image: { type: 'jpeg', quality: 0.96 },
+                html2canvas: { scale: 2, useCORS: true },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            return html2pdf().set(opt).from(element).save();
+        }
+
+        function cetakPdfSaja() {
+            const payload = kumpulkanPayload();
+            bangunTemplatePdf(payload);
+            Swal.fire({
+                ...swalLightTheme,
+                title: 'Membuat Pratinjau PDF...',
+                html: '<span class="text-slate-500 text-sm">Dokumen PDF sedang disusun sesuai template resmi.</span>',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+            setTimeout(() => {
+                unduhPdf(payload.identitas.nama_lengkap).then(() => {
+                    Swal.fire({ ...swalLightTheme, icon: 'success', title: 'PDF Berhasil Diunduh!', text: 'Silakan periksa hasil cetakan Asesmen Perawatan.', confirmButtonColor: '#0d9488' });
+                }).catch(err => {
+                    Swal.fire({ ...swalLightTheme, icon: 'error', title: 'Gagal Cetak PDF', text: err.message || 'Terjadi kesalahan saat merender PDF.', confirmButtonColor: '#0d9488' });
+                });
+            }, 250);
+        }
+
+        async function submitDataPerawatan() {
+            const payload = kumpulkanPayload();
+            Swal.fire({
+                ...swalLightTheme,
+                title: 'Menyimpan & Membuat PDF...',
+                html: '<span class="text-slate-500 text-sm">Mengirim data ke Supabase dan menyusun dokumen PDF.</span>',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            try {
+                if (!supabaseClient) return;
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                const petugasId = session ? session.user.id : globalPetugasId;
+
+                const rowInsert = {
+                    nama_klien: payload.identitas.nama_lengkap,
+                    no_register: payload.identitas.no_register,
+                    tanggal_asesmen: payload.info.tanggal_asesmen || new Date().toISOString().split('T')[0],
+                    tempat_asesmen: payload.info.tempat_asesmen,
+                    jenis_kelamin: payload.identitas.jenis_kelamin,
+                    jenis_perkara: payload.identitas.jenis_perkara,
+                    tingkat_penahanan: payload.identitas.tingkat_penahanan,
+                    skor_total: payload.skor.skorTotal,
+                    klasifikasi: payload.skor.hurufTotal,
+                    nama_petugas: payload.info.nama_asesor,
+                    petugas_id: petugasId,
+                    detail_jawaban: payload
+                };
+
+                if (!supabaseClient) {
+                    bangunTemplatePdf(payload);
+                    setTimeout(() => {
+                        unduhPdf(payload.identitas.nama_lengkap).then(() => {
+                            Swal.fire({
+                                ...swalLightTheme,
+                                icon: 'info',
+                                title: 'Mode Pratinjau (PDF Diunduh)',
+                                text: 'Koneksi Supabase tidak aktif di mode pratinjau lokal, namun file PDF resmi tetap berhasil dibuat dan diunduh.',
+                                confirmButtonColor: '#0d9488'
+                            });
+                        });
+                    }, 250);
+                    return;
+                }
+                // Simpan otomatis NIP & Jabatan ke cache lokal + profil akun agar tidak perlu ketik ulang
+                if (globalPetugasId) {
+                    if (payload.info.nip_asesor) localStorage.setItem('silimbat_nip_' + globalPetugasId, payload.info.nip_asesor);
+                    if (payload.info.jabatan_asesor) localStorage.setItem('silimbat_jabatan_' + globalPetugasId, payload.info.jabatan_asesor);
+                }
+                if (payload.info.nip_asesor && supabaseClient) {
+                    try {
+                        const metaNow = data?.session?.user?.user_metadata || {};
+                        if (metaNow.nip !== payload.info.nip_asesor) {
+                            await supabaseClient.auth.updateUser({ data: { nip: payload.info.nip_asesor } });
+                        }
+                    } catch (e) {}
+                }
+                const { error } = await supabaseClient.from('asesmen_perawatan').insert([rowInsert]);
+                if (error) throw error;
+
+                bangunTemplatePdf(payload);
+                setTimeout(() => {
+                    unduhPdf(payload.identitas.nama_lengkap).then(() => {
+                        Swal.fire({
+                            ...swalLightTheme,
+                            icon: 'success',
+                            title: 'Asesmen Perawatan Tersimpan!',
+                            text: 'Data berhasil disimpan ke Supabase dan file PDF telah diunduh otomatis.',
+                            confirmButtonText: 'Kembali ke Dashboard',
+                            confirmButtonColor: '#0d9488',
+                            allowOutsideClick: false
+                        }).then(() => {
+                            kembaliKeDashboard();
+                        });
+                    });
+                }, 250);
+
+            } catch (error) {
+                Swal.fire({
+                    ...swalLightTheme,
+                    icon: 'error',
+                    title: 'Gagal Menyimpan ke Supabase',
+                    text: error.message || 'Pastikan tabel asesmen_perawatan sudah dibuat di Supabase dan Anda sudah login.',
+                    confirmButtonColor: '#0d9488'
+                });
+            }
+        }
+
+        // ==================== 8. AUTH, SIDEBAR & INIT ====================
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebarOverlay').classList.toggle('hidden');
+        }
+
+        function kembaliKeDashboard() {
+            const isPreview = ['about:', 'blob:', 'file:'].includes(window.location.protocol) || !window.location.hostname;
+            if (!isPreview) window.location.href = 'asesmen.html';
+        }
+
+        async function cekSesiLogin() {
+            const isPreview = ['about:', 'blob:', 'file:'].includes(window.location.protocol) || !window.location.hostname;
+            try {
+                const { data } = supabaseClient ? await supabaseClient.auth.getSession() : { data: { session: null } };
+                if (!data.session) {
+                    if (!isPreview) window.location.href = 'index.html';
+                    return;
+                }
+                globalPetugasId = data.session.user.id;
+                const userMeta = data.session.user.user_metadata || {};
+                if (userMeta.nama_petugas) {
+                    globalNamaPetugas = userMeta.nama_petugas;
+                    document.getElementById('userName').innerText = userMeta.nama_petugas;
+                    document.getElementById('userRole').innerText = userMeta.jabatan || 'Petugas Bapas';
+                    const asesorInput = document.getElementById('namaAsesor');
+                    if (asesorInput && !asesorInput.value) asesorInput.value = userMeta.nama_petugas;
+
+                    // Otomatis isi NIP dari profil akun Supabase (atau cache lokal perangkat)
+                    const nipInput = document.getElementById('nipAsesor');
+                    const nipProfil = (userMeta.nip || userMeta.nip_petugas || localStorage.getItem('silimbat_nip_' + globalPetugasId) || '').trim();
+                    if (nipInput && !nipInput.value && nipProfil) nipInput.value = nipProfil;
+
+                    // Otomatis isi Jabatan & Unit Kerja dari profil akun Supabase (atau cache lokal perangkat)
+                    const jabInput = document.getElementById('jabatanAsesor');
+                    const jabGabungan = [userMeta.jabatan, userMeta.unit_kerja].filter(Boolean).join(' - ');
+                    const jabProfil = (jabGabungan || localStorage.getItem('silimbat_jabatan_' + globalPetugasId) || '').trim();
+                    if (jabInput && !jabInput.value && jabProfil) jabInput.value = jabProfil;
+
+                    if (userMeta.avatar_base64) {
+                        const imgHtml = `<img src="${userMeta.avatar_base64}" class="w-full h-full object-cover">`;
+                        document.getElementById('userInitialContainer').innerHTML = imgHtml;
+                        document.getElementById('mobileUserInitialContainer').innerHTML = imgHtml;
+                    } else {
+                        const init = userMeta.nama_petugas.charAt(0).toUpperCase();
+                        document.getElementById('userInitial').innerText = init;
+                        document.getElementById('mobileUserInitial').innerText = init;
+                    }
+                }
+            } catch (e) {
+                console.warn('Mode pratinjau tanpa sesi Supabase:', e);
+            }
+        }
+
+        async function prosesLogout() {
+            Swal.fire({
+                ...swalLightTheme,
+                title: 'Keluar Sistem?', icon: 'warning', showCancelButton: true,
+                confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Keluar', cancelButtonText: 'Batal'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try { if (supabaseClient) await supabaseClient.auth.signOut(); } catch (e) {}
+                    const isPreview = ['about:', 'blob:', 'file:'].includes(window.location.protocol) || !window.location.hostname;
+                    if (!isPreview) window.location.href = 'index.html';
+                }
+            });
+        }
+
+        function initSignaturePads() {
+            if (typeof SignaturePad === 'undefined') {
+                const dummyPad = { isEmpty: () => true, clear: () => {}, toDataURL: () => '', toData: () => [], fromData: () => {} };
+                padKlien = dummyPad;
+                padAsesor = dummyPad;
+                return;
+            }
+            const cPetugas = document.getElementById('canvasPetugas');
+            const cKlien = document.getElementById('canvasKlien');
+            const resizeCanvas = (canvas) => {
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                canvas.width = canvas.offsetWidth * ratio;
+                canvas.height = canvas.offsetHeight * ratio;
+                canvas.getContext('2d').scale(ratio, ratio);
+            };
+            resizeCanvas(cPetugas);
+            resizeCanvas(cKlien);
+            padPetugas = new SignaturePad(cPetugas, { penColor: 'rgb(15, 118, 110)' });
+            padKlien = new SignaturePad(cKlien, { penColor: 'rgb(15, 118, 110)' });
+            document.getElementById('btnClearPetugas').addEventListener('click', () => padPetugas.clear());
+            document.getElementById('btnClearKlien').addEventListener('click', () => padKlien.clear());
+        }
+
+        window.addEventListener('load', () => {
+            const now = new Date();
+            document.getElementById('tanggalAsesmen').value = now.toISOString().split('T')[0];
+            document.getElementById('waktuAsesmen').value = now.toTimeString().slice(0, 5);
+            renderBagianG();
+            sinkronkanF1F2F3();
+            initSignaturePads();
+            cekSesiLogin();
+        });
+    </script>
+</body>
+</html>

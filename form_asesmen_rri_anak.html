@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Asesmen RRI Anak</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .glass-sidebar { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html.swal2-shown, html.swal2-height-auto,
+        body.swal2-shown, body.swal2-height-auto { padding-right: 0 !important; height: 100vh !important; overflow: hidden !important; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.35); }
+
+        .canvas-container {
+            position: relative; width: 100%; height: 160px;
+            background-color: #f8fafc;
+            border: 2px dashed #cbd5e1; border-radius: 1rem;
+            touch-action: none; overflow: hidden;
+        }
+        canvas { width: 100%; height: 100%; border-radius: 1rem; }
+
+        input.peer:checked + div .badge-nilai {
+            background-color: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        /* CSS KHUSUS CETAK PDF RRI ANAK (1 HALAMAN A4 RAPI) */
+        #dokumenPdfRriAnak {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #000000;
+            background: #ffffff;
+            width: 100%;
+            font-size: 9pt;
+            line-height: 1.25;
+            box-sizing: border-box;
+        }
+        .pdf-rria-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        .pdf-rria-table td, .pdf-rria-table th {
+            border: 1px solid #000000;
+            padding: 3px 5px;
+            vertical-align: middle;
+            word-wrap: break-word;
+            font-size: 8.5pt;
+        }
+        .pdf-rria-header-cell {
+            background-color: #dbeafe;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        .pdf-rria-sub-cell {
+            background-color: #f1f5f9;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .pdf-rria-total-cell {
+            background-color: #fef3c7;
+            font-weight: bold;
+        }
+        .pdf-rria-kop-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .pdf-rria-kop-table td {
+            border: none !important;
+            padding: 2px 4px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex h-screen w-screen overflow-hidden relative selection:bg-amber-500 selection:text-white">
+
+    <!-- BACKGROUND -->
+    <div class="fixed inset-0 z-0 pointer-events-none bg-cover bg-center" style="background-image: url('bg.png'); opacity: 0.14;"></div>
+    <div class="fixed inset-0 z-0 pointer-events-none bg-gradient-to-br from-amber-50/75 via-white/80 to-orange-50/75"></div>
+
+    <!-- OVERLAY MOBILE -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden md:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed md:relative inset-y-0 left-0 transform -translate-x-full md:translate-x-0 w-72 min-w-[18rem] max-w-[18rem] flex-shrink-0 glass-sidebar border-r border-slate-200/80 text-slate-800 flex flex-col h-full shadow-[5px_0_25px_rgba(0,0,0,0.06)] z-40 transition-transform duration-300 ease-in-out">
+        <div class="p-6 flex items-center justify-between border-b border-slate-200/80 shrink-0">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 md:w-12 md:h-12 shrink-0">
+                    <img src="logo.png" alt="Logo Kemenimipas" class="w-full h-full object-contain filter drop-shadow-sm" onerror="this.src='https://placehold.co/100x100/d97706/ffffff?text=LOGO'">
+                </div>
+                <div class="flex flex-col justify-center">
+                    <span class="text-red-600 text-sm md:text-[15px] font-black tracking-widest leading-none">ASESMEN</span>
+                    <span class="text-slate-800 text-sm md:text-[15px] font-black tracking-widest leading-none mt-1">INDONESIA</span>
+                </div>
+            </div>
+            <button type="button" onclick="toggleSidebar()" class="md:hidden text-slate-600 hover:text-slate-900 focus:outline-none">
+                <i class="fa-solid fa-xmark text-2xl"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto no-scrollbar py-6">
+            <ul class="space-y-2 px-4">
+                <li>
+                    <a href="asesmen.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-blue-50 hover:text-blue-600 font-medium">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                        <span>Dashboard Utama</span>
+                    </a>
+                </li>
+                <li class="pt-6 pb-2 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Menu Asesmen</li>
+                <li>
+                    <a href="form_asesmen_rri.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-blue-50 hover:text-blue-600 font-medium">
+                        <i class="fa-solid fa-file-signature w-5 text-center"></i>
+                        <span>Asesmen RRI</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#topForm" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all bg-amber-600 text-white font-bold shadow-[0_4px_15px_rgba(217,119,6,0.3)]">
+                        <i class="fa-solid fa-child w-5 text-center"></i>
+                        <span>Asesmen RRI Anak</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="form_asesmen_kriminogenik.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-purple-50 hover:text-purple-600 font-medium">
+                        <i class="fa-solid fa-brain w-5 text-center"></i>
+                        <span>Asesmen Kriminogenik</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="form_asesmen_perawatan.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-teal-50 hover:text-teal-600 font-medium">
+                        <i class="fa-solid fa-notes-medical w-5 text-center"></i>
+                        <span>Asesmen Perawatan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="form_asesmen_ispn.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 font-medium">
+                        <i class="fa-solid fa-user-shield w-5 text-center"></i>
+                        <span>Asesmen ISPN</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Sub Menu Navigasi Bagian RRI Anak -->
+            <div class="mt-6 px-4">
+                <p class="px-4 pb-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">Navigasi Bagian</p>
+                <div class="space-y-1 text-xs font-semibold">
+                    <a href="#sec-identitas" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">1. Identitas Anak &amp; PK</a>
+                    <a href="#sec-pidana" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">2. Masa Pidana &amp; Denda</a>
+                    <a href="#sec-faktor-a" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">3. Faktor Risiko (A) — 10 Item</a>
+                    <a href="#sec-faktor-b" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">4. Faktor Pelindung (B) — 2 Item</a>
+                    <a href="#sec-rekap" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">5. Ringkasan Skor &amp; TTD</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p-5 border-t border-slate-200/80 bg-slate-50/70 shrink-0 relative group">
+            <div class="flex items-center gap-3 mb-4 cursor-pointer hover:bg-white p-2 -mx-2 rounded-xl transition" onclick="kembaliKeDashboard()">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold shrink-0 border border-amber-200 overflow-hidden shadow-inner" id="userInitialContainer">
+                    <span id="userInitial">P</span>
+                </div>
+                <div class="overflow-hidden flex-1">
+                    <p class="text-sm font-bold text-slate-800 truncate" id="userName">Petugas Bapas</p>
+                    <p class="text-[10px] text-slate-500 truncate uppercase tracking-wide" id="userRole">Pembimbing Kemasyarakatan</p>
+                </div>
+            </div>
+            <button type="button" onclick="prosesLogout()" class="w-full py-2.5 bg-red-50 border border-red-200 hover:bg-red-600 text-red-600 hover:text-white rounded-xl text-sm font-bold transition flex justify-center items-center gap-2">
+                <i class="fa-solid fa-right-from-bracket"></i> Keluar
+            </button>
+        </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative z-10 w-full">
+        <header class="glass-panel shadow-sm border-b border-slate-200/80 px-4 md:px-6 lg:px-8 py-3.5 flex items-center justify-between z-20 shrink-0">
+            <div class="flex items-center gap-3.5">
+                <button type="button" onclick="toggleSidebar()" class="md:hidden text-slate-600 hover:text-slate-900 focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <a href="asesmen.html" class="hidden md:flex w-10 h-10 bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 rounded-full items-center justify-center transition shrink-0 shadow-sm">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h1 class="text-lg md:text-2xl font-extrabold text-slate-800 tracking-tight leading-tight">Form Asesmen RRI Anak</h1>
+                    <p class="text-[11px] text-amber-700 font-semibold hidden sm:block">Instrumen Penilaian Risiko Anak — Direktorat Jenderal Pemasyarakatan</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <div class="hidden sm:flex items-center gap-2 bg-amber-50 border border-amber-200 px-3.5 py-1.5 rounded-xl">
+                    <span class="text-xs font-bold text-amber-900">Total Nilai:</span>
+                    <span id="liveHeaderSkor" class="text-base font-black text-amber-950">0</span>
+                    <span id="liveHeaderKategori" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">RISIKO RENDAH</span>
+                </div>
+                <div class="md:hidden flex items-center cursor-pointer" onclick="kembaliKeDashboard()">
+                    <div class="w-9 h-9 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold text-sm border border-amber-200 overflow-hidden shadow-sm" id="mobileUserInitialContainer">
+                        <span id="mobileUserInitial">P</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="topForm" class="flex-1 overflow-y-auto px-3 sm:px-5 md:px-6 lg:px-8 py-5 pb-24 md:pb-10 relative scroll-smooth">
+            <div class="w-full max-w-none space-y-6">
+
+                <!-- PANDUAN SINGKAT -->
+                <div class="glass-panel border border-slate-200/80 rounded-2xl overflow-hidden shadow-md">
+                    <div class="bg-gradient-to-r from-amber-600 to-orange-600 px-6 py-4 flex items-center justify-between text-white cursor-pointer" onclick="togglePanduan()">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-child text-lg"></i>
+                            <h2 class="text-sm md:text-base font-bold tracking-wide">PANDUAN SINGKAT &amp; ACUAN KLASIFIKASI RRI ANAK</h2>
+                        </div>
+                        <button type="button" class="text-xs font-bold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+                            <span id="labelTogglePanduan">Sembunyikan</span>
+                            <i id="iconTogglePanduan" class="fa-solid fa-chevron-up"></i>
+                        </button>
+                    </div>
+                    <div id="kontenPanduan" class="p-5 md:p-6 grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs md:text-sm text-slate-700 bg-white/80">
+                        <div>
+                            <p class="font-bold text-slate-900 mb-1.5">Struktur Penilaian Risiko Anak (12 Item)</p>
+                            <ul class="list-disc pl-5 space-y-1 text-xs leading-relaxed">
+                                <li><strong>Faktor Risiko (A):</strong> 10 indikator risiko (Item 1 s.d. 10) dijumlahkan menjadi <b>Nilai A</b>.</li>
+                                <li><strong>Faktor Pelindung (B):</strong> 2 indikator pelindung (Item 11 &amp; 12) dijumlahkan menjadi <b>Nilai B</b>.</li>
+                                <li><strong>Rumus Akhir:</strong> Total Nilai = <b>Nilai A − Nilai B</b>.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-900 mb-1.5">Acuan Tingkat Risiko</p>
+                            <div class="flex flex-wrap gap-2 text-xs font-bold">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200">RISIKO RENDAH: 0 – 13</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-200">RISIKO SEDANG: 14 – 26</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 border border-red-200">RISIKO TINGGI: 27 – 40</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-2">Saat klik <strong>Simpan Asesmen</strong>, data tersimpan ke Supabase dan otomatis mengunduh PDF resmi berlogo Pemasyarakatan (1 halaman A4).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="formRriAnak" onsubmit="event.preventDefault(); simpanDanCetak();" class="space-y-6">
+
+                    <!-- 1. IDENTITAS ANAK & PELAKSANAAN PENILAIAN -->
+                    <section id="sec-identitas" class="glass-panel border border-slate-200/80 rounded-2xl shadow-md overflow-hidden">
+                        <div class="bg-amber-50/90 px-6 py-4 border-b border-amber-200/80 flex items-center justify-between">
+                            <h2 class="text-base font-extrabold text-amber-950 flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-amber-700 flex items-center justify-center text-xs font-black shadow-sm">1</span>
+                                IDENTITAS ANAK &amp; PELAKSANAAN PENILAIAN
+                            </h2>
+                            <span class="text-xs font-bold text-amber-700">Wajib Diisi</span>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Lengkap Anak *</label>
+                                <input type="text" id="namaAnak" required placeholder="Nama lengkap Anak sesuai register" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nomor Registrasi *</label>
+                                <input type="text" id="noRegister" required placeholder="Contoh: 01/Lit.PA.A/JU/XI/2026 atau -" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Jenis Kelamin *</label>
+                                <select id="jenisKelamin" required class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                                    <option value="Laki-Laki">Laki-Laki</option>
+                                    <option value="Perempuan">Perempuan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tempat Lahir *</label>
+                                <input type="text" id="tempatLahir" required placeholder="Contoh: Jakarta" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tanggal Lahir *</label>
+                                <input type="date" id="tanggalLahir" required style="color-scheme: light;" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-700 focus:ring-2 focus:ring-amber-600 outline-none shadow-sm cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tanggal Penilaian *</label>
+                                <input type="date" id="tanggalPenilaian" required style="color-scheme: light;" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-700 focus:ring-2 focus:ring-amber-600 outline-none shadow-sm cursor-pointer">
+                            </div>
+                            <div class="md:col-span-2 lg:col-span-2">
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tindak Pidana / Pasal *</label>
+                                <input type="text" id="tindakPidana" required placeholder="Contoh: Pasal 363 KUHP / Pencurian" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Alasan Penilaian Dilakukan *</label>
+                                <input type="text" id="alasanPenilaian" required placeholder="Contoh: Litmas Sidang / Litmas PB / Diversi" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama LPAS / LPKA</label>
+                                <input type="text" id="namaLpasLpka" placeholder="Contoh: LPKA Kelas II Jakarta atau -" value="-" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Blok / Kamar</label>
+                                <input type="text" id="blokKamar" placeholder="Contoh: Blok A / Kamar 2 atau -" value="-" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Pengasuh</label>
+                                <input type="text" id="namaPengasuh" placeholder="Nama pengasuh / orang tua / -" value="-" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Pembimbing Kemasyarakatan (PK) *</label>
+                                <input type="text" id="namaPetugas" required placeholder="Otomatis dari profil akun" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">NIP PK</label>
+                                <input type="text" id="nipPetugas" placeholder="Otomatis dari profil akun" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Jabatan &amp; Unit Bapas</label>
+                                <input type="text" id="jabatanPetugas" placeholder="Otomatis dari profil akun" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 2. MASA PIDANA, DENDA & UANG PENGGANTI -->
+                    <section id="sec-pidana" class="glass-panel border border-slate-200/80 rounded-2xl shadow-md overflow-hidden">
+                        <div class="bg-blue-50/90 px-6 py-4 border-b border-blue-200/80 flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-base font-extrabold text-blue-950 flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-blue-700 flex items-center justify-center text-xs font-black shadow-sm">2</span>
+                                MASA PIDANA, DENDA &amp; UANG PENGGANTI
+                            </h2>
+                            <span class="text-xs font-bold text-blue-800 bg-white px-3 py-1 rounded-lg border border-blue-200">
+                                Format Cetak: <span id="previewPidanaCetak" class="text-blue-950">Belum putus pidana</span>
+                            </span>
+                        </div>
+                        <div class="p-6 space-y-5">
+                            <label class="inline-flex items-center gap-3 cursor-pointer bg-slate-50 border border-slate-200 px-4 py-3 rounded-xl hover:bg-amber-50/60 transition">
+                                <input type="checkbox" id="chkBelumPutus" onchange="toggleStatusPidana()" class="w-4 h-4 accent-amber-600 rounded">
+                                <span class="text-sm font-bold text-slate-700">Anak belum putus pidana (masih dalam proses penyidikan / penuntutan / persidangan)</span>
+                            </label>
+
+                            <div id="boxInputPidana" class="space-y-5">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Pidana Pokok — Tahun</label>
+                                        <input type="text" id="pidanaTahun" oninput="updatePreviewPidana()" placeholder="Contoh: 1 Tahun (kosongkan jika tidak ada)" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Pidana Pokok — Bulan / Pelatihan Kerja</label>
+                                        <input type="text" id="pidanaBulan" oninput="updatePreviewPidana()" placeholder="Contoh: 6 Bulan (kosongkan jika tidak ada)" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                                    </div>
+                                </div>
+
+                                <!-- Denda -->
+                                <div class="pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Apakah Ada Denda?</label>
+                                        <select id="adaDenda" onchange="toggleDendaUP()" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                                            <option value="Tidak">Tidak</option>
+                                            <option value="Ya">Ya</option>
+                                        </select>
+                                    </div>
+                                    <div id="wrapDendaNominal" class="hidden">
+                                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nominal Denda / Latihan Kerja</label>
+                                        <input type="text" id="nominalDenda" oninput="updatePreviewPidana()" placeholder="Contoh: Rp 800 Jt" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                                    </div>
+                                    <div id="wrapDendaSub" class="hidden">
+                                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Subsider Denda</label>
+                                        <input type="text" id="subsiderDenda" oninput="updatePreviewPidana()" placeholder="Contoh: 1 Bulan Pelatihan Kerja" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                                    </div>
+                                </div>
+
+                                <!-- Uang Pengganti -->
+                                <div class="pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Apakah Ada Uang Pengganti?</label>
+                                        <select id="adaUP" onchange="toggleDendaUP()" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                                            <option value="Tidak">Tidak</option>
+                                            <option value="Ada">Ada</option>
+                                        </select>
+                                    </div>
+                                    <div id="wrapUPNominal" class="hidden">
+                                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nominal Uang Pengganti</label>
+                                        <input type="text" id="nominalUP" oninput="updatePreviewPidana()" placeholder="Contoh: Rp 10.000.000" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                                    </div>
+                                    <div id="wrapUPSub" class="hidden">
+                                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Subsider Uang Pengganti</label>
+                                        <input type="text" id="subsiderUP" oninput="updatePreviewPidana()" placeholder="Contoh: 2 Bulan" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3. FAKTOR RISIKO (A) -->
+                    <section id="sec-faktor-a" class="glass-panel border border-slate-200/80 rounded-2xl shadow-md overflow-hidden">
+                        <div class="bg-rose-50/90 px-6 py-4 border-b border-rose-200/80 flex items-center justify-between">
+                            <h2 class="text-base font-extrabold text-rose-950 flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-rose-700 flex items-center justify-center text-xs font-black shadow-sm">3</span>
+                                FAKTOR RISIKO (A) — 10 INDIKATOR
+                            </h2>
+                            <span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-200 text-xs font-black">
+                                Nilai A: <span id="badgeSkorA">0</span>
+                            </span>
+                        </div>
+                        <div id="containerFaktorA" class="p-6 space-y-5"></div>
+                    </section>
+
+                    <!-- 4. FAKTOR PELINDUNG (B) -->
+                    <section id="sec-faktor-b" class="glass-panel border border-slate-200/80 rounded-2xl shadow-md overflow-hidden">
+                        <div class="bg-emerald-50/90 px-6 py-4 border-b border-emerald-200/80 flex items-center justify-between">
+                            <h2 class="text-base font-extrabold text-emerald-950 flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-emerald-700 flex items-center justify-center text-xs font-black shadow-sm">4</span>
+                                FAKTOR PELINDUNG (B) — 2 INDIKATOR (PENGURANG RISIKO)
+                            </h2>
+                            <span class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-black">
+                                Nilai B: <span id="badgeSkorB">0</span>
+                            </span>
+                        </div>
+                        <div id="containerFaktorB" class="p-6 space-y-5"></div>
+                    </section>
+
+                    <!-- 5. RINGKASAN SKOR & TTD PK -->
+                    <section id="sec-rekap" class="space-y-6">
+                        <div class="glass-panel border-2 border-amber-300 rounded-2xl overflow-hidden shadow-lg">
+                            <div class="bg-amber-100/90 px-6 py-4 border-b border-amber-200 flex items-center justify-between">
+                                <h2 class="text-base md:text-lg font-extrabold text-amber-950"><i class="fa-solid fa-chart-column mr-2"></i>RINGKASAN HASIL PENILAIAN RISIKO ANAK</h2>
+                                <span class="text-xs font-bold text-amber-800">Terhitung Otomatis</span>
+                            </div>
+                            <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-4 text-center">
+                                    <p class="text-[11px] font-bold text-rose-700 uppercase tracking-wider">Nilai Faktor Risiko (A)</p>
+                                    <p id="rkSkorA" class="text-3xl font-black text-rose-900 mt-1">0</p>
+                                </div>
+                                <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-4 text-center">
+                                    <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Nilai Faktor Pelindung (B)</p>
+                                    <p id="rkSkorB" class="text-3xl font-black text-emerald-900 mt-1">0</p>
+                                </div>
+                                <div class="bg-amber-50/90 border border-amber-300 rounded-xl p-4 text-center">
+                                    <p class="text-[11px] font-bold text-amber-800 uppercase tracking-wider">Total Nilai (Nilai A − Nilai B)</p>
+                                    <p id="rkTotalSkor" class="text-3xl font-black text-amber-950 mt-1">0</p>
+                                </div>
+                            </div>
+                            <div class="px-6 py-5 bg-gradient-to-r from-amber-600 to-orange-600 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs uppercase tracking-widest text-amber-100 font-bold">Kesimpulan Tingkat Risiko Anak</p>
+                                    <p class="text-xs text-amber-50 mt-0.5">Risiko Rendah (0–13) &bull; Risiko Sedang (14–26) &bull; Risiko Tinggi (27–40)</p>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span id="rkKategori" class="inline-block px-4 py-2 rounded-xl bg-white text-amber-950 font-black text-sm tracking-wider uppercase shadow">RISIKO RENDAH</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TTD Digital PK -->
+                        <div class="glass-panel border border-slate-200/80 rounded-2xl overflow-hidden shadow-md">
+                            <div class="bg-slate-100/90 px-6 py-4 border-b border-slate-200">
+                                <h2 class="text-base font-bold text-slate-800"><i class="fa-solid fa-pen-nib text-amber-600 mr-2"></i>Tanda Tangan Digital Pembimbing Kemasyarakatan (TTD PK)</h2>
+                            </div>
+                            <div class="p-6 max-w-md mx-auto flex flex-col items-center">
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2.5">TTD PK (Akan Dicetak Otomatis di Kolom TTD PK PDF)</label>
+                                <div class="canvas-container shadow-inner">
+                                    <canvas id="canvasPK" class="cursor-crosshair"></canvas>
+                                </div>
+                                <button type="button" id="btnClearPK" class="mt-3 text-xs text-red-600 font-bold hover:text-red-700 transition px-4 py-1.5 bg-red-50 border border-red-200 hover:bg-red-100 rounded-lg">
+                                    <i class="fa-solid fa-eraser mr-1"></i> Hapus / Ulangi
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 1 TOMBOL TUNGGAL SIMPAN ASESMEN -->
+                        <div class="flex flex-col-reverse md:flex-row justify-end gap-3 pt-2 pb-6">
+                            <a href="asesmen.html" class="w-full md:w-auto px-7 py-3.5 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300 transition text-center shadow-sm border border-slate-300 text-sm">Batal</a>
+                            <button type="submit" id="btnSubmit" class="w-full md:w-auto px-10 py-3.5 bg-amber-600 text-white rounded-xl font-bold hover:bg-amber-700 shadow-[0_4px_15px_rgba(217,119,6,0.3)] transition active:scale-95 flex justify-center items-center gap-2 text-sm">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Asesmen
+                            </button>
+                        </div>
+                    </section>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- BOTTOM NAV MOBILE -->
+    <nav id="bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 flex justify-around items-center px-1 pb-2 pt-3 shadow-[0_-8px_20px_rgba(0,0,0,0.06)]">
+        <a href="asesmen.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-blue-600"><i class="fa-solid fa-chart-pie text-base"></i><span class="text-[9px] font-bold">Utama</span></a>
+        <a href="form_asesmen_rri.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-blue-600"><i class="fa-solid fa-file-signature text-base"></i><span class="text-[9px] font-bold">RRI</span></a>
+        <a href="#topForm" class="flex-1 flex flex-col items-center gap-1 text-amber-600"><i class="fa-solid fa-child text-base"></i><span class="text-[9px] font-bold">Anak</span></a>
+        <a href="form_asesmen_kriminogenik.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-purple-600"><i class="fa-solid fa-brain text-base"></i><span class="text-[9px] font-bold">Krim</span></a>
+        <a href="form_asesmen_perawatan.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-teal-600"><i class="fa-solid fa-notes-medical text-base"></i><span class="text-[9px] font-bold">Rawat</span></a>
+        <a href="form_asesmen_ispn.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-indigo-600"><i class="fa-solid fa-user-shield text-base"></i><span class="text-[9px] font-bold">ISPN</span></a>
+    </nav>
+
+    <!-- CONTAINER TERSEMBUNYI UNTUK CETAK PDF -->
+    <div style="position:fixed; left:-9999px; top:0; width:740px; background:#fff; z-index:-1;">
+        <div id="dokumenPdfRriAnak"></div>
+    </div>
+
+<script>
+// ============================================================================
+// KONFIGURASI SUPABASE & LOGO PEMASYARAKATAN (KHUSUS KOP PDF RRI ANAK)
+// ============================================================================
+const SUPABASE_URL = 'https://udghusxmebnjfastiwmi.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZ2h1c3htZWJuamZhc3Rpd21pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyODE2OTQsImV4cCI6MjEwNjg1NzY5NH0.ZX8KGUuGll4xnm4AEJH6_xfGS086dDRyI23QRKo56dM';
+const db = (window.supabase && typeof window.supabase.createClient === 'function')
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+const LOGO_PEMASYARAKATAN_B64 = "data:image/jpeg;base64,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";
+
+let currentUser = null;
+let signaturePadPK = null;
+
+// ============================================================================
+// DEFINISI 12 ITEM PENILAIAN RISIKO ANAK (SESUAI SPREADSHEET RESMI)
+// ============================================================================
+const FAKTOR_RISIKO_A = [
+    {
+        no: 1, key: 'q1',
+        label: 'Pertama kali ditahan atau melakukan pelanggaran berusia 12 tahun',
+        options: [
+            { text: 'Ya', skor: 4 },
+            { text: 'Tidak', skor: 1 }
+        ]
+    },
+    {
+        no: 2, key: 'q2',
+        label: 'Melakukan tindak pidana dalam kurun waktu 5 tahun (sebelum tindak pidana saat ini)',
+        options: [
+            { text: 'Pertama kali melakukan', skor: 0 },
+            { text: '1 kali', skor: 1 },
+            { text: '2 kali', skor: 2 },
+            { text: '3 kali', skor: 3 },
+            { text: 'Lebih dari 3 kali', skor: 4 }
+        ]
+    },
+    {
+        no: 3, key: 'q3',
+        label: 'Usia pada saat melakukan tindak pidana yang sekarang',
+        options: [
+            { text: '12 - 13 Tahun', skor: 1 },
+            { text: '14 - 15 Tahun', skor: 2 },
+            { text: '16 - 17 Tahun', skor: 3 },
+            { text: '17 Tahun keatas', skor: 4 }
+        ]
+    },
+    {
+        no: 4, key: 'q4',
+        label: 'Pidana berkaitan dengan',
+        options: [
+            { text: 'Kategori A (Penadah, Pengrusakan, Perkelahian, Pelanggaran Lalu Lintas, Kepemilikan Senjata Tajam, Cyber Crime)', skor: 0 },
+            { text: 'Kategori B (Penculikan, Penggelapan)', skor: 1 },
+            { text: 'Kategori C (Perdagangan Orang, Perjudian, KDRT)', skor: 2 },
+            { text: 'Kategori D (Penganiayaan, Pencurian, Pemerasan, Penipuan)', skor: 3 },
+            { text: 'Kategori E (Perampokan, Narkotika, Pelecehan dan Penyimpangan Seksual, Terorisme, Pembunuhan)', skor: 4 }
+        ]
+    },
+    {
+        no: 5, key: 'q5',
+        label: 'Apakah Anak melakukan pelanggaran selama proses peradilan/program pembinaan',
+        options: [
+            { text: 'Tidak pernah', skor: 0 },
+            { text: 'Pernah', skor: 1 },
+            { text: 'Jarang', skor: 2 },
+            { text: 'Sering', skor: 3 },
+            { text: 'Sering sekali', skor: 4 }
+        ]
+    },
+    {
+        no: 6, key: 'q6',
+        label: 'Pendidikan tertinggi hingga tamat',
+        options: [
+            { text: 'SD tidak lulus', skor: 0 },
+            { text: 'SD lulus', skor: 1 },
+            { text: 'SMP tidak lulus', skor: 2 },
+            { text: 'SMP lulus', skor: 3 },
+            { text: 'SMA', skor: 4 }
+        ]
+    },
+    {
+        no: 7, key: 'q7',
+        label: 'Status pekerjaan sebelum pemidanaan yang sekarang',
+        options: [
+            { text: 'Pelajar', skor: 1 },
+            { text: 'Pekerja', skor: 2 },
+            { text: 'Wirausaha', skor: 3 },
+            { text: 'Menganggur', skor: 4 }
+        ]
+    },
+    {
+        no: 8, key: 'q8',
+        label: 'Hubungan dengan orangtua atau wali',
+        options: [
+            { text: 'Baik (akrab)', skor: 1 },
+            { text: 'Cukup baik (biasa)', skor: 2 },
+            { text: 'Kurang baik (jaga jarak)', skor: 3 },
+            { text: 'Tidak baik/ buruk (putus komunikasi)', skor: 4 }
+        ]
+    },
+    {
+        no: 9, key: 'q9',
+        label: 'Memiliki hubungan dengan teman/kerabat yang terlibat kriminal di masyarakat',
+        options: [
+            { text: 'Tidak ada', skor: 1 },
+            { text: 'Tidak akrab', skor: 2 },
+            { text: 'Akrab', skor: 3 },
+            { text: 'Sangat akrab (sahabat)', skor: 4 }
+        ]
+    },
+    {
+        no: 10, key: 'q10',
+        label: 'Pandangan Anak terhadap pidananya yang sekarang',
+        options: [
+            { text: 'Kriminal tidak dapat diterima/kriminal adalah perbuatan yang salah', skor: 0 },
+            { text: 'Kriminal mungkin dapat diterima (kenakalan remaja)', skor: 1 },
+            { text: 'Kriminal adalah perbuatan yang benar/dapat diterima', skor: 2 },
+            { text: 'Kriminal murni direncanakan', skor: 3 },
+            { text: 'Kriminal sebagai kebiasaan/pekerjaan', skor: 4 }
+        ]
+    }
+];
+
+const FAKTOR_PELINDUNG_B = [
+    {
+        no: 11, key: 'q11',
+        label: 'Kemampuan pola asuh orangtua (terkait dengan kemampuan menjamin)',
+        options: [
+            { text: 'Tidak mampu', skor: 0 },
+            { text: 'Kurang mampu', skor: 1 },
+            { text: 'Cukup mampu', skor: 2 },
+            { text: 'Mampu', skor: 3 }
+        ]
+    },
+    {
+        no: 12, key: 'q12',
+        label: 'Pihak yang melakukan peran pendampingan, pengawasan, perhatian, perlindungan sebelum terjadinya tindak pidana',
+        options: [
+            { text: 'Orang tua/ Keluarga/ Wali/ Lembaga/ Badan Sosial', skor: 0 },
+            { text: 'Masyarakat', skor: 1 },
+            { text: 'Sekolah', skor: 2 }
+        ]
+    }
+];
+
+// ============================================================================
+// UTILITAS UI & FORMAT TANGGAL INDONESIA
+// ============================================================================
+function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    const ov = document.getElementById('sidebarOverlay');
+    sb.classList.toggle('-translate-x-full');
+    ov.classList.toggle('hidden');
+}
+
+function kembaliKeDashboard() {
+    window.location.href = 'asesmen.html';
+}
+
+function togglePanduan() {
+    const el = document.getElementById('kontenPanduan');
+    const lbl = document.getElementById('labelTogglePanduan');
+    const ic = document.getElementById('iconTogglePanduan');
+    el.classList.toggle('hidden');
+    if (el.classList.contains('hidden')) {
+        lbl.innerText = 'Tampilkan';
+        ic.className = 'fa-solid fa-chevron-down';
+    } else {
+        lbl.innerText = 'Sembunyikan';
+        ic.className = 'fa-solid fa-chevron-up';
+    }
+}
+
+function formatTanggalIndo(iso) {
+    if (!iso) return '-';
+    const bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const p = String(iso).split('-');
+    if (p.length !== 3) return iso;
+    const d = parseInt(p[2], 10);
+    const m = parseInt(p[1], 10) - 1;
+    return `${String(d).padStart(2,'0')} ${bln[m] || p[1]} ${p[0]}`;
+}
+
+function escHtml(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ============================================================================
+// RENDER SOAL FAKTOR A & B
+// ============================================================================
+function renderPertanyaan() {
+    const buildBlock = (item, accent) => {
+        const checkedBg = accent === 'rose'
+            ? 'peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 peer-checked:shadow-md'
+            : 'peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 peer-checked:shadow-md';
+        const badgeCol = accent === 'rose'
+            ? 'bg-rose-100 text-rose-800'
+            : 'bg-emerald-100 text-emerald-800';
+        const sign = accent === 'rose' ? '+' : '−';
+        const gridCols = item.options.length <= 2 ? 'grid-cols-1 sm:grid-cols-2' : (item.options.length <= 4 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1');
+
+        const optsHtml = item.options.map((opt, idx) => `
+            <label class="cursor-pointer block">
+                <input type="radio" name="${item.key}" value="${opt.skor}" data-label="${escHtml(opt.text)}" class="peer sr-only" onchange="hitungSkorRriAnak()" required>
+                <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition text-xs sm:text-sm font-semibold text-slate-700 ${checkedBg}">
+                    <span class="leading-snug">${escHtml(opt.text)}</span>
+                    <span class="badge-nilai shrink-0 px-2.5 py-0.5 rounded-lg text-[11px] font-black ${badgeCol}">${sign}${opt.skor}</span>
+                </div>
+            </label>
+        `).join('');
+
+        return `
+            <div class="bg-slate-50/80 border border-slate-200/90 rounded-2xl p-4 sm:p-5">
+                <div class="flex items-start gap-3 mb-3">
+                    <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-800 flex items-center justify-center text-xs font-black shrink-0 shadow-sm">${item.no}</span>
+                    <p class="text-sm font-bold text-slate-800 leading-snug pt-0.5">${escHtml(item.label)} <span class="text-red-500">*</span></p>
+                </div>
+                <div class="grid ${gridCols} gap-2.5 pl-0 sm:pl-10">
+                    ${optsHtml}
+                </div>
+            </div>
+        `;
+    };
+
+    document.getElementById('containerFaktorA').innerHTML = FAKTOR_RISIKO_A.map(i => buildBlock(i, 'rose')).join('');
+    document.getElementById('containerFaktorB').innerHTML = FAKTOR_PELINDUNG_B.map(i => buildBlock(i, 'emerald')).join('');
+}
+
+// ============================================================================
+// LOGIKA MASA PIDANA, DENDA & UANG PENGGANTI
+// ============================================================================
+function toggleStatusPidana() {
+    const belum = document.getElementById('chkBelumPutus').checked;
+    const box = document.getElementById('boxInputPidana');
+    box.style.opacity = belum ? '0.45' : '1';
+    box.style.pointerEvents = belum ? 'none' : 'auto';
+    updatePreviewPidana();
+}
+
+function toggleDendaUP() {
+    const denda = document.getElementById('adaDenda').value === 'Ya';
+    document.getElementById('wrapDendaNominal').classList.toggle('hidden', !denda);
+    document.getElementById('wrapDendaSub').classList.toggle('hidden', !denda);
+
+    const up = document.getElementById('adaUP').value === 'Ada';
+    document.getElementById('wrapUPNominal').classList.toggle('hidden', !up);
+    document.getElementById('wrapUPSub').classList.toggle('hidden', !up);
+    updatePreviewPidana();
+}
+
+function getPidanaCetak() {
+    if (document.getElementById('chkBelumPutus').checked) return 'Belum putus pidana';
+    const thn = (document.getElementById('pidanaTahun').value || '').trim();
+    const bln = (document.getElementById('pidanaBulan').value || '').trim();
+    let pokok = [thn, bln].filter(v => v && v !== '-').join(' ').trim();
+    if (!pokok) return 'Belum putus pidana';
+
+    let dendaStr = '';
+    if (document.getElementById('adaDenda').value === 'Ya') {
+        const nom = (document.getElementById('nominalDenda').value || '').trim();
+        const sub = (document.getElementById('subsiderDenda').value || '').trim();
+        if (nom && sub) dendaStr = `, dd ${nom} sub ${sub}`;
+        else if (nom) dendaStr = `, dd ${nom}`;
+    }
+
+    let upStr = '';
+    if (document.getElementById('adaUP').value === 'Ada') {
+        const nom = (document.getElementById('nominalUP').value || '').trim();
+        const sub = (document.getElementById('subsiderUP').value || '').trim();
+        if (nom && sub) upStr = `, UP ${nom} sub ${sub}`;
+        else if (nom) upStr = `, UP ${nom}`;
+    }
+    return pokok + dendaStr + upStr;
+}
+
+function updatePreviewPidana() {
+    document.getElementById('previewPidanaCetak').innerText = getPidanaCetak();
+}
+
+// ============================================================================
+// PERHITUNGAN SKOR LIVE (NILAI A - NILAI B)
+// ============================================================================
+function getKategoriRisiko(total) {
+    if (total >= 27) return 'Risiko Tinggi';
+    if (total >= 14) return 'Risiko Sedang';
+    return 'Risiko Rendah';
+}
+
+function hitungSkorRriAnak() {
+    let skorA = 0;
+    FAKTOR_RISIKO_A.forEach(item => {
+        const checked = document.querySelector(`input[name="${item.key}"]:checked`);
+        if (checked) skorA += parseInt(checked.value, 10) || 0;
+    });
+    let skorB = 0;
+    FAKTOR_PELINDUNG_B.forEach(item => {
+        const checked = document.querySelector(`input[name="${item.key}"]:checked`);
+        if (checked) skorB += parseInt(checked.value, 10) || 0;
+    });
+
+    const total = Math.max(0, skorA - skorB);
+    const kat = getKategoriRisiko(total);
+
+    document.getElementById('badgeSkorA').innerText = skorA;
+    document.getElementById('badgeSkorB').innerText = skorB;
+    document.getElementById('rkSkorA').innerText = skorA;
+    document.getElementById('rkSkorB').innerText = skorB;
+    document.getElementById('rkTotalSkor').innerText = total;
+    document.getElementById('liveHeaderSkor').innerText = total;
+
+    const badgeHeader = document.getElementById('liveHeaderKategori');
+    const badgeRk = document.getElementById('rkKategori');
+    badgeHeader.innerText = kat.toUpperCase();
+    badgeRk.innerText = kat.toUpperCase();
+
+    if (kat === 'Risiko Tinggi') {
+        badgeHeader.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300';
+        badgeRk.className = 'inline-block px-4 py-2 rounded-xl bg-red-600 text-white font-black text-sm tracking-wider uppercase shadow';
+    } else if (kat === 'Risiko Sedang') {
+        badgeHeader.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300';
+        badgeRk.className = 'inline-block px-4 py-2 rounded-xl bg-amber-400 text-amber-950 font-black text-sm tracking-wider uppercase shadow';
+    } else {
+        badgeHeader.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300';
+        badgeRk.className = 'inline-block px-4 py-2 rounded-xl bg-white text-emerald-800 font-black text-sm tracking-wider uppercase shadow';
+    }
+    return { skorA, skorB, total, kat };
+}
+
+// ============================================================================
+// SIGNATURE PAD
+// ============================================================================
+function initSignaturePad() {
+    const canvas = document.getElementById('canvasPK');
+    if (!canvas || typeof SignaturePad === 'undefined') return;
+    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    canvas.width = canvas.offsetWidth * ratio;
+    canvas.height = canvas.offsetHeight * ratio;
+    canvas.getContext('2d').scale(ratio, ratio);
+    signaturePadPK = new SignaturePad(canvas, { penColor: '#0f172a', minWidth: 1, maxWidth: 2.4 });
+    document.getElementById('btnClearPK').addEventListener('click', () => signaturePadPK.clear());
+}
+
+// ============================================================================
+// AUTENTIKASI & AUTO-FILL PROFIL PK
+// ============================================================================
+async function initAuth() {
+    if (!db) return;
+    try {
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) {
+            window.location.href = 'index.html';
+            return;
+        }
+        currentUser = session.user;
+        const meta = currentUser.user_metadata || {};
+        let nama = meta.full_name || meta.nama || currentUser.email.split('@')[0];
+        let nip = meta.nip || '';
+        let jabatan = meta.jabatan || meta.role || 'Pembimbing Kemasyarakatan';
+        let avatarUrl = meta.avatar_url || '';
+
+        // Cek tabel profiles jika ada
+        try {
+            const { data: prof } = await db.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+            if (prof) {
+                if (prof.full_name || prof.nama) nama = prof.full_name || prof.nama;
+                if (prof.nip) nip = prof.nip;
+                if (prof.jabatan) jabatan = prof.jabatan;
+                if (prof.avatar_url) avatarUrl = prof.avatar_url;
+            }
+        } catch (e) {}
+
+        document.getElementById('userName').innerText = nama;
+        document.getElementById('userRole').innerText = jabatan;
+        const initial = (nama || 'P').charAt(0).toUpperCase();
+        if (avatarUrl) {
+            document.getElementById('userInitialContainer').innerHTML = `<img src="${avatarUrl}" class="w-full h-full object-cover">`;
+            document.getElementById('mobileUserInitialContainer').innerHTML = `<img src="${avatarUrl}" class="w-full h-full object-cover">`;
+        } else {
+            document.getElementById('userInitial').innerText = initial;
+            document.getElementById('mobileUserInitial').innerText = initial;
+        }
+
+        document.getElementById('namaPetugas').value = nama;
+        if (nip) document.getElementById('nipPetugas').value = nip;
+        if (jabatan) document.getElementById('jabatanPetugas').value = jabatan;
+    } catch (err) {
+        console.error('Auth init error:', err);
+    }
+}
+
+async function prosesLogout() {
+    const res = await Swal.fire({
+        title: 'Keluar dari Aplikasi?',
+        text: 'Pastikan data asesmen Anda sudah tersimpan.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        confirmButtonText: 'Ya, Keluar',
+        cancelButtonText: 'Batal'
+    });
+    if (res.isConfirmed && db) {
+        await db.auth.signOut();
+        window.location.href = 'index.html';
+    }
+}
+
+// ============================================================================
+// BANGUN HTML CETAK PDF RESMI (LOGO PEMASYARAKATAN + KEMENIMIPAS)
+// ============================================================================
+function buildPdfRriAnakHtml(payload) {
+    const d = payload.detail_jawaban || {};
+    const ttlCetak = `${payload.tempat_lahir || '-'}, ${formatTanggalIndo(payload.tanggal_lahir)}`;
+    const tglNilaiCetak = formatTanggalIndo(payload.tanggal_penilaian);
+    const ttdImg = d.ttd_pk ? `<img src="${d.ttd_pk}" style="max-height:42px; max-width:130px; object-fit:contain; display:block; margin:0 auto;">` : '&nbsp;';
+
+    const rowsA = FAKTOR_RISIKO_A.map(item => {
+        const ans = d.jawaban_a && d.jawaban_a[item.key] ? d.jawaban_a[item.key] : { label: '-', skor: 0 };
+        return `
+            <tr>
+                <td style="text-align:center; width:5%;">${item.no}</td>
+                <td style="width:43%;">${escHtml(item.label)}</td>
+                <td style="width:42%;">${escHtml(ans.label)}</td>
+                <td style="text-align:center; font-weight:bold; width:10%;">${ans.skor}</td>
+            </tr>
+        `;
+    }).join('');
+
+    const rowsB = FAKTOR_PELINDUNG_B.map(item => {
+        const ans = d.jawaban_b && d.jawaban_b[item.key] ? d.jawaban_b[item.key] : { label: '-', skor: 0 };
+        return `
+            <tr>
+                <td style="text-align:center; width:5%;">${item.no}</td>
+                <td style="width:43%;">${escHtml(item.label)}</td>
+                <td style="width:42%;">${escHtml(ans.label)}</td>
+                <td style="text-align:center; font-weight:bold; width:10%;">${ans.skor}</td>
+            </tr>
+        `;
+    }).join('');
+
+    const katColor = payload.kategori_risiko === 'Risiko Tinggi'
+        ? '#fee2e2; color:#991b1b;'
+        : (payload.kategori_risiko === 'Risiko Sedang' ? '#fef3c7; color:#92400e;' : '#dcfce7; color:#166534;');
+
+    return `
+        <div style="padding: 8px 12px; background:#fff; color:#000;">
+            <!-- KOP SURAT DENGAN LOGO PEMASYARAKATAN BARU -->
+            <table class="pdf-rria-kop-table" style="border-bottom: 2.5px solid #000; margin-bottom: 6px; padding-bottom: 4px;">
+                <tr>
+                    <td style="width: 14%; text-align: center;">
+                        <img src="${LOGO_PEMASYARAKATAN_B64}" alt="Logo Pemasyarakatan" style="width: 62px; height: 62px; object-fit: contain; display: block; margin: 0 auto;">
+                    </td>
+                    <td style="width: 72%; text-align: center; line-height: 1.3;">
+                        <div style="font-size: 11.5pt; font-weight: bold; letter-spacing: 0.4px;">DIREKTORAT JENDERAL PEMASYARAKATAN</div>
+                        <div style="font-size: 10.5pt; font-weight: bold; letter-spacing: 0.3px;">KEMENTERIAN IMIGRASI DAN PEMASYARAKATAN</div>
+                        <div style="font-size: 10pt; font-weight: bold; letter-spacing: 0.5px;">REPUBLIK INDONESIA</div>
+                    </td>
+                    <td style="width: 14%;"></td>
+                </tr>
+            </table>
+
+            <!-- JUDUL & IDENTITAS ANAK -->
+            <table class="pdf-rria-table" style="margin-bottom: 6px;">
+                <tr>
+                    <td colspan="6" class="pdf-rria-header-cell" style="font-size: 10pt; padding: 5px;">INSTRUMEN PENILAIAN RISIKO ANAK</td>
+                </tr>
+                <tr>
+                    <td style="width:20%; font-weight:bold;">Nama Lengkap</td>
+                    <td style="width:2%; text-align:center;">:</td>
+                    <td style="width:28%;">${escHtml(payload.nama_anak)}</td>
+                    <td style="width:20%; font-weight:bold;">Nomor Registrasi</td>
+                    <td style="width:2%; text-align:center;">:</td>
+                    <td style="width:28%;">${escHtml(payload.no_register || '-')}</td>
+                </tr>
+                <tr>
+                    <td style="font-weight:bold;">Tempat/ Tgl. Lahir</td>
+                    <td style="text-align:center;">:</td>
+                    <td>${escHtml(ttlCetak)}</td>
+                    <td style="font-weight:bold;">Jenis Kelamin</td>
+                    <td style="text-align:center;">:</td>
+                    <td>${escHtml(payload.jenis_kelamin || '-')}</td>
+                </tr>
+                <tr>
+                    <td style="font-weight:bold;">Tindak Pidana</td>
+                    <td style="text-align:center;">:</td>
+                    <td>${escHtml(payload.tindak_pidana || '-')}</td>
+                    <td style="font-weight:bold;">Masa Pidana</td>
+                    <td style="text-align:center;">:</td>
+                    <td>${escHtml(payload.masa_pidana_cetak || '-')}</td>
+                </tr>
+                <tr>
+                    <td style="font-weight:bold;">Alasan Penilaian Dilakukan</td>
+                    <td style="text-align:center;">:</td>
+                    <td>${escHtml(payload.alasan_penilaian || '-')}</td>
+                    <td style="font-weight:bold;">Tanggal Penilaian</td>
+                    <td style="text-align:center;">:</td>
+                    <td>${escHtml(tglNilaiCetak)}</td>
+                </tr>
+                <tr>
+                    <td style="font-weight:bold;">Nama LPAS/ LPKA</td>
+                    <td style="text-align:center;">:</td>
+                    <td>${escHtml(payload.nama_lpas_lpka || '-')}</td>
+                    <td style="font-weight:bold;">Blok/ Kamar</td>
+                    <td style="text-align:center;">:</td>
+                    <td>${escHtml(payload.blok_kamar || '-')}</td>
+                </tr>
+                <tr>
+                    <td style="font-weight:bold;">Nama Pengasuh</td>
+                    <td style="text-align:center;">:</td>
+                    <td>${escHtml(payload.nama_pengasuh || '-')}</td>
+                    <td style="font-weight:bold;">Tingkat Risiko</td>
+                    <td style="text-align:center;">:</td>
+                    <td style="font-weight:bold; background:${katColor}">${escHtml(payload.kategori_risiko)}</td>
+                </tr>
+                <tr>
+                    <td style="font-weight:bold;">Nama PK</td>
+                    <td style="text-align:center;">:</td>
+                    <td>${escHtml(payload.nama_petugas || '-')}</td>
+                    <td style="font-weight:bold;">TTD PK</td>
+                    <td style="text-align:center;">:</td>
+                    <td style="height:44px; text-align:center;">${ttdImg}</td>
+                </tr>
+            </table>
+
+            <!-- TABEL FAKTOR RISIKO DAN PELINDUNG -->
+            <table class="pdf-rria-table" style="margin-bottom: 6px;">
+                <tr>
+                    <td colspan="4" class="pdf-rria-header-cell" style="padding: 4px;">FAKTOR RISIKO DAN PELINDUNG</td>
+                </tr>
+                <tr class="pdf-rria-sub-cell" style="text-align:center;">
+                    <th style="width:5%;">NO</th>
+                    <th style="width:43%;">POKOK (ITEM)</th>
+                    <th style="width:42%;">JAWABAN</th>
+                    <th style="width:10%;">NILAI</th>
+                </tr>
+                <tr>
+                    <td colspan="4" class="pdf-rria-sub-cell">FAKTOR RISIKO (A)</td>
+                </tr>
+                ${rowsA}
+                <tr class="pdf-rria-sub-cell">
+                    <td colspan="3" style="text-align:right; padding-right:10px;">Nilai A</td>
+                    <td style="text-align:center; font-size:9.5pt;">${payload.skor_a}</td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="pdf-rria-sub-cell">FAKTOR PELINDUNG (B)</td>
+                </tr>
+                ${rowsB}
+                <tr class="pdf-rria-sub-cell">
+                    <td colspan="3" style="text-align:right; padding-right:10px;">Nilai B</td>
+                    <td style="text-align:center; font-size:9.5pt;">${payload.skor_b}</td>
+                </tr>
+                <tr class="pdf-rria-total-cell">
+                    <td colspan="3" style="text-align:right; padding-right:10px; font-size:9pt;">TOTAL NILAI: (NILAI A DIKURANGI NILAI B)</td>
+                    <td style="text-align:center; font-size:10.5pt;">${payload.total_skor}</td>
+                </tr>
+            </table>
+
+            <!-- TABEL ACUAN & HASIL -->
+            <table class="pdf-rria-table">
+                <tr style="text-align:center; font-weight:bold; background:#f1f5f9;">
+                    <td style="width:25%;">RISIKO TINGGI</td>
+                    <td style="width:25%;">RISIKO SEDANG</td>
+                    <td style="width:25%;">RISIKO RENDAH</td>
+                    <td style="width:25%;">HASIL</td>
+                </tr>
+                <tr style="text-align:center; font-weight:bold; font-size:9.5pt;">
+                    <td>27 - 40</td>
+                    <td>14 - 26</td>
+                    <td>0 - 13</td>
+                    <td style="background:${katColor} text-transform:uppercase;">${escHtml(payload.kategori_risiko)}</td>
+                </tr>
+            </table>
+        </div>
+    `;
+}
+
+// ============================================================================
+// SIMPAN KE SUPABASE + CETAK PDF OTOMATIS
+// ============================================================================
+async function simpanDanCetak() {
+    // Validasi 12 soal wajib dipilih
+    for (const item of [...FAKTOR_RISIKO_A, ...FAKTOR_PELINDUNG_B]) {
+        if (!document.querySelector(`input[name="${item.key}"]:checked`)) {
+            Swal.fire('Belum Lengkap', `Mohon pilih jawaban untuk Item No. ${item.no}: "${item.label}"`, 'warning');
+            return;
+        }
+    }
+
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan &amp; Mencetak PDF...';
+
+    try {
+        const { skorA, skorB, total, kat } = hitungSkorRriAnak();
+
+        const jawabanA = {};
+        FAKTOR_RISIKO_A.forEach(item => {
+            const c = document.querySelector(`input[name="${item.key}"]:checked`);
+            jawabanA[item.key] = {
+                no: item.no,
+                item: item.label,
+                label: c ? c.getAttribute('data-label') : '-',
+                skor: c ? (parseInt(c.value, 10) || 0) : 0
+            };
+        });
+        const jawabanB = {};
+        FAKTOR_PELINDUNG_B.forEach(item => {
+            const c = document.querySelector(`input[name="${item.key}"]:checked`);
+            jawabanB[item.key] = {
+                no: item.no,
+                item: item.label,
+                label: c ? c.getAttribute('data-label') : '-',
+                skor: c ? (parseInt(c.value, 10) || 0) : 0
+            };
+        });
+
+        const ttdData = (signaturePadPK && !signaturePadPK.isEmpty()) ? signaturePadPK.toDataURL('image/png') : '';
+        const masaPidanaCetak = getPidanaCetak();
+
+        const payload = {
+            nama_anak: document.getElementById('namaAnak').value.trim(),
+            no_register: document.getElementById('noRegister').value.trim() || '-',
+            tempat_lahir: document.getElementById('tempatLahir').value.trim(),
+            tanggal_lahir: document.getElementById('tanggalLahir').value || null,
+            jenis_kelamin: document.getElementById('jenisKelamin').value,
+            tindak_pidana: document.getElementById('tindakPidana').value.trim(),
+            masa_pidana_cetak: masaPidanaCetak,
+            alasan_penilaian: document.getElementById('alasanPenilaian').value.trim(),
+            tanggal_penilaian: document.getElementById('tanggalPenilaian').value,
+            nama_lpas_lpka: document.getElementById('namaLpasLpka').value.trim() || '-',
+            blok_kamar: document.getElementById('blokKamar').value.trim() || '-',
+            nama_pengasuh: document.getElementById('namaPengasuh').value.trim() || '-',
+            skor_a: skorA,
+            skor_b: skorB,
+            total_skor: total,
+            kategori_risiko: kat,
+            nama_petugas: document.getElementById('namaPetugas').value.trim(),
+            petugas_id: currentUser ? currentUser.id : null,
+            detail_jawaban: {
+                nip_petugas: document.getElementById('nipPetugas').value.trim(),
+                jabatan_petugas: document.getElementById('jabatanPetugas').value.trim(),
+                belum_putus_pidana: document.getElementById('chkBelumPutus').checked,
+                pidana_tahun: document.getElementById('pidanaTahun').value.trim(),
+                pidana_bulan: document.getElementById('pidanaBulan').value.trim(),
+                ada_denda: document.getElementById('adaDenda').value,
+                nominal_denda: document.getElementById('nominalDenda').value.trim(),
+                subsider_denda: document.getElementById('subsiderDenda').value.trim(),
+                ada_up: document.getElementById('adaUP').value,
+                nominal_up: document.getElementById('nominalUP').value.trim(),
+                subsider_up: document.getElementById('subsiderUP').value.trim(),
+                jawaban_a: jawabanA,
+                jawaban_b: jawabanB,
+                ttd_pk: ttdData
+            }
+        };
+
+        // 1. Simpan ke Supabase
+        if (db) {
+            const { error } = await db.from('asesmen_rri_anak').insert([payload]);
+            if (error) throw error;
+        }
+
+        // 2. Render & Unduh PDF 1 Halaman A4
+        const pdfEl = document.getElementById('dokumenPdfRriAnak');
+        pdfEl.innerHTML = buildPdfRriAnakHtml(payload);
+
+        const safeName = payload.nama_anak.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Anak';
+        const opt = {
+            margin: [6, 7, 6, 7],
+            filename: `Asesmen_RRI_Anak_${safeName}.pdf`,
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true, logging: false },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        await html2pdf().set(opt).from(pdfEl).save();
+
+        await Swal.fire({
+            icon: 'success',
+            title: 'Asesmen RRI Anak Tersimpan!',
+            html: `Data a.n. <b>${escHtml(payload.nama_anak)}</b> (Skor: <b>${total}</b> — <b>${kat}</b>) telah disimpan ke database dan PDF berhasil diunduh.`,
+            confirmButtonColor: '#d97706',
+            confirmButtonText: 'Kembali ke Dashboard'
+        });
+        window.location.href = 'asesmen.html';
+    } catch (err) {
+        console.error(err);
+        Swal.fire('Gagal Menyimpan', err.message || 'Terjadi kesalahan saat menyimpan ke Supabase. Pastikan tabel asesmen_rri_anak sudah dibuat.', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Asesmen';
+    }
+}
+
+// ============================================================================
+// INISIALISASI HALAMAN
+// ============================================================================
+document.addEventListener('DOMContentLoaded', () => {
+    renderPertanyaan();
+    initSignaturePad();
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('tanggalPenilaian').value = today;
+    updatePreviewPidana();
+    hitungSkorRriAnak();
+    initAuth();
+});
+</script>
+</body>
+</html>

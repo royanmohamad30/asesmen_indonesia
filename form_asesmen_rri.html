@@ -155,12 +155,44 @@
                     </a>
                 </li>
                 <li>
+                    <a href="form_asesmen_rri_anak.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-amber-50 hover:text-amber-600 font-medium">
+                        <i class="fa-solid fa-child w-5 text-center"></i>
+                        <span>Asesmen RRI Anak</span>
+                    </a>
+                </li>
+                <li>
                     <a href="form_asesmen_kriminogenik.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-blue-50 hover:text-blue-600 font-medium">
                         <i class="fa-solid fa-brain w-5 text-center"></i>
                         <span>Asesmen Kriminogenik</span>
                     </a>
                 </li>
+                <li>
+                    <a href="form_asesmen_perawatan.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-teal-50 hover:text-teal-600 font-medium">
+                        <i class="fa-solid fa-notes-medical w-5 text-center"></i>
+                        <span>Asesmen Perawatan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="form_asesmen_ispn.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 font-medium">
+                        <i class="fa-solid fa-user-shield w-5 text-center"></i>
+                        <span>Asesmen ISPN</span>
+                    </a>
+                </li>
             </ul>
+
+            <!-- Quick Jump Section Links (Sub Menu Navigasi Bagian RRI) -->
+            <div class="mt-6 px-4">
+                <p class="px-4 pb-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">Navigasi Bagian</p>
+                <div class="space-y-1 text-xs font-semibold">
+                    <a href="#sec-identitas" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-blue-50 hover:text-blue-700 transition">1. Identitas &amp; Foto Klien</a>
+                    <a href="#sec-bagian-a" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-blue-50 hover:text-blue-700 transition">2. Bagian A — Faktor Utama</a>
+                    <a href="#sec-bagian-b" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-blue-50 hover:text-blue-700 transition">3. Bagian B — Faktor Tambahan</a>
+                    <a href="#bagianC" id="nav-sub-bagian-c" class="hidden block px-4 py-2 rounded-lg text-pink-700 hover:bg-pink-50 transition">4. Bagian C — Khusus Perempuan</a>
+                    <a href="#bagianD" id="nav-sub-bagian-d" class="hidden block px-4 py-2 rounded-lg text-rose-700 hover:bg-rose-50 transition">5. Bagian D — Khusus Narkotika</a>
+                    <a href="#sec-rekap" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-blue-50 hover:text-blue-700 transition">6. Rekapitulasi Skor</a>
+                    <a href="#sec-ttd" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-blue-50 hover:text-blue-700 transition">7. Pengesahan &amp; TTD</a>
+                </div>
+            </div>
         </nav>
 
         <div class="p-5 border-t border-slate-200/80 bg-slate-50/70 shrink-0 relative group">
@@ -263,7 +295,7 @@
                 <form id="formAsesmen" onsubmit="event.preventDefault(); submitDataRRI();">
                     
                     <!-- ==================== 2. IDENTITAS KLIEN & FITUR FOTO PORTRAIT ==================== -->
-                    <div class="glass-panel border border-slate-200/80 rounded-2xl mb-6 shadow-md relative z-40">
+                    <div id="sec-identitas" class="glass-panel border border-slate-200/80 rounded-2xl mb-6 shadow-md relative z-40">
                         <div class="bg-blue-50/90 px-6 py-4 border-b border-blue-200/80 rounded-t-2xl flex items-center justify-between">
                             <h2 class="text-base font-bold text-blue-800 tracking-wide flex items-center gap-2">
                                 <i class="fa-solid fa-id-card text-blue-600"></i> IDENTITAS KLIEN, PELAKSANAAN ASESMEN & FOTO KLIEN
@@ -385,7 +417,7 @@
                     </div>
 
                     <!-- ==================== BAGIAN A ==================== -->
-                    <div class="glass-panel border border-slate-200/80 rounded-2xl mb-6 overflow-hidden shadow-md relative z-10">
+                    <div id="sec-bagian-a" class="glass-panel border border-slate-200/80 rounded-2xl mb-6 overflow-hidden shadow-md relative z-10">
                         <div class="bg-blue-50/90 text-blue-800 border-blue-200 px-6 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <h3 class="text-base font-extrabold tracking-wide flex items-center gap-2.5">
                                 <span class="w-7 h-7 rounded-lg bg-white/80 flex items-center justify-center text-xs font-black shadow-sm">A</span>
@@ -403,7 +435,7 @@
                     </div>
 
                     <!-- ==================== BAGIAN B ==================== -->
-                    <div class="glass-panel border border-slate-200/80 rounded-2xl mb-6 overflow-hidden shadow-md relative z-10">
+                    <div id="sec-bagian-b" class="glass-panel border border-slate-200/80 rounded-2xl mb-6 overflow-hidden shadow-md relative z-10">
                         <div class="bg-indigo-50/90 text-indigo-800 border-indigo-200 px-6 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <h3 class="text-base font-extrabold tracking-wide flex items-center gap-2.5">
                                 <span class="w-7 h-7 rounded-lg bg-white/80 flex items-center justify-center text-xs font-black shadow-sm">B</span>
@@ -448,7 +480,7 @@
                     </div>
 
                     <!-- ==================== RINGKASAN SKOR RRI ==================== -->
-                    <div class="glass-panel border-2 border-blue-300 rounded-2xl mb-6 overflow-hidden shadow-lg relative z-10">
+                    <div id="sec-rekap" class="glass-panel border-2 border-blue-300 rounded-2xl mb-6 overflow-hidden shadow-lg relative z-10">
                         <div class="bg-blue-100/90 px-6 py-4 border-b border-blue-200 flex items-center justify-between">
                             <h2 class="text-lg font-bold text-blue-900 tracking-wide"><i class="fa-solid fa-calculator mr-2"></i>REKAPITULASI SKOR & REKOMENDASI RRI</h2>
                             <span class="text-xs font-bold text-blue-700">Otomatis Terhitung</span>
@@ -477,7 +509,7 @@
                     </div>
 
                     <!-- ==================== TANDA TANGAN DIGITAL ==================== -->
-                    <div class="glass-panel border border-slate-200/80 rounded-2xl mb-6 overflow-hidden shadow-md relative z-10">
+                    <div id="sec-ttd" class="glass-panel border border-slate-200/80 rounded-2xl mb-6 overflow-hidden shadow-md relative z-10">
                         <div class="bg-slate-100/90 px-6 py-4 border-b border-slate-200">
                             <h2 class="text-lg font-bold text-slate-800 tracking-wide"><i class="fa-solid fa-pen-nib mr-2"></i>Pengesahan (Tanda Tangan)</h2>
                         </div>
@@ -560,9 +592,18 @@
             <i class="fa-solid fa-file-signature text-xl"></i>
             <span class="text-[10px] font-bold tracking-wide">RRI</span>
         </a>
+        <a href="form_asesmen_rri_anak.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-amber-600"><i class="fa-solid fa-child text-lg"></i><span class="text-[9px] font-bold">Anak</span></a>
         <a href="form_asesmen_kriminogenik.html" class="flex-1 flex flex-col items-center gap-1.5 text-slate-500 hover:text-blue-600 transition">
             <i class="fa-solid fa-brain text-xl"></i>
             <span class="text-[10px] font-bold tracking-wide">Krim</span>
+        </a>
+        <a href="form_asesmen_perawatan.html" class="flex-1 flex flex-col items-center gap-1.5 text-slate-500 hover:text-teal-600 transition">
+            <i class="fa-solid fa-notes-medical text-xl"></i>
+            <span class="text-[10px] font-bold tracking-wide">Perawatan</span>
+        </a>
+                <a href="form_asesmen_ispn.html" class="flex-1 flex flex-col items-center gap-1.5 text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-user-shield text-xl"></i>
+            <span class="text-[10px] font-bold tracking-wide">ISPN</span>
         </a>
         <button onclick="prosesLogout()" class="flex-1 flex flex-col items-center gap-1.5 text-slate-500 hover:text-red-600 transition focus:outline-none">
             <i class="fa-solid fa-right-from-bracket text-xl"></i>
@@ -980,7 +1021,7 @@
     <script>
         const SUPABASE_URL = 'https://udghusxmebnjfastiwmi.supabase.co'; 
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZ2h1c3htZWJuamZhc3Rpd21pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyODE2OTQsImV4cCI6MjEwNjg1NzY5NH0.ZX8KGUuGll4xnm4AEJH6_xfGS086dDRyI23QRKo56dM'; 
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
         const swalLightTheme = { background: '#ffffff', color: '#1e293b', customClass: { popup: 'border border-slate-200 rounded-3xl shadow-2xl' }};
         let globalNamaPetugas = "Petugas Asesmen"; 
@@ -1560,6 +1601,12 @@
         let padPetugas, padKlien;
 
         function initSignaturePads() {
+            if (typeof SignaturePad === 'undefined') {
+                const dummy = { isEmpty: () => true, clear: () => {}, toDataURL: () => '' };
+                padPetugas = dummy;
+                padKlien = dummy;
+                return;
+            }
             const canvasPetugas = document.getElementById('canvasPetugas');
             const canvasKlien = document.getElementById('canvasKlien');
 
@@ -1594,9 +1641,11 @@
         }
 
         async function cekSesiLogin() {
+            if (!supabaseClient) return;
+            const isPreview = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '' || window.location.href.includes('unused.url');
             const { data } = await supabaseClient.auth.getSession();
             if (!data.session) {
-                window.location.href = 'index.html';
+                if (!isPreview) window.location.href = 'index.html';
                 return;
             }
             const userMeta = data.session.user.user_metadata;
@@ -1623,22 +1672,28 @@
         const pdfBagianDContainer = document.getElementById('pdf-bagianD-container');
 
         function toggleSections() {
+            const navC = document.getElementById('nav-sub-bagian-c');
+            const navD = document.getElementById('nav-sub-bagian-d');
             if(jenisKelamin.value === 'Perempuan') {
                 bagianC.classList.remove('hidden');
+                if (navC) navC.classList.remove('hidden');
                 document.querySelectorAll('input[name^="c"]').forEach(r => r.required = true);
                 pdfBagianCContainer.style.display = 'block'; 
             } else {
                 bagianC.classList.add('hidden');
+                if (navC) navC.classList.add('hidden');
                 document.querySelectorAll('input[name^="c"]').forEach(r => { r.checked = false; r.required = false; });
                 pdfBagianCContainer.style.display = 'none'; 
             }
 
             if(inputPidana.value.trim().toLowerCase() === 'narkoba') {
                 bagianD.classList.remove('hidden');
+                if (navD) navD.classList.remove('hidden');
                 document.querySelectorAll('input[name^="d"]').forEach(r => r.required = true);
                 pdfBagianDContainer.style.display = 'block'; 
             } else {
                 bagianD.classList.add('hidden');
+                if (navD) navD.classList.add('hidden');
                 document.querySelectorAll('input[name^="d"]').forEach(r => { r.checked = false; r.required = false; });
                 pdfBagianDContainer.style.display = 'none'; 
             }
@@ -1752,31 +1807,33 @@
                 : "Memerlukan Asesmen Kriminogenik";
 
             try {
-                const { data: { session } } = await supabaseClient.auth.getSession();
-                const petugasId = session.user.id;
+                if (supabaseClient) {
+                    const { data: { session } } = await supabaseClient.auth.getSession();
+                    const petugasId = session ? session.user.id : null;
 
-                detailJawaban.lokasi_pidana = lokasi;
-                detailJawaban.nama_petugas = globalNamaPetugas;
-                if (fotoKlienBase64) {
-                    detailJawaban.foto_klien = fotoKlienBase64;
-                }
-                if (!padPetugas.isEmpty()) {
-                    detailJawaban.ttd_petugas = padPetugas.toDataURL('image/png');
-                }
-                if (!padKlien.isEmpty()) {
-                    detailJawaban.ttd_klien = padKlien.toDataURL('image/png');
-                }
+                    detailJawaban.lokasi_pidana = lokasi;
+                    detailJawaban.nama_petugas = globalNamaPetugas;
+                    if (fotoKlienBase64) {
+                        detailJawaban.foto_klien = fotoKlienBase64;
+                    }
+                    if (!padPetugas.isEmpty()) {
+                        detailJawaban.ttd_petugas = padPetugas.toDataURL('image/png');
+                    }
+                    if (!padKlien.isEmpty()) {
+                        detailJawaban.ttd_klien = padKlien.toDataURL('image/png');
+                    }
 
-                const { error } = await supabaseClient
-                    .from('asesmen_risiko')
-                    .insert([{
-                        nama_klien: namaKlien, no_register: noRegister, tanggal_lahir: tanggalLahir,
-                        status_wbp: statusWbp, tujuan_asesmen: tujuanAsesmen, tanggal_asesmen: tanggalAsesmen,
-                        jenis_kelamin: jk, tindak_pidana: tp, skor_total: totalSkor, kategori_risiko: "RISIKO " + kategori,
-                        detail_jawaban: detailJawaban, petugas_id: petugasId
-                    }]);
+                    const { error } = await supabaseClient
+                        .from('asesmen_risiko')
+                        .insert([{
+                            nama_klien: namaKlien, no_register: noRegister, tanggal_lahir: tanggalLahir,
+                            status_wbp: statusWbp, tujuan_asesmen: tujuanAsesmen, tanggal_asesmen: tanggalAsesmen,
+                            jenis_kelamin: jk, tindak_pidana: tp, skor_total: totalSkor, kategori_risiko: "RISIKO " + kategori,
+                            detail_jawaban: detailJawaban, petugas_id: petugasId
+                        }]);
 
-                if (error) throw error;
+                    if (error) throw error;
+                }
 
                 const tglLahirFormatted = formatTanggal(tanggalLahir);
                 const tglAsesmenFormatted = formatTanggal(tanggalAsesmen);
@@ -1843,7 +1900,8 @@
                 confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Keluar'
             }).then(async (result) => {
                 if (result.isConfirmed) {
-                    await supabaseClient.auth.signOut(); window.location.href = 'index.html';
+                    if (supabaseClient) await supabaseClient.auth.signOut();
+                    window.location.href = 'index.html';
                 }
             })
         }

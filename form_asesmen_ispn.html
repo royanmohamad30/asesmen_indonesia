@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Asesmen Penempatan Narapidana (ISPN) | ASESMEN INDONESIA</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .glass-sidebar { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html.swal2-shown, html.swal2-height-auto,
+        body.swal2-shown, body.swal2-height-auto { padding-right: 0 !important; height: 100vh !important; overflow: hidden !important; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.35); }
+
+        .canvas-container {
+            position: relative; width: 100%; height: 155px;
+            background-color: #f8fafc;
+            border: 2px dashed #cbd5e1; border-radius: 1rem;
+            touch-action: none; overflow: hidden;
+        }
+        canvas { width: 100%; height: 100%; border-radius: 1rem; }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer; opacity: 0.75; transition: opacity 0.2s, transform 0.2s;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1; transform: scale(1.15);
+        }
+
+        /* CSS KHUSUS CETAK PDF ISPN (LEMBAR ISIAN + LAPORAN REMISI) */
+        #dokumenPdfIspn {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #000000;
+            background: #ffffff;
+            font-size: 9.5pt;
+            line-height: 1.38;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 6px;
+        }
+        .html2pdf__page-break { height: 0; page-break-before: always; break-before: page; margin: 0; padding: 0; border: none; }
+        .ispn-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            font-size: 9pt;
+            border: 1px solid #000000;
+        }
+        .ispn-tbl th, .ispn-tbl td {
+            border: 1px solid #000000;
+            padding: 4.5px 6px;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+        .ispn-tbl tr { page-break-inside: avoid; break-inside: avoid; }
+        .ispn-head { background-color: #d9e2f3; font-weight: bold; text-align: center; text-transform: uppercase; }
+        .ispn-sub { background-color: #edf2f7; font-weight: bold; }
+        .ispn-total { background-color: #e2efda; font-weight: bold; }
+        .ispn-foto-box {
+            width: 108px; height: 144px; margin: 0 auto 8px auto;
+            border: 1.5px solid #000000; overflow: hidden;
+            display: flex; align-items: center; justify-content: center; background: #f8fafc;
+        }
+        .ispn-foto-box img { width: 100%; height: 100%; object-fit: cover; }
+        .ispn-kop {
+            text-align: center;
+            border-bottom: 3px double #000000;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen overflow-hidden relative antialiased selection:bg-indigo-600 selection:text-white flex"
+      style="background: linear-gradient(135deg, #f1f5f9 0%, #eef2ff 50%, #f0f9ff 100%);">
+
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-30 hidden md:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed md:relative inset-y-0 left-0 transform -translate-x-full md:translate-x-0 w-72 min-w-[18rem] max-w-[18rem] flex-shrink-0 glass-sidebar border-r border-slate-200/80 text-slate-800 flex flex-col h-full shadow-[5px_0_25px_rgba(0,0,0,0.06)] z-40 transition-transform duration-300 ease-in-out">
+        <div class="p-6 flex items-center justify-between border-b border-slate-200/80 shrink-0">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 md:w-12 md:h-12 shrink-0">
+                    <img src="logo.png" alt="Logo Kemenimipas" class="w-full h-full object-contain filter drop-shadow-sm" onerror="this.src='https://placehold.co/100x100/4f46e5/ffffff?text=LOGO'">
+                </div>
+                <div class="flex flex-col justify-center">
+                    <span class="text-red-600 text-sm md:text-[15px] font-black tracking-widest leading-none">ASESMEN</span>
+                    <span class="text-slate-800 text-sm md:text-[15px] font-black tracking-widest leading-none mt-1">INDONESIA</span>
+                </div>
+            </div>
+            <button type="button" onclick="toggleSidebar()" class="md:hidden text-slate-600 hover:text-slate-900 focus:outline-none">
+                <i class="fa-solid fa-xmark text-2xl"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto no-scrollbar py-6">
+            <ul class="space-y-2 px-4">
+                <li>
+                    <a href="asesmen.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-blue-50 hover:text-blue-600 font-medium">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                        <span>Dashboard Utama</span>
+                    </a>
+                </li>
+                <li class="pt-6 pb-2 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Menu Asesmen</li>
+                <li>
+                    <a href="form_asesmen_rri.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-blue-50 hover:text-blue-600 font-medium">
+                        <i class="fa-solid fa-file-signature w-5 text-center"></i>
+                        <span>Asesmen RRI</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="form_asesmen_rri_anak.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-amber-50 hover:text-amber-600 font-medium">
+                        <i class="fa-solid fa-child w-5 text-center"></i>
+                        <span>Asesmen RRI Anak</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="form_asesmen_kriminogenik.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-purple-50 hover:text-purple-600 font-medium">
+                        <i class="fa-solid fa-brain w-5 text-center"></i>
+                        <span>Asesmen Kriminogenik</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="form_asesmen_perawatan.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-teal-50 hover:text-teal-600 font-medium">
+                        <i class="fa-solid fa-notes-medical w-5 text-center"></i>
+                        <span>Asesmen Perawatan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#topForm" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all bg-indigo-600 text-white font-bold shadow-[0_4px_15px_rgba(79,70,229,0.3)]">
+                        <i class="fa-solid fa-user-shield w-5 text-center"></i>
+                        <span>Asesmen ISPN</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Sub Menu Navigasi Bagian ISPN -->
+            <div class="mt-6 px-4">
+                <p class="px-4 pb-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">Navigasi Bagian</p>
+                <div class="space-y-1 text-xs font-semibold">
+                    <a href="#sec-info" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">1. Informasi Penilaian</a>
+                    <a href="#sec-demografi" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">2. Demografi &amp; Riwayat</a>
+                    <a href="#sec-var1" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">3. Variabel I — Dimensi Risiko</a>
+                    <a href="#sec-dim-a" class="block pl-7 pr-4 py-1.5 rounded-lg text-[11px] text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 transition">• Keamanan (Security)</a>
+                    <a href="#sec-dim-b" class="block pl-7 pr-4 py-1.5 rounded-lg text-[11px] text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 transition">• Keselamatan (Safety)</a>
+                    <a href="#sec-dim-c" class="block pl-7 pr-4 py-1.5 rounded-lg text-[11px] text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 transition">• Stabilitas (Stability)</a>
+                    <a href="#sec-dim-d" class="block pl-7 pr-4 py-1.5 rounded-lg text-[11px] text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 transition">• Kemasyarakatan (Society)</a>
+                    <a href="#sec-var234" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">4. Variabel II, III &amp; IV</a>
+                    <a href="#sec-rekap" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">5. Penormaan Akhir &amp; TTD</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p-5 border-t border-slate-200/80 bg-slate-50/70 shrink-0 relative group">
+            <div class="flex items-center gap-3 mb-4 cursor-pointer hover:bg-white p-2 -mx-2 rounded-xl transition" onclick="kembaliKeDashboard()">
+                <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold shrink-0 border border-indigo-200 overflow-hidden shadow-inner" id="userInitialContainer">
+                    <span id="userInitial">P</span>
+                </div>
+                <div class="overflow-hidden flex-1">
+                    <p class="text-sm font-bold text-slate-800 truncate" id="userName">Petugas Bapas</p>
+                    <p class="text-[10px] text-slate-500 truncate uppercase tracking-wide" id="userRole">Pembimbing Kemasyarakatan</p>
+                </div>
+            </div>
+            <button type="button" onclick="prosesLogout()" class="w-full py-2.5 bg-red-50 border border-red-200 hover:bg-red-600 text-red-600 hover:text-white rounded-xl text-sm font-bold transition flex justify-center items-center gap-2">
+                <i class="fa-solid fa-right-from-bracket"></i> Keluar
+            </button>
+        </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative z-10 w-full">
+        <header class="glass-panel shadow-sm border-b border-slate-200/80 px-4 md:px-6 lg:px-8 py-3.5 flex items-center justify-between z-20 shrink-0">
+            <div class="flex items-center gap-3.5">
+                <button type="button" onclick="toggleSidebar()" class="md:hidden text-slate-600 hover:text-slate-900 focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <a href="asesmen.html" class="hidden md:flex w-10 h-10 bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 rounded-full items-center justify-center transition shrink-0 shadow-sm">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h1 class="text-lg md:text-2xl font-extrabold text-slate-800 tracking-tight leading-tight">Form Asesmen Penempatan Narapidana (ISPN)</h1>
+                    <p class="text-[11px] text-indigo-700 font-semibold hidden sm:block">Instrumen Screening Penempatan Narapidana &amp; Laporan Risiko Pemberian Remisi</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <div class="hidden sm:flex items-center gap-2 bg-indigo-50 border border-indigo-200 px-3.5 py-1.5 rounded-xl">
+                    <span class="text-xs font-bold text-indigo-800">Nilai Final:</span>
+                    <span id="liveHeaderSkor" class="text-base font-black text-indigo-950">0,00</span>
+                    <span id="liveHeaderKategori" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">MINIMUM SECURITY</span>
+                </div>
+                <div class="md:hidden flex items-center cursor-pointer" onclick="kembaliKeDashboard()">
+                    <div class="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-sm border border-indigo-200 overflow-hidden shadow-sm" id="mobileUserInitialContainer">
+                        <span id="mobileUserInitial">P</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="topForm" class="flex-1 overflow-y-auto px-3 sm:px-5 md:px-6 lg:px-8 py-5 pb-24 md:pb-10 relative scroll-smooth">
+            <div class="w-full max-w-none space-y-6">
+
+                <!-- PANDUAN SINGKAT -->
+                <div class="glass-panel border border-slate-200/80 rounded-2xl overflow-hidden shadow-md">
+                    <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-4 flex items-center justify-between text-white cursor-pointer" onclick="togglePanduan()">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-user-shield text-lg"></i>
+                            <h2 class="text-sm md:text-base font-bold tracking-wide">PANDUAN SINGKAT &amp; ACUAN KATEGORI ISPN</h2>
+                        </div>
+                        <button type="button" class="text-xs font-bold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+                            <span id="labelTogglePanduan">Sembunyikan</span>
+                            <i id="iconTogglePanduan" class="fa-solid fa-chevron-up"></i>
+                        </button>
+                    </div>
+                    <div id="kontenPanduan" class="p-5 md:p-6 grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs md:text-sm text-slate-700 bg-white/80">
+                        <div>
+                            <p class="font-bold text-slate-900 mb-1.5">4 Variabel Penilaian ISPN (Kepdirjen PAS-58.OT.02.02 Tahun 2019)</p>
+                            <ul class="list-disc pl-5 space-y-1 text-xs leading-relaxed">
+                                <li><strong>Variabel I — Dimensi Risiko (50%):</strong> Keamanan (6 item), Keselamatan (9 item), Stabilitas (8 item), Kemasyarakatan (8 item).</li>
+                                <li><strong>Variabel II — Lama Pidana (15%)</strong> &amp; <strong>Variabel III — Sisa Pidana (20%)</strong> dalam satuan bulan.</li>
+                                <li><strong>Variabel IV — Tindak Pidana (15%):</strong> Hingga 3 jenis tindak pidana dari daftar bobot resmi.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-900 mb-1.5">Acuan Rekomendasi Penempatan (Nilai Final)</p>
+                            <div class="flex flex-wrap gap-2 text-xs font-bold">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200">MINIMUM: ≤ 44,68</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 border border-sky-200">MEDIUM: 44,69 – 56,41</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-200">MAKSIMUM: 56,42 – 76,98</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 border border-red-200">SUPER MAKSIMUM: ≥ 76,99</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-2">Saat klik <strong>Simpan Asesmen</strong>, data tersimpan ke Supabase dan otomatis mengunduh 1 file PDF lengkap (Lembar Isian ISPN + Laporan Asesmen Risiko Pemberian Remisi).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="formIspn" onsubmit="event.preventDefault(); simpanDanCetak();" class="space-y-6">
+
+                    <!-- 1. INFORMASI PENILAIAN -->
+                    <section id="sec-info" class="glass-panel border border-slate-200/80 rounded-2xl shadow-md overflow-hidden">
+                        <div class="bg-indigo-50/90 px-6 py-4 border-b border-indigo-200/80 flex items-center justify-between">
+                            <h2 class="text-base font-extrabold text-indigo-900 flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-indigo-700 flex items-center justify-center text-xs font-black shadow-sm">1</span>
+                                INFORMASI PELAKSANAAN SCREENING
+                            </h2>
+                            <span class="text-xs font-bold text-indigo-700">Wajib Diisi</span>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tanggal Penilaian *</label>
+                                <input type="date" id="tanggalPenilaian" required style="color-scheme: light;" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-700 focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Lokasi Pelaksanaan Screening *</label>
+                                <input type="text" id="lokasiScreening" required placeholder="Contoh: Lapas Kelas I Cipinang" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nomor Register Lapas/Rutan *</label>
+                                <input type="text" id="noRegister" required placeholder="Contoh: BI.123/2026" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Petugas PK *</label>
+                                <input type="text" id="namaPetugas" required placeholder="Otomatis dari profil akun" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">NIP Petugas PK</label>
+                                <input type="text" id="nipPetugas" placeholder="Otomatis dari profil akun" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Jabatan &amp; Unit Bapas</label>
+                                <input type="text" id="jabatanPetugas" placeholder="Otomatis dari profil akun" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 2. DATA DEMOGRAFI NARAPIDANA & RIWAYAT -->
+                    <section id="sec-demografi" class="glass-panel border border-slate-200/80 rounded-2xl shadow-md overflow-hidden">
+                        <div class="bg-blue-50/90 px-6 py-4 border-b border-blue-200/80 flex items-center justify-between">
+                            <h2 class="text-base font-extrabold text-blue-900 flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-blue-700 flex items-center justify-center text-xs font-black shadow-sm">2</span>
+                                DATA DEMOGRAFI &amp; RIWAYAT NARAPIDANA
+                            </h2>
+                            <span class="text-xs font-bold text-blue-700">Foto 3:4 &amp; Demografi</span>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <!-- Foto Klien Portrait 3:4 -->
+                            <div class="flex flex-col sm:flex-row items-center gap-5 bg-slate-50/90 border border-slate-200 rounded-2xl p-4">
+                                <div class="w-28 h-36 rounded-xl border-2 border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+                                    <div id="placeholderFoto" class="text-center text-slate-400 p-2">
+                                        <i class="fa-solid fa-user text-2xl mb-1 text-slate-300 block"></i>
+                                        <span class="text-[10px] font-semibold">Foto 3:4</span>
+                                    </div>
+                                    <img id="imgPreviewFoto" src="" alt="Foto Klien" class="hidden w-full h-full object-cover">
+                                </div>
+                                <div class="flex-1 text-center sm:text-left">
+                                    <p class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Foto Narapidana / Klien (Portrait 3:4 — Opsional)</p>
+                                    <p class="text-xs text-slate-500 mt-0.5 mb-3">Unggah foto dari perangkat atau ambil langsung dengan kamera untuk melengkapi profil klien.</p>
+                                    <input type="file" id="inputFotoFile" accept="image/*" class="hidden" onchange="handleUploadFoto(event)">
+                                    <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                                        <button type="button" onclick="document.getElementById('inputFotoFile').click()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-sm"><i class="fa-solid fa-upload mr-1.5"></i>Upload Foto</button>
+                                        <button type="button" onclick="bukaModalKamera()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm"><i class="fa-solid fa-camera mr-1.5"></i>Buka Kamera</button>
+                                        <button type="button" id="btnHapusFoto" onclick="hapusFotoKlien()" class="hidden px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl text-xs font-bold transition"><i class="fa-solid fa-trash-can mr-1.5"></i>Hapus</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Grid Demografi -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Lengkap Narapidana *</label>
+                                    <input type="text" id="namaKlien" required placeholder="Nama lengkap sesuai register" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Jenis Kelamin *</label>
+                                    <select id="jenisKelamin" required class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                                        <option value="Laki-Laki">Laki-Laki</option>
+                                        <option value="Perempuan">Perempuan</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tempat Lahir *</label>
+                                    <input type="text" id="tempatLahir" required placeholder="Contoh: Jakarta" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tanggal Lahir *</label>
+                                    <input type="date" id="tanggalLahir" required style="color-scheme: light;" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-700 focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm cursor-pointer">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Pendidikan Terakhir *</label>
+                                    <select id="pendidikanTerakhir" required class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                                        <option value="Tidak bersekolah">Tidak bersekolah</option>
+                                        <option value="SD/ MI">SD/ MI</option>
+                                        <option value="SMP/ MTS">SMP/ MTS</option>
+                                        <option value="SMA/ SMK" selected>SMA/ SMK</option>
+                                        <option value="DI/ DII/ DIII/ DIV">DI/ DII/ DIII/ DIV</option>
+                                        <option value="S1">S1</option>
+                                        <option value="S2">S2</option>
+                                        <option value="S3">S3</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Pekerjaan Terakhir *</label>
+                                    <input type="text" id="pekerjaanTerakhir" required placeholder="Contoh: Karyawan Swasta / Wiraswasta" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Status Pernikahan *</label>
+                                    <select id="statusPerkawinan" required class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                                        <option value="Belum kawin">Belum kawin</option>
+                                        <option value="Kawin">Kawin</option>
+                                        <option value="Cerai hidup">Cerai hidup</option>
+                                        <option value="Cerai mati">Cerai mati</option>
+                                    </select>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Domisili Keluarga *</label>
+                                    <input type="text" id="domisiliKeluarga" required placeholder="Alamat lengkap atau kota domisili keluarga" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kelompok Etnis di Lapas/Rutan</label>
+                                    <input type="text" id="kelompokEtnis" value="Tidak Ada" placeholder="Contoh: Tidak Ada" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Jumlah Pengulangan (Residivisme)</label>
+                                    <input type="number" id="residivisme" min="0" value="0" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                                    <p class="text-[10px] text-slate-400 mt-1">Isi 0 jika Tidak Pernah.</p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kunjungan Keluarga / Bulan</label>
+                                    <input type="number" id="kunjunganKeluarga" min="0" value="0" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kunjungan Non Keluarga / Bulan</label>
+                                    <input type="number" id="kunjunganNonKeluarga" min="0" value="0" class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm">
+                                </div>
+                            </div>
+
+                            <!-- 5 Pertanyaan Riwayat / Pembinaan -->
+                            <div class="pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Pelanggaran Tata Tertib (6 Bulan Terakhir)</label>
+                                    <textarea id="pelanggaran6Bulan" rows="2" placeholder="Tidak Ada" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none">Tidak Ada</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Program Pembinaan Kepribadian (6 Bulan Terakhir)</label>
+                                    <textarea id="pembinaanKepribadian" rows="2" placeholder="Contoh: Ibadah rutin, konseling, pengajian..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none">-</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Pelatihan Kemandirian / Keterampilan di Lapas/Rutan</label>
+                                    <textarea id="pelatihanKemandirian" rows="2" placeholder="Contoh: Tata boga, pertukangan, menjahit..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none">-</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Keahlian / Keterampilan (Bakat) yang Dimiliki</label>
+                                    <textarea id="keahlianBakat" rows="2" placeholder="Contoh: Otomotif, listrik, komputer..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none">-</textarea>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Penyakit yang Sedang Diderita / Perawatan Kesehatan Dibutuhkan</label>
+                                    <textarea id="penyakitPerawatan" rows="2" placeholder="Tidak Ada" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none">Tidak Ada</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3. VARIABEL I: DIMENSI RISIKO (31 ITEM DALAM 4 DIMENSI) -->
+                    <section id="sec-var1" class="space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-xl font-black text-slate-800 tracking-tight">3. VARIABEL I — DIMENSI RISIKO (31 INDIKATOR)</h2>
+                                <p class="text-xs text-slate-500">Pilih <b>Ya</b> atau <b>Tidak</b> pada setiap indikator. Secara default seluruh indikator bernilai <b>Tidak (=0)</b> untuk mempercepat pengisian.</p>
+                            </div>
+                            <div class="px-3.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800">
+                                Penormaan Var. I: <span id="badgeVar1" class="font-black">0,000</span>
+                            </div>
+                        </div>
+                        <div id="containerDimensiRisiko" class="space-y-6"></div>
+                    </section>
+
+                    <!-- 4. VARIABEL II (LAMA PIDANA), III (SISA PIDANA), IV (TINDAK PIDANA) -->
+                    <section id="sec-var234" class="glass-panel border border-slate-200/80 rounded-2xl shadow-md overflow-hidden">
+                        <div class="bg-amber-50/90 px-6 py-4 border-b border-amber-200/80 flex items-center justify-between">
+                            <h2 class="text-base font-extrabold text-amber-900 flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-white text-amber-700 flex items-center justify-center text-xs font-black shadow-sm">4</span>
+                                VARIABEL II (LAMA PIDANA), III (SISA PIDANA) &amp; IV (TINDAK PIDANA)
+                            </h2>
+                            <span class="text-xs font-bold text-amber-800">Wajib Diisi</span>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-4">
+                                    <label class="block text-xs font-bold text-amber-900 uppercase tracking-wider mb-1.5">Variabel II — Lama Pidana (dalam Bulan) *</label>
+                                    <input type="number" id="lamaPidana" required min="0" step="0.5" value="0" oninput="hitungSemuaIspn()" class="w-full px-4 py-3 bg-white border border-amber-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                                    <p class="text-[11px] text-slate-500 mt-1.5">Contoh: 2 tahun = 24 bulan. Nilai penormaan: <b id="valSkorLama" class="text-amber-800">0,000</b></p>
+                                </div>
+                                <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-4">
+                                    <label class="block text-xs font-bold text-amber-900 uppercase tracking-wider mb-1.5">Variabel III — Sisa Pidana (dalam Bulan) *</label>
+                                    <input type="number" id="sisaPidana" required min="0" step="0.5" value="0" oninput="hitungSemuaIspn()" class="w-full px-4 py-3 bg-white border border-amber-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-amber-600 outline-none shadow-sm">
+                                    <p class="text-[11px] text-slate-500 mt-1.5">Sisa masa pidana saat penilaian. Nilai penormaan: <b id="valSkorSisa" class="text-amber-800">0,000</b></p>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t border-slate-200 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Variabel IV — Jenis Tindak Pidana (Maksimal 3 Perkara)</p>
+                                    <span class="text-xs font-bold text-amber-800">Penormaan Var. IV: <b id="valSkorTP">0,000</b></span>
+                                </div>
+                                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Tindak Pidana Utama (1) *</label>
+                                        <select id="tp1" required onchange="hitungSemuaIspn()" class="w-full px-3.5 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm"></select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Tindak Pidana Kedua (Opsional)</label>
+                                        <select id="tp2" onchange="hitungSemuaIspn()" class="w-full px-3.5 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm"></select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Tindak Pidana Ketiga (Opsional)</label>
+                                        <select id="tp3" onchange="hitungSemuaIspn()" class="w-full px-3.5 py-3 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 outline-none shadow-sm"></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5. REKAPITULASI PENORMAAN AKHIR & TTD -->
+                    <section id="sec-rekap" class="space-y-6">
+                        <div class="glass-panel border-2 border-indigo-300 rounded-2xl overflow-hidden shadow-lg">
+                            <div class="bg-indigo-100/90 px-6 py-4 border-b border-indigo-200 flex items-center justify-between">
+                                <h2 class="text-base md:text-lg font-extrabold text-indigo-950"><i class="fa-solid fa-chart-column mr-2"></i>PENORMAAN AKHIR &amp; REKOMENDASI RISIKO ISPN</h2>
+                                <span class="text-xs font-bold text-indigo-700">Terhitung Otomatis</span>
+                            </div>
+                            <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-xs border-collapse border border-slate-200 rounded-xl overflow-hidden">
+                                        <thead class="bg-slate-100 text-slate-600 uppercase">
+                                            <tr>
+                                                <th class="p-2.5 text-left border-b border-slate-200">Dimensi Risiko (Var. I)</th>
+                                                <th class="p-2.5 text-center border-b border-slate-200">Total</th>
+                                                <th class="p-2.5 text-center border-b border-slate-200">Penormaan (×0,25)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-200 bg-white">
+                                            <tr><td class="p-2.5 font-semibold">1. Keamanan (Security)</td><td id="rkTotalA" class="p-2.5 text-center font-bold">0</td><td id="rkSkorA" class="p-2.5 text-center font-bold text-indigo-700">0</td></tr>
+                                            <tr><td class="p-2.5 font-semibold">2. Keselamatan (Safety)</td><td id="rkTotalB" class="p-2.5 text-center font-bold">0</td><td id="rkSkorB" class="p-2.5 text-center font-bold text-indigo-700">0</td></tr>
+                                            <tr><td class="p-2.5 font-semibold">3. Stabilitas (Stability)</td><td id="rkTotalC" class="p-2.5 text-center font-bold">0</td><td id="rkSkorC" class="p-2.5 text-center font-bold text-indigo-700">0</td></tr>
+                                            <tr><td class="p-2.5 font-semibold">4. Kemasyarakatan (Society)</td><td id="rkTotalD" class="p-2.5 text-center font-bold">0</td><td id="rkSkorD" class="p-2.5 text-center font-bold text-indigo-700">0</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-xs border-collapse border border-slate-200 rounded-xl overflow-hidden">
+                                        <thead class="bg-slate-100 text-slate-600 uppercase">
+                                            <tr>
+                                                <th class="p-2.5 text-left border-b border-slate-200">Variabel Penormaan Akhir</th>
+                                                <th class="p-2.5 text-center border-b border-slate-200">Nilai</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-200 bg-white">
+                                            <tr><td class="p-2.5 font-semibold">1. Dimensi Risiko (Bobot 50%)</td><td id="rkVar1" class="p-2.5 text-center font-bold">0,000</td></tr>
+                                            <tr><td class="p-2.5 font-semibold">2. Lama Pidana (Bobot 15%)</td><td id="rkVar2" class="p-2.5 text-center font-bold">0,000</td></tr>
+                                            <tr><td class="p-2.5 font-semibold">3. Sisa Pidana (Bobot 20%)</td><td id="rkVar3" class="p-2.5 text-center font-bold">0,000</td></tr>
+                                            <tr><td class="p-2.5 font-semibold">4. Tindak Pidana (Bobot 15%)</td><td id="rkVar4" class="p-2.5 text-center font-bold">0,000</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="px-6 py-5 bg-gradient-to-r from-indigo-700 to-blue-700 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs uppercase tracking-widest text-indigo-200 font-bold">Kesimpulan Rekomendasi Penempatan (ISPN)</p>
+                                    <p class="text-xs text-indigo-100 mt-0.5">Minimum (≤44,68) &bull; Medium (44,69–56,41) &bull; Maksimum (56,42–76,98) &bull; Super Maksimum (≥76,99)</p>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <div class="text-right">
+                                        <span class="text-xs text-indigo-200 block">Nilai Final</span>
+                                        <span id="rkFinalSkor" class="text-3xl font-black">0,00</span>
+                                    </div>
+                                    <div class="h-10 w-px bg-white/25"></div>
+                                    <div>
+                                        <span class="text-xs text-indigo-200 block">Rekomendasi Risiko</span>
+                                        <span id="rkFinalKategori" class="inline-block mt-0.5 px-3 py-1 rounded-lg bg-white text-indigo-950 font-black text-xs tracking-wider uppercase">MINIMUM SECURITY</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TTD Digital -->
+                        <div class="glass-panel border border-slate-200/80 rounded-2xl overflow-hidden shadow-md">
+                            <div class="bg-slate-100/90 px-6 py-4 border-b border-slate-200">
+                                <h2 class="text-base font-bold text-slate-800"><i class="fa-solid fa-pen-nib text-indigo-600 mr-2"></i>Pengesahan (Tanda Tangan Digital Asesor — Opsional)</h2>
+                            </div>
+                            <div class="p-6 max-w-md mx-auto flex flex-col items-center">
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2.5">TTD Asesor / Pembimbing Kemasyarakatan</label>
+                                <div class="canvas-container shadow-inner">
+                                    <canvas id="canvasAsesor" class="cursor-crosshair"></canvas>
+                                </div>
+                                <button type="button" id="btnClearAsesor" class="mt-3 text-xs text-red-600 font-bold hover:text-red-700 transition px-4 py-1.5 bg-red-50 border border-red-200 hover:bg-red-100 rounded-lg">
+                                    <i class="fa-solid fa-eraser mr-1"></i> Hapus / Ulangi
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 1 TOMBOL SIMPAN ASESMEN -->
+                        <div class="flex flex-col-reverse md:flex-row justify-end gap-3 pt-2 pb-6">
+                            <a href="asesmen.html" class="w-full md:w-auto px-7 py-3.5 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300 transition text-center shadow-sm border border-slate-300 text-sm">Batal</a>
+                            <button type="submit" id="btnSubmit" class="w-full md:w-auto px-10 py-3.5 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 shadow-[0_4px_15px_rgba(79,70,229,0.3)] transition active:scale-95 flex justify-center items-center gap-2 text-sm">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Asesmen
+                            </button>
+                        </div>
+                    </section>
+
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL KAMERA -->
+    <div id="modalKamera" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5"><i class="fa-solid fa-camera"></i><h3 class="font-bold text-base">Ambil Foto Klien (Portrait 3:4)</h3></div>
+                <button type="button" onclick="tutupModalKamera()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 flex flex-col items-center">
+                <div class="w-60 h-80 bg-slate-900 rounded-2xl overflow-hidden relative border-2 border-slate-300">
+                    <video id="videoKamera" autoplay playsinline class="w-full h-full object-cover"></video>
+                    <div class="absolute inset-3 border border-white/40 rounded-xl pointer-events-none"></div>
+                </div>
+                <div class="w-full flex items-center justify-center gap-3 mt-5">
+                    <button type="button" onclick="gantiArahKamera()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-300"><i class="fa-solid fa-rotate mr-1"></i>Putar</button>
+                    <button type="button" onclick="jepretFotoKamera()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md"><i class="fa-solid fa-camera-retro mr-1.5"></i>Ambil Gambar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV MOBILE -->
+    <nav id="bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 flex justify-around items-center px-1 pb-2 pt-3 shadow-[0_-8px_20px_rgba(0,0,0,0.06)]">
+        <a href="asesmen.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-blue-600"><i class="fa-solid fa-chart-pie text-lg"></i><span class="text-[9px] font-bold">Utama</span></a>
+        <a href="form_asesmen_rri.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-blue-600"><i class="fa-solid fa-file-signature text-lg"></i><span class="text-[9px] font-bold">RRI</span></a>
+        <a href="form_asesmen_rri_anak.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-amber-600"><i class="fa-solid fa-child text-lg"></i><span class="text-[9px] font-bold">Anak</span></a>
+        <a href="form_asesmen_kriminogenik.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-purple-600"><i class="fa-solid fa-brain text-lg"></i><span class="text-[9px] font-bold">Krim</span></a>
+        <a href="form_asesmen_perawatan.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-teal-600"><i class="fa-solid fa-notes-medical text-lg"></i><span class="text-[9px] font-bold">Rawat</span></a>
+        <a href="#topForm" class="flex-1 flex flex-col items-center gap-1 text-indigo-600"><i class="fa-solid fa-user-shield text-lg"></i><span class="text-[9px] font-bold">ISPN</span></a>
+    </nav>
+
+    <!-- CONTAINER TERSEMBUNYI UNTUK CETAK PDF -->
+    <div style="display: none;">
+        <div id="dokumenPdfIspn"></div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://udghusxmebnjfastiwmi.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZ2h1c3htZWJuamZhc3Rpd21pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyODE2OTQsImV4cCI6MjEwNjg1NzY5NH0.ZX8KGUuGll4xnm4AEJH6_xfGS086dDRyI23QRKo56dM';
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+        const swalLightTheme = {
+            heightAuto: false, scrollbarPadding: false,
+            background: '#ffffff', color: '#1e293b',
+            customClass: { popup: 'border border-slate-200 rounded-3xl shadow-2xl' }
+        };
+
+        let globalPetugasId = null;
+        let globalNamaPetugas = 'Petugas Bapas';
+        let globalUnitKerja = 'Balai Pemasyarakatan Kelas I Jakarta Timur-Utara';
+        let fotoKlienBase64 = '';
+        let streamKamera = null;
+        let currentFacingMode = 'user';
+        let padAsesor = null;
+
+        // ==================== DAFTAR 66 TINDAK PIDANA & BOBOT RESMI (SHEET SOURCE) ====================
+        const DAFTAR_TINDAK_PIDANA_ISPN = [
+            { nama: 'Farmasi dan Kesehatan', nilai: 0.61 },
+            { nama: 'Fidusia (Pengalihan hak kepemilikan)', nilai: 0.51 },
+            { nama: 'Illegal Logging/Pembakaran liar', nilai: 0.64 },
+            { nama: 'ITE (Informasi dan Transaksi Elektronik)', nilai: 0.59 },
+            { nama: 'Jinayat', nilai: 0.46 },
+            { nama: 'KDRT (Kekerasan dalam Rumah Tangga)', nilai: 0.57 },
+            { nama: 'Kealfaan mengakibatkan kematian/luka', nilai: 0.47 },
+            { nama: 'Kehutanan', nilai: 0.53 },
+            { nama: 'Keimigrasian', nilai: 0.53 },
+            { nama: 'Kejahatan Hak Cipta', nilai: 0.51 },
+            { nama: 'Kejahatan Merek', nilai: 0.51 },
+            { nama: 'Kejahatan terhadap asal usul perkawinan', nilai: 0.42 },
+            { nama: 'Kejahatan terhadap HAM', nilai: 0.69 },
+            { nama: 'Kejahatan terhadap keamanan negara (subversi)', nilai: 0.42 },
+            { nama: 'Kejahatan terhadap kemerdekaan orang lain', nilai: 0.74 },
+            { nama: 'Kejahatan terhadap Kesusilaan', nilai: 0.75 },
+            { nama: 'Kejahatan terhadap Ketertiban Umum', nilai: 0.55 },
+            { nama: 'Kepabeanan', nilai: 0.50 },
+            { nama: 'Ketenagakerjaan', nilai: 0.49 },
+            { nama: 'Konservasi Sumber Daya Alam', nilai: 0.54 },
+            { nama: 'Korupsi', nilai: 0.77 },
+            { nama: 'Lalu Lintas', nilai: 0.36 },
+            { nama: 'Lingkungan Hidup', nilai: 0.64 },
+            { nama: 'Mata Uang', nilai: 0.60 },
+            { nama: 'Migas', nilai: 0.59 },
+            { nama: 'Narkotika & Psikotropika (Pemakai/Pengguna)', nilai: 0.44 },
+            { nama: 'Narkotika & Psikotropika (Penjual/Pengedar)', nilai: 0.88 },
+            { nama: 'Pangan', nilai: 0.54 },
+            { nama: 'Paten', nilai: 0.53 },
+            { nama: 'Pelayaran', nilai: 0.49 },
+            { nama: 'Pemalsuan', nilai: 0.51 },
+            { nama: 'Pembunuhan', nilai: 0.85 },
+            { nama: 'Pemerasan, Pengancaman, Penculikan dan Perampokan', nilai: 0.71 },
+            { nama: 'Pemerintah Daerah', nilai: 0.52 },
+            { nama: 'Penadahan', nilai: 0.45 },
+            { nama: 'Pencucian Uang', nilai: 0.69 },
+            { nama: 'Pencurian', nilai: 0.50 },
+            { nama: 'Penempatan dan Perlindungan TKI', nilai: 0.65 },
+            { nama: 'Penganiayaan', nilai: 0.55 },
+            { nama: 'Pengelolaan Wilayah Pesisir', nilai: 0.55 },
+            { nama: 'Penggelapan', nilai: 0.49 },
+            { nama: 'Penghinaan', nilai: 0.46 },
+            { nama: 'Penipuan', nilai: 0.54 },
+            { nama: 'Penyiaran', nilai: 0.56 },
+            { nama: 'Peradilan Anak / ABH', nilai: 0.59 },
+            { nama: 'Perbankan', nilai: 0.64 },
+            { nama: 'Perdagangan Orang', nilai: 0.73 },
+            { nama: 'Perikanan', nilai: 0.56 },
+            { nama: 'Perjudian', nilai: 0.35 },
+            { nama: 'Perlindungan Anak', nilai: 0.64 },
+            { nama: 'Perpajakan', nilai: 0.62 },
+            { nama: 'Pertambangan', nilai: 0.62 },
+            { nama: 'Perumahan dan Pemukiman', nilai: 0.51 },
+            { nama: 'Perusakan dan Pembakaran', nilai: 0.46 },
+            { nama: 'Pidsus Cukai', nilai: 0.52 },
+            { nama: 'Pidsus Kehutanan', nilai: 0.54 },
+            { nama: 'Pidsus Pendidikan', nilai: 0.42 },
+            { nama: 'Pidsus Pra Peradilan', nilai: 0.41 },
+            { nama: 'Pidsus Terorisme', nilai: 0.94 },
+            { nama: 'Pornografi', nilai: 0.76 },
+            { nama: 'Pra Peradilan', nilai: 0.40 },
+            { nama: 'Rahasia Dagang', nilai: 0.52 },
+            { nama: 'Senjata Api, Senjata Tajam dan Bahan Peledak', nilai: 0.80 },
+            { nama: 'Sumpah Palsu dan Keterangan Palsu', nilai: 0.49 },
+            { nama: 'Tindak Pidana Ekonomi', nilai: 0.60 },
+            { nama: 'Uang Palsu dan Penggandaan', nilai: 0.58 }
+        ];
+
+        // ==================== STRUKTUR 4 DIMENSI RISIKO (31 INDIKATOR) ====================
+        const STRUKTUR_DIMENSI_ISPN = [
+            {
+                kode: 'A', secId: 'sec-dim-a', judul: 'Dimensi Risiko Keamanan (Security)',
+                warna: 'bg-blue-50/90 text-blue-900 border-blue-200',
+                catatanId: 'catatanA',
+                items: [
+                    { id: 'a1', no: 1, bobot: 6, teks: 'Narapidana pernah berencana untuk melarikan diri dalam 6 bulan terakhir' },
+                    { id: 'a2', no: 2, bobot: 30, teks: 'Narapidana pernah melarikan diri' },
+                    { id: 'a3', no: 3, bobot: 16, teks: 'Narapidana mengajak orang lain untuk melarikan diri' },
+                    { id: 'a4', no: 4, bobot: 16, teks: 'Apabila narapidana melarikan diri ia dapat mengancam/membahayakan orang lain, atau kelompok masyarakat di luar lapas/rutan' },
+                    { id: 'a5', no: 5, bobot: 16, teks: 'Narapidana memiliki kelompok/jaringan di dalam lapas/rutan yang suatu waktu dapat membantunya untuk melarikan diri apabila dibutuhkan' },
+                    { id: 'a6', no: 6, bobot: 16, teks: 'Narapidana memiliki kelompok/jaringan di luar lapas/rutan yang suatu waktu dapat membantunya untuk melarikan diri apabila dibutuhkan' }
+                ]
+            },
+            {
+                kode: 'B', secId: 'sec-dim-b', judul: 'Dimensi Risiko Keselamatan (Safety)',
+                warna: 'bg-rose-50/90 text-rose-900 border-rose-200',
+                catatanId: 'catatanB',
+                items: [
+                    { id: 'b1', no: 1, bobot: 5, teks: 'Narapidana pernah melakukan tindak kekerasan kepada orang lain dalam 6 bulan terakhir' },
+                    { id: 'b2', no: 2, bobot: 20, teks: 'Narapidana pernah terlibat dalam perkelahian secara individual yang berakibat korban meninggal, atau terluka sehingga membutuhkan perawatan medis' },
+                    { id: 'b3', no: 3, bobot: 5, teks: 'Narapidana pernah melakukan tindak pidana dengan kekerasan sebelum berusia 18 tahun' },
+                    { id: 'b4', no: 4, bobot: 10, teks: "Narapidana pernah terlibat dalam perkelahian secara individual dengan menggunakan 'senjata tajam atau senjata api'" },
+                    { id: 'b5', no: 5, bobot: 10, teks: 'Narapidana pernah terlibat dalam perkelahian secara berkelompok terhadap individu/kelompok lain dalam 6 bulan terakhir' },
+                    { id: 'b6', no: 6, bobot: 15, teks: 'Narapidana pernah menjadi anggota kelompok/organisasi/jaringan yang melakukan tindak kekerasan di masyarakat' },
+                    { id: 'b7', no: 7, bobot: 15, teks: 'Narapidana pernah memegang peran penting di suatu kelompok/organisasi/jaringan yang melakukan tindak kekerasan di masyarakat' },
+                    { id: 'b8', no: 8, bobot: 15, teks: 'Narapidana pernah mendapatkan pelatihan kemampuan militer (menggunakan senjata, merakit bom, bela diri, melumpuhkan orang)' },
+                    { id: 'b9', no: 9, bobot: 5, teks: 'Narapidana pernah menyakiti/melukai diri sendiri dalam 6 bulan terakhir' }
+                ]
+            },
+            {
+                kode: 'C', secId: 'sec-dim-c', judul: 'Dimensi Risiko Stabilitas (Stability)',
+                warna: 'bg-amber-50/90 text-amber-900 border-amber-200',
+                catatanId: 'catatanC',
+                items: [
+                    { id: 'c1', no: 1, bobot: 20, teks: 'Narapidana pernah terlibat dalam aksi unjuk rasa di dalam rutan/lapas' },
+                    { id: 'c2', no: 2, bobot: 15, teks: 'Narapidana pernah memegang posisi penting dalam aksi unjuk rasa di luar rutan/lapas (misalnya: mengorganisir, pemimpin unjuk rasa, koordinator lapangan)' },
+                    { id: 'c3', no: 3, bobot: 5, teks: 'Narapidana pernah melakukan pelanggaran norma secara berulang di lingkungan masyarakat' },
+                    { id: 'c4', no: 4, bobot: 5, teks: 'Narapidana pernah melakukan pelanggaran indisipliner di tempat kerja lebih dari 2x' },
+                    { id: 'c5', no: 5, bobot: 5, teks: 'Narapidana pernah diberhentikan dari tempat kerja karena melakukan pelanggaran (di luar kasus pidana yang sedang dijalani)' },
+                    { id: 'c6', no: 6, bobot: 25, teks: 'Narapidana memiliki kecenderungan melawan kepada Petugas dalam 6 bulan terakhir' },
+                    { id: 'c7', no: 7, bobot: 10, teks: 'Narapidana memiliki kecenderungan anti sosial dalam 6 bulan terakhir' },
+                    { id: 'c8', no: 8, bobot: 15, teks: 'Narapidana pernah melanggar aturan di Lapas/Rutan dalam 6 bulan terakhir' }
+                ]
+            },
+            {
+                kode: 'D', secId: 'sec-dim-d', judul: 'Dimensi Risiko Kemasyarakatan (Society)',
+                warna: 'bg-purple-50/90 text-purple-900 border-purple-200',
+                catatanId: 'catatanD',
+                items: [
+                    { id: 'd1', no: 1, bobot: 10, teks: 'Narapidana merupakan anggota aktif dari kelompok/jaringan yang berpotensi melakukan kegiatan melawan hukum' },
+                    { id: 'd2', no: 2, bobot: 5, teks: 'Narapidana pernah atau masih menjadi anggota/partisan dari kelompok/organisasi massa berbasis kesukuan/etnis/kekeluargaan/marga yang melawan hukum' },
+                    { id: 'd3', no: 3, bobot: 15, teks: 'Narapidana pernah atau masih menjadi anggota/partisan dari partai politik yang memiliki pengaruh untuk melanggar aturan/melawan hukum' },
+                    { id: 'd4', no: 4, bobot: 15, teks: 'Narapidana memiliki pengaruh adat/budaya/sosial/ekonomi yang besar untuk melanggar aturan/melawan hukum' },
+                    { id: 'd5', no: 5, bobot: 10, teks: 'Narapidana merupakan tokoh agama yang memiliki pengaruh untuk melanggar aturan/melawan hukum' },
+                    { id: 'd6', no: 6, bobot: 15, teks: 'Narapidana memiliki kekuatan berdasarkan posisinya dalam organisasi kriminal' },
+                    { id: 'd7', no: 7, bobot: 15, teks: 'Narapidana memiliki kekuatan berdasarkan posisinya dalam kelompok separatisme' },
+                    { id: 'd8', no: 8, bobot: 15, teks: 'Narapidana memiliki kekuatan berdasarkan posisinya dalam kelompok/organisasi fundamentalis/ekstrimis berbasis agama' }
+                ]
+            }
+        ];
+
+        function esc(s) {
+            return String(s ?? '-').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function fmtDec(num, digits = 2) {
+            return Number(num || 0).toFixed(digits).replace('.', ',');
+        }
+        function fmtTanggalIndo(tglStr) {
+            if (!tglStr) return '-';
+            const dt = new Date(tglStr + 'T00:00:00');
+            if (isNaN(dt.getTime())) return tglStr;
+            return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+        function hitungUsia(tglStr) {
+            if (!tglStr) return '';
+            const dob = new Date(tglStr + 'T00:00:00');
+            if (isNaN(dob.getTime())) return '';
+            const diff = Math.floor((Date.now() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+            return diff >= 0 ? `${diff} Tahun` : '';
+        }
+
+        function renderFormDinamis() {
+            document.getElementById('tanggalPenilaian').value = new Date().toISOString().split('T')[0];
+
+            // Isi 3 dropdown Tindak Pidana
+            const optHtml1 = '<option value="">-- Pilih Tindak Pidana Utama --</option>' +
+                DAFTAR_TINDAK_PIDANA_ISPN.map(t => `<option value="${esc(t.nama)}" data-nilai="${t.nilai}">${esc(t.nama)} (Bobot ${fmtDec(t.nilai, 2)})</option>`).join('');
+            const optHtmlOpt = '<option value="">-- Tidak Ada --</option>' +
+                DAFTAR_TINDAK_PIDANA_ISPN.map(t => `<option value="${esc(t.nama)}" data-nilai="${t.nilai}">${esc(t.nama)} (Bobot ${fmtDec(t.nilai, 2)})</option>`).join('');
+            document.getElementById('tp1').innerHTML = optHtml1;
+            document.getElementById('tp2').innerHTML = optHtmlOpt;
+            document.getElementById('tp3').innerHTML = optHtmlOpt;
+
+            // Render 4 Dimensi Risiko
+            const container = document.getElementById('containerDimensiRisiko');
+            container.innerHTML = STRUKTUR_DIMENSI_ISPN.map(dim => `
+                <div id="${dim.secId}" class="glass-panel border border-slate-200/80 rounded-2xl overflow-hidden shadow-md">
+                    <div class="${dim.warna} px-6 py-4 border-b flex items-center justify-between gap-2">
+                        <h3 class="text-sm md:text-base font-extrabold tracking-wide flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-white/90 flex items-center justify-center text-xs font-black shadow-sm">${dim.kode}</span>
+                            ${dim.judul}
+                        </h3>
+                        <div class="text-xs font-bold">
+                            Total ${dim.kode}: <span id="headTotal${dim.kode}" class="px-2 py-0.5 rounded bg-white font-black shadow-sm">0</span>
+                        </div>
+                    </div>
+                    <div class="p-5 md:p-6 space-y-3">
+                        ${dim.items.map(it => `
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white/85 border border-slate-200/90 hover:border-indigo-300 transition">
+                                <p class="text-xs md:text-sm font-medium text-slate-800 flex-1">
+                                    <span class="font-black text-indigo-700 mr-1.5">${it.no}.</span>${it.teks}
+                                </p>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <label class="cursor-pointer select-none">
+                                        <input type="radio" name="${it.id}" value="Ya" onchange="hitungSemuaIspn()" class="peer hidden">
+                                        <div class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-600 text-xs font-bold peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition">Ya (=+${it.bobot})</div>
+                                    </label>
+                                    <label class="cursor-pointer select-none">
+                                        <input type="radio" name="${it.id}" value="Tidak" checked onchange="hitungSemuaIspn()" class="peer hidden">
+                                        <div class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-600 text-xs font-bold peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 transition">Tidak (=0)</div>
+                                    </label>
+                                </div>
+                            </div>
+                        `).join('')}
+                        <div class="pt-2">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Catatan Pembimbing Kemasyarakatan (${dim.judul})</label>
+                            <textarea id="${dim.catatanId}" rows="2" placeholder="Tidak Ada" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">-</textarea>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            hitungSemuaIspn();
+        }
+
+        function cariNilaiTP(nama) {
+            if (!nama) return 0;
+            const found = DAFTAR_TINDAK_PIDANA_ISPN.find(t => t.nama === nama);
+            return found ? found.nilai : 0;
+        }
+
+        function hitungSemuaIspn() {
+            const totals = { A: 0, B: 0, C: 0, D: 0 };
+            const detailIndikator = {};
+
+            STRUKTUR_DIMENSI_ISPN.forEach(dim => {
+                let sum = 0;
+                dim.items.forEach(it => {
+                    const checked = document.querySelector(`input[name="${it.id}"]:checked`)?.value || 'Tidak';
+                    const nilai = checked === 'Ya' ? it.bobot : 0;
+                    sum += nilai;
+                    detailIndikator[it.id] = { jawab: checked, nilai };
+                });
+                totals[dim.kode] = sum;
+                const headEl = document.getElementById(`headTotal${dim.kode}`);
+                if (headEl) headEl.innerText = sum;
+            });
+
+            const skorA = totals.A * 0.25;
+            const skorB = totals.B * 0.25;
+            const skorC = totals.C * 0.25;
+            const skorD = totals.D * 0.25;
+
+            // Rumus persis dari Spreadsheet ISPN (Data!FH, FK, FL, FP, FQ, FS)
+            const var1 = (((skorA + skorB + skorC + skorD) - 4.17) / 5.13) * 0.5;
+            const lamaPidana = parseFloat(document.getElementById('lamaPidana')?.value || '0') || 0;
+            const sisaPidana = parseFloat(document.getElementById('sisaPidana')?.value || '0') || 0;
+            const var2 = ((lamaPidana - 68) / 43) * 0.15;
+            const var3 = ((sisaPidana - 35) / 53) * 0.20;
+
+            const tp1Nama = document.getElementById('tp1')?.value || '';
+            const tp2Nama = document.getElementById('tp2')?.value || '';
+            const tp3Nama = document.getElementById('tp3')?.value || '';
+            const tp1Nilai = cariNilaiTP(tp1Nama);
+            const tp2Nilai = cariNilaiTP(tp2Nama);
+            const tp3Nilai = cariNilaiTP(tp3Nama);
+            const var4 = (((tp1Nilai + tp2Nilai + tp3Nilai) - 0.79) / 0.22) * 0.15;
+
+            const skorFinal = ((var1 + var2 + var3 + var4) * 10) + 50;
+
+            let kategori = 'MINIMUM SECURITY';
+            let badgeCls = 'bg-emerald-100 text-emerald-800 border-emerald-300';
+            if (skorFinal > 76.98) {
+                kategori = 'SUPER MAKSIMUM SECURITY';
+                badgeCls = 'bg-red-100 text-red-800 border-red-300';
+            } else if (skorFinal > 56.41) {
+                kategori = 'MAKSIMUM SECURITY';
+                badgeCls = 'bg-amber-100 text-amber-800 border-amber-300';
+            } else if (skorFinal > 44.68) {
+                kategori = 'MEDIUM SECURITY';
+                badgeCls = 'bg-sky-100 text-sky-800 border-sky-300';
+            }
+
+            // Update UI
+            document.getElementById('rkTotalA').innerText = totals.A;
+            document.getElementById('rkTotalB').innerText = totals.B;
+            document.getElementById('rkTotalC').innerText = totals.C;
+            document.getElementById('rkTotalD').innerText = totals.D;
+            document.getElementById('rkSkorA').innerText = fmtDec(skorA, 2);
+            document.getElementById('rkSkorB').innerText = fmtDec(skorB, 2);
+            document.getElementById('rkSkorC').innerText = fmtDec(skorC, 2);
+            document.getElementById('rkSkorD').innerText = fmtDec(skorD, 2);
+
+            document.getElementById('badgeVar1').innerText = fmtDec(var1, 3);
+            document.getElementById('valSkorLama').innerText = fmtDec(var2, 3);
+            document.getElementById('valSkorSisa').innerText = fmtDec(var3, 3);
+            document.getElementById('valSkorTP').innerText = fmtDec(var4, 3);
+
+            document.getElementById('rkVar1').innerText = fmtDec(var1, 3);
+            document.getElementById('rkVar2').innerText = fmtDec(var2, 3);
+            document.getElementById('rkVar3').innerText = fmtDec(var3, 3);
+            document.getElementById('rkVar4').innerText = fmtDec(var4, 3);
+
+            document.getElementById('rkFinalSkor').innerText = fmtDec(skorFinal, 2);
+            document.getElementById('rkFinalKategori').innerText = kategori;
+            document.getElementById('liveHeaderSkor').innerText = fmtDec(skorFinal, 2);
+            const liveKat = document.getElementById('liveHeaderKategori');
+            liveKat.innerText = kategori;
+            liveKat.className = `text-[10px] font-extrabold uppercase px-2 py-0.5 rounded border ${badgeCls}`;
+
+            return {
+                totals, skorA, skorB, skorC, skorD,
+                var1, var2, var3, var4,
+                lamaPidana, sisaPidana,
+                tp1Nama, tp2Nama, tp3Nama, tp1Nilai, tp2Nilai, tp3Nilai,
+                skorFinal: Number(skorFinal.toFixed(2)),
+                kategori,
+                detailIndikator
+            };
+        }
+
+        function kumpulkanPayloadIspn() {
+            const hasil = hitungSemuaIspn();
+            const val = (id, def = '-') => (document.getElementById(id)?.value || '').trim() || def;
+            const tempat = val('tempatLahir', '');
+            const tglLahirRaw = val('tanggalLahir', '');
+            const usia = hitungUsia(tglLahirRaw);
+            const ttlCetak = `${tempat || '-'}, ${fmtTanggalIndo(tglLahirRaw)}${usia ? ' (' + usia + ')' : ''}`;
+
+            const tpGabungan = [hasil.tp1Nama, hasil.tp2Nama, hasil.tp3Nama].filter(Boolean).join(', ') || '-';
+            const resNum = parseInt(document.getElementById('residivisme')?.value || '0') || 0;
+            const kunjKel = parseInt(document.getElementById('kunjunganKeluarga')?.value || '0') || 0;
+            const kunjNon = parseInt(document.getElementById('kunjunganNonKeluarga')?.value || '0') || 0;
+
+            return {
+                info: {
+                    tanggal_penilaian: val('tanggalPenilaian', new Date().toISOString().split('T')[0]),
+                    tanggal_cetak: fmtTanggalIndo(val('tanggalPenilaian', '')),
+                    lokasi_screening: val('lokasiScreening', '-'),
+                    no_register: val('noRegister', '-'),
+                    nama_petugas: val('namaPetugas', globalNamaPetugas),
+                    nip_petugas: val('nipPetugas', '-'),
+                    jabatan_petugas: val('jabatanPetugas', '-'),
+                    unit_kerja: globalUnitKerja
+                },
+                demografi: {
+                    nama_klien: val('namaKlien', '-'),
+                    jenis_kelamin: val('jenisKelamin', '-'),
+                    tempat_lahir: tempat,
+                    tanggal_lahir: tglLahirRaw,
+                    ttl_cetak: ttlCetak,
+                    pendidikan: val('pendidikanTerakhir', '-'),
+                    pekerjaan: val('pekerjaanTerakhir', '-'),
+                    tindak_pidana_cetak: tpGabungan,
+                    lama_pidana_cetak: `${hasil.lamaPidana} Bulan`,
+                    sisa_pidana_cetak: `${hasil.sisaPidana} Bulan`,
+                    domisili_keluarga: val('domisiliKeluarga', '-'),
+                    status_perkawinan: val('statusPerkawinan', '-'),
+                    kelompok_etnis: val('kelompokEtnis', 'Tidak Ada'),
+                    residivisme_cetak: resNum === 0 ? 'Tidak Pernah' : `${resNum} Kali`,
+                    kunjungan_keluarga_cetak: kunjKel === 0 ? 'Tidak Pernah' : `${kunjKel} Kali`,
+                    kunjungan_non_keluarga_cetak: kunjNon === 0 ? 'Tidak Pernah' : `${kunjNon} Kali`,
+                    pelanggaran_6_bulan: val('pelanggaran6Bulan', 'Tidak Ada'),
+                    pembinaan_kepribadian: val('pembinaanKepribadian', '-'),
+                    pelatihan_kemandirian: val('pelatihanKemandirian', '-'),
+                    keahlian_bakat: val('keahlianBakat', '-'),
+                    penyakit_perawatan: val('penyakitPerawatan', 'Tidak Ada')
+                },
+                catatan: {
+                    A: val('catatanA', '-'),
+                    B: val('catatanB', '-'),
+                    C: val('catatanC', '-'),
+                    D: val('catatanD', '-')
+                },
+                skor: hasil,
+                foto_klien: fotoKlienBase64 || '',
+                ttd_asesor: (padAsesor && !padAsesor.isEmpty()) ? padAsesor.toDataURL('image/png') : ''
+            };
+        }
+
+        // ==================== TEMPLATE PDF GABUNGAN (LEMBAR ISIAN ISPN + LAPORAN REMISI) ====================
+        function bangunTemplatePdfIspn(p) {
+            const s = p.skor;
+            const d = p.demografi;
+            const info = p.info;
+            const fotoHtml = p.foto_klien ? `<div class="ispn-foto-box"><img src="${p.foto_klien}" alt="Foto Klien"></div>` : '';
+            const ttdHtml = p.ttd_asesor ? `<img src="${p.ttd_asesor}" style="max-height:60px; max-width:160px; display:block; margin:4px auto;">` : '<div style="height:52px;"></div>';
+
+            const renderTabelDimensi = (dim, isFirst = false) => `
+                <table class="ispn-tbl">
+                    ${isFirst ? '<tr><td colspan="4" class="ispn-head">VARIABEL I. DIMENSI RISIKO</td></tr>' : ''}
+                    <tr><td colspan="4" class="ispn-sub">${esc(dim.judul)}</td></tr>
+                    <tr class="ispn-head">
+                        <td style="width:6%;">No</td>
+                        <td style="width:68%; text-align:left;">Indikator</td>
+                        <td style="width:14%;">Jawaban</td>
+                        <td style="width:12%;">Nilai</td>
+                    </tr>
+                    ${dim.items.map(it => {
+                        const ans = s.detailIndikator[it.id] || { jawab: 'Tidak', nilai: 0 };
+                        return `<tr>
+                            <td style="text-align:center;">${it.no}</td>
+                            <td>${esc(it.teks)}</td>
+                            <td style="text-align:center; font-weight:bold;">${esc(ans.jawab)}</td>
+                            <td style="text-align:center; font-weight:bold;">${ans.nilai}</td>
+                        </tr>`;
+                    }).join('')}
+                    <tr class="ispn-total">
+                        <td colspan="3">TOTAL ${esc(dim.judul.toUpperCase())}</td>
+                        <td style="text-align:center;">${s.totals[dim.kode]}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4"><b>Catatan PK :</b> ${esc(p.catatan[dim.kode])}</td>
+                    </tr>
+                </table>
+            `;
+
+            const html = `
+                <!-- HALAMAN 1: HEADER & DATA DEMOGRAFI -->
+                <div style="font-weight:bold; font-size:9.5pt; text-decoration:underline; margin-bottom:6px;">INFORMASI RAHASIA</div>
+                <table class="ispn-tbl">
+                    <tr><td class="ispn-head" style="font-size:11pt; padding:8px;">LEMBAR ISIAN INSTRUMEN <i>SCREENING</i> PENEMPATAN NARAPIDANA (ISPN)</td></tr>
+                </table>
+
+                <table class="ispn-tbl">
+                    <tr><td style="width:32%; font-weight:bold;">Tanggal Penilaian</td><td style="width:2%;">:</td><td>${esc(info.tanggal_cetak)}</td></tr>
+                    <tr><td style="font-weight:bold;">Nama Petugas PK</td><td>:</td><td>${esc(info.nama_petugas)}</td></tr>
+                    <tr><td style="font-weight:bold;">Lokasi Pelaksanaan Screening</td><td>:</td><td>${esc(info.lokasi_screening)}</td></tr>
+                </table>
+
+                ${fotoHtml}
+
+                <table class="ispn-tbl">
+                    <tr><td colspan="3" class="ispn-head">DATA DEMOGRAFI NARAPIDANA</td></tr>
+                    <tr><td style="width:40%;">Nama Narapidana</td><td style="width:2%;">:</td><td><b><i>${esc(d.nama_klien)}</i></b></td></tr>
+                    <tr><td>Nomor Register Lapas/Rutan</td><td>:</td><td>${esc(info.no_register)}</td></tr>
+                    <tr><td>Jenis Kelamin</td><td>:</td><td>${esc(d.jenis_kelamin)}</td></tr>
+                    <tr><td>Tempat, Tanggal Lahir (Usia)</td><td>:</td><td>${esc(d.ttl_cetak)}</td></tr>
+                    <tr><td>Pendidikan Terakhir</td><td>:</td><td>${esc(d.pendidikan)}</td></tr>
+                    <tr><td>Pekerjaan Terakhir</td><td>:</td><td>${esc(d.pekerjaan)}</td></tr>
+                    <tr><td>Tindak Pidana</td><td>:</td><td>${esc(d.tindak_pidana_cetak)}</td></tr>
+                    <tr><td>Lama Pidana (bulan)</td><td>:</td><td>${esc(d.lama_pidana_cetak)}</td></tr>
+                    <tr><td>Sisa Pidana (bulan)</td><td>:</td><td>${esc(d.sisa_pidana_cetak)}</td></tr>
+                    <tr><td>Domisili Keluarga</td><td>:</td><td>${esc(d.domisili_keluarga)}</td></tr>
+                    <tr><td>Status Pernikahan</td><td>:</td><td>${esc(d.status_perkawinan)}</td></tr>
+                    <tr><td>Kelompok Etnis di dalam Lapas/Rutan</td><td>:</td><td>${esc(d.kelompok_etnis)}</td></tr>
+                    <tr><td>Jumlah Pengulangan Tindak Pidana (Residivisme)</td><td>:</td><td>${esc(d.residivisme_cetak)}</td></tr>
+                    <tr><td>Frekuensi Kunjungan Keluarga dalam Sebulan</td><td>:</td><td>${esc(d.kunjungan_keluarga_cetak)}</td></tr>
+                    <tr><td>Frekuensi Kunjungan Non Keluarga dalam Sebulan</td><td>:</td><td>${esc(d.kunjungan_non_keluarga_cetak)}</td></tr>
+                </table>
+
+                <table class="ispn-tbl">
+                    <tr><td class="ispn-sub">Pelanggaran tata tertib narapidana selama 6 bulan terakhir</td></tr>
+                    <tr><td>${esc(d.pelanggaran_6_bulan)}</td></tr>
+                    <tr><td class="ispn-sub">Program pembinaan/pelayanan kepribadian yang diikuti selama 6 bulan terakhir</td></tr>
+                    <tr><td>${esc(d.pembinaan_kepribadian)}</td></tr>
+                    <tr><td class="ispn-sub">Pelatihan kemandirian/keterampilan yang pernah diikuti di Lapas/Rutan</td></tr>
+                    <tr><td>${esc(d.pelatihan_kemandirian)}</td></tr>
+                    <tr><td class="ispn-sub">Keahlian/keterampilan (bakat) yang dimiliki Narapidana</td></tr>
+                    <tr><td>${esc(d.keahlian_bakat)}</td></tr>
+                    <tr><td class="ispn-sub">Penyakit yang sedang diderita/perawatan kesehatan yang sedang dibutuhkan</td></tr>
+                    <tr><td>${esc(d.penyakit_perawatan)}</td></tr>
+                </table>
+
+                <!-- HALAMAN 2: DIMENSI A & B -->
+                <div class="html2pdf__page-break"></div>
+                <div style="padding-top:4px;">
+                    ${renderTabelDimensi(STRUKTUR_DIMENSI_ISPN[0], true)}
+                    ${renderTabelDimensi(STRUKTUR_DIMENSI_ISPN[1], false)}
+                </div>
+
+                <!-- HALAMAN 3: DIMENSI C & D -->
+                <div class="html2pdf__page-break"></div>
+                <div style="padding-top:4px;">
+                    ${renderTabelDimensi(STRUKTUR_DIMENSI_ISPN[2], false)}
+                    ${renderTabelDimensi(STRUKTUR_DIMENSI_ISPN[3], false)}
+                </div>
+
+                <!-- HALAMAN 4: PEMBOBOTAN, VARIABEL II-IV, PENORMAAN AKHIR & KESIMPULAN ISPN -->
+                <div class="html2pdf__page-break"></div>
+                <div style="padding-top:4px;">
+                    <table class="ispn-tbl">
+                        <tr><td colspan="4" class="ispn-head">PEMBOBOTAN DIMENSI RISIKO</td></tr>
+                        <tr class="ispn-sub"><td style="width:8%;text-align:center;">No</td><td>Dimensi Risiko</td><td style="width:18%;text-align:center;">Nilai</td><td style="width:22%;text-align:center;">Penormaan</td></tr>
+                        <tr><td style="text-align:center;">1</td><td>Keamanan</td><td style="text-align:center;">${s.totals.A}</td><td style="text-align:center;">${fmtDec(s.skorA, 2)}</td></tr>
+                        <tr><td style="text-align:center;">2</td><td>Keselamatan</td><td style="text-align:center;">${s.totals.B}</td><td style="text-align:center;">${fmtDec(s.skorB, 2)}</td></tr>
+                        <tr><td style="text-align:center;">3</td><td>Stabilitas</td><td style="text-align:center;">${s.totals.C}</td><td style="text-align:center;">${fmtDec(s.skorC, 2)}</td></tr>
+                        <tr><td style="text-align:center;">4</td><td>Masyarakat</td><td style="text-align:center;">${s.totals.D}</td><td style="text-align:center;">${fmtDec(s.skorD, 2)}</td></tr>
+                        <tr class="ispn-total"><td colspan="3">TOTAL NILAI DIMENSI RISIKO</td><td style="text-align:center;">${fmtDec(s.var1, 3)}</td></tr>
+                    </table>
+
+                    <table class="ispn-tbl">
+                        <tr><td colspan="2" class="ispn-head">VARIABEL II. LAMA PIDANA</td></tr>
+                        <tr class="ispn-sub"><td style="width:65%;text-align:center;">Lama Pidana Narapidana (dalam bulan)</td><td style="text-align:center;">Total Nilai Lama Pidana</td></tr>
+                        <tr><td style="text-align:center;font-weight:bold;">${esc(d.lama_pidana_cetak)}</td><td style="text-align:center;font-weight:bold;">${fmtDec(s.var2, 3)}</td></tr>
+                    </table>
+
+                    <table class="ispn-tbl">
+                        <tr><td colspan="2" class="ispn-head">VARIABEL III. SISA PIDANA</td></tr>
+                        <tr class="ispn-sub"><td style="width:65%;text-align:center;">Sisa Pidana Narapidana (dalam bulan)</td><td style="text-align:center;">Total Nilai Sisa Pidana</td></tr>
+                        <tr><td style="text-align:center;font-weight:bold;">${esc(d.sisa_pidana_cetak)}</td><td style="text-align:center;font-weight:bold;">${fmtDec(s.var3, 3)}</td></tr>
+                    </table>
+
+                    <table class="ispn-tbl">
+                        <tr><td colspan="3" class="ispn-head">VARIABEL IV. TINDAK PIDANA</td></tr>
+                        <tr class="ispn-sub"><td style="width:8%;text-align:center;">No.</td><td>Tindak Pidana</td><td style="width:22%;text-align:center;">Nilai Tindak Pidana</td></tr>
+                        <tr><td style="text-align:center;">1</td><td>${esc(s.tp1Nama || '-')}</td><td style="text-align:center;">${s.tp1Nama ? fmtDec(s.tp1Nilai, 2) : '-'}</td></tr>
+                        <tr><td style="text-align:center;">2</td><td>${esc(s.tp2Nama || '-')}</td><td style="text-align:center;">${s.tp2Nama ? fmtDec(s.tp2Nilai, 2) : '-'}</td></tr>
+                        <tr><td style="text-align:center;">3</td><td>${esc(s.tp3Nama || '-')}</td><td style="text-align:center;">${s.tp3Nama ? fmtDec(s.tp3Nilai, 2) : '-'}</td></tr>
+                        <tr class="ispn-total"><td colspan="2">TOTAL SKOR TINDAK PIDANA</td><td style="text-align:center;">${fmtDec(s.var4, 3)}</td></tr>
+                    </table>
+
+                    <table class="ispn-tbl">
+                        <tr><td colspan="3" class="ispn-head">PENORMAAN AKHIR</td></tr>
+                        <tr class="ispn-sub"><td style="width:8%;text-align:center;">No</td><td>Variabel</td><td style="width:25%;text-align:center;">Nilai</td></tr>
+                        <tr><td style="text-align:center;">1</td><td>Dimensi Risiko</td><td style="text-align:center;">${fmtDec(s.var1, 3)}</td></tr>
+                        <tr><td style="text-align:center;">2</td><td>Lama Pidana</td><td style="text-align:center;">${fmtDec(s.var2, 3)}</td></tr>
+                        <tr><td style="text-align:center;">3</td><td>Sisa Pidana</td><td style="text-align:center;">${fmtDec(s.var3, 3)}</td></tr>
+                        <tr><td style="text-align:center;">4</td><td>Tindak Pidana</td><td style="text-align:center;">${fmtDec(s.var4, 3)}</td></tr>
+                        <tr class="ispn-total"><td colspan="2">NILAI FINAL</td><td style="text-align:center;font-size:10.5pt;">${fmtDec(s.skorFinal, 2)}</td></tr>
+                    </table>
+
+                    <table class="ispn-tbl" style="text-align:center;">
+                        <tr><td colspan="4" class="ispn-head">REKOMENDASI RISIKO</td></tr>
+                        <tr style="font-weight:bold;">
+                            <td style="background:#d9ead3;">MINIMUM</td>
+                            <td style="background:#cfe2f3;">MEDIUM</td>
+                            <td style="background:#fff2cc;">MAKSIMUM</td>
+                            <td style="background:#f4cccc;">SUPER MAKSIMUM</td>
+                        </tr>
+                        <tr style="font-weight:bold;"><td>≤ 44,68</td><td>44,69 - 56,41</td><td>56,42 - 76,98</td><td>≥ 76,99</td></tr>
+                    </table>
+
+                    <table class="ispn-tbl">
+                        <tr><td colspan="2" class="ispn-head">KESIMPULAN</td></tr>
+                        <tr><td style="width:35%;font-weight:bold;">NAMA NARAPIDANA</td><td style="font-weight:bold;">${esc(d.nama_klien)}</td></tr>
+                        <tr><td style="font-weight:bold;">NILAI FINAL</td><td style="font-weight:bold;">${fmtDec(s.skorFinal, 2)}</td></tr>
+                        <tr class="ispn-total"><td>RISIKO</td><td>${esc(s.kategori)}</td></tr>
+                    </table>
+
+                    <table style="width:100%; margin-top:12px; font-size:9pt;">
+                        <tr>
+                            <td style="width:40%; vertical-align:middle;">
+                                <div id="pdfIspnQrCode" style="width:82px; height:82px;"></div>
+                            </td>
+                            <td style="width:60%; text-align:center; vertical-align:top;">
+                                <div style="font-weight:bold;">${esc(info.jabatan_petugas)}</div>
+                                ${ttdHtml}
+                                <div style="font-weight:bold; text-decoration:underline;">${esc(info.nama_petugas)}</div>
+                                <div>NIP. ${esc(info.nip_petugas)}</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- HALAMAN 5: LAPORAN TENTANG ASESMEN RISIKO PEMBERIAN REMISI -->
+                <div class="html2pdf__page-break"></div>
+                <div style="padding-top:4px; font-size:9.5pt; line-height:1.45;">
+                    <div class="ispn-kop">
+                        <div style="font-size:10pt; font-weight:bold;">KEMENTERIAN IMIGRASI DAN PEMASYARAKATAN REPUBLIK INDONESIA</div>
+                        <div style="font-size:10pt; font-weight:bold;">DIREKTORAT JENDERAL PEMASYARAKATAN</div>
+                        <div style="font-size:9.5pt; font-weight:bold;">KANTOR WILAYAH DIREKTORAT JENDERAL PEMASYARAKATAN DAERAH KHUSUS JAKARTA</div>
+                        <div style="font-size:11pt; font-weight:bold;">${esc((info.unit_kerja || 'BALAI PEMASYARAKATAN KELAS I JAKARTA TIMUR-UTARA').toUpperCase())}</div>
+                        <div style="font-size:8pt;">Jalan Pembina I Nomor 2 Cipinang Muara, Jakarta Timur, 13420</div>
+                        <div style="font-size:8pt;">Laman : <i>bapasjaktimut.kemenkumham.go.id</i>, Pos-el : bps.jaktimut@kemenkumham.go.id</div>
+                    </div>
+
+                    <div style="text-align:center; font-weight:bold; margin-bottom:14px; font-size:10.5pt;">
+                        LAPORAN TENTANG ASESMEN RISIKO PEMBERIAN REMISI<br>
+                        NARAPIDANA ATAS NAMA ${esc(d.nama_klien.toUpperCase())}
+                    </div>
+
+                    <p style="font-weight:bold; margin:8px 0 4px 0;">A. PENDAHULUAN</p>
+                    <ol style="margin:0 0 8px 18px; padding:0; text-align:justify;">
+                        <li style="margin-bottom:4px;"><b>Umum:</b> Pelaksanaan pembinaan Narapidana dan pembimbingan Klien Pemasyarakatan harus didasarkan pada tingkat risiko dan kebutuhan untuk mengetahui tingkat pengulangan tindak pidana yang dilakukan. Laporan Asesmen ini menggunakan Instrumen Screening Penempatan Narapidana (ISPN) sebagai dasar rekomendasi penempatan Klien dalam menjalani pidana.</li>
+                        <li style="margin-bottom:4px;"><b>Maksud dan Tujuan:</b> Untuk mengidentifikasi penurunan risiko bagi Klien terkait kelayakan pemberian hak sebagai warga binaan pemasyarakatan.</li>
+                        <li style="margin-bottom:4px;"><b>Ruang Lingkup:</b> Ruang lingkup kegiatan ini ditujukan untuk Narapidana An. <b>${esc(d.nama_klien)}</b> dengan perkara <b>${esc(d.tindak_pidana_cetak)}</b>.</li>
+                        <li><b>Dasar:</b>
+                            <ol type="a" style="margin:3px 0 0 16px; padding:0;">
+                                <li>Undang-Undang Nomor 22 Tahun 2022 tentang Pemasyarakatan.</li>
+                                <li>Keputusan Direktur Jenderal Pemasyarakatan Nomor: PAS-58.OT.02.02 Tahun 2019 tentang Instrumen Screening Penempatan Narapidana (ISPN).</li>
+                                <li>Surat Edaran Direktorat Jenderal Pemasyarakatan Nomor: PAS.6.176-PK.01.04.03 Tahun 2019 tentang Penilaian Perubahan Perilaku dan Pemenuhan Kebutuhan bagi Klien.</li>
+                                <li>Surat Edaran Direktorat Jenderal Pemasyarakatan Nomor: PAS-PK.02.02-1862 Tahun 2022 tentang Penggunaan Instrumen Asesmen Guna Penurunan Tingkat Risiko dalam Pemberian Hak Bersyarat bagi Narapidana.</li>
+                            </ol>
+                        </li>
+                    </ol>
+
+                    <p style="font-weight:bold; margin:10px 0 4px 0;">B. KEGIATAN YANG DILAKSANAKAN</p>
+                    <p style="margin:0 0 6px 0; text-align:justify;">Melaksanakan Asesmen risiko dan kebutuhan dalam rangka menilai tingkat risiko, perubahan perilaku, penurunan risiko, serta screening penempatan bagi Klien:</p>
+                    <table style="width:100%; margin:0 0 10px 14px; font-size:9pt;">
+                        <tr><td style="width:28%;">Nama</td><td style="width:2%;">:</td><td><b>${esc(d.nama_klien)}</b></td></tr>
+                        <tr><td>Nomor Register</td><td>:</td><td>${esc(info.no_register)}</td></tr>
+                        <tr><td>Perkara</td><td>:</td><td>${esc(d.tindak_pidana_cetak)}</td></tr>
+                        <tr><td>Lama Pidana</td><td>:</td><td>${esc(d.lama_pidana_cetak)}</td></tr>
+                        <tr><td>Tanggal Pelaksanaan</td><td>:</td><td>${esc(info.tanggal_cetak)}</td></tr>
+                    </table>
+
+                    <p style="font-weight:bold; margin:10px 0 4px 0;">C. HASIL YANG DICAPAI</p>
+                    <table class="ispn-tbl">
+                        <tr><td colspan="3" class="ispn-head">PENORMAAN AKHIR</td></tr>
+                        <tr class="ispn-sub"><td style="width:8%;text-align:center;">No</td><td>Variabel</td><td style="width:24%;text-align:center;">Nilai</td></tr>
+                        <tr><td style="text-align:center;">1</td><td>Dimensi Risiko</td><td style="text-align:center;">${fmtDec(s.var1, 3)}</td></tr>
+                        <tr><td style="text-align:center;">2</td><td>Lama Pidana</td><td style="text-align:center;">${fmtDec(s.var2, 3)}</td></tr>
+                        <tr><td style="text-align:center;">3</td><td>Sisa Pidana</td><td style="text-align:center;">${fmtDec(s.var3, 3)}</td></tr>
+                        <tr><td style="text-align:center;">4</td><td>Tindak Pidana</td><td style="text-align:center;">${fmtDec(s.var4, 3)}</td></tr>
+                        <tr class="ispn-total"><td colspan="2">NILAI FINAL — REKOMENDASI: ${esc(s.kategori)}</td><td style="text-align:center;">${fmtDec(s.skorFinal, 2)}</td></tr>
+                    </table>
+
+                    <p style="font-weight:bold; margin:10px 0 4px 0;">D. KESIMPULAN DAN SARAN</p>
+                    <p style="margin:0 0 4px 0;"><b>1. Kesimpulan:</b></p>
+                    <ol style="margin:0 0 6px 18px; padding:0; text-align:justify;">
+                        <li>Rekomendasi penempatan Klien dapat ditempatkan di Lapas dengan kategori <b>${esc(s.kategori)}</b> dengan nilai <b>${fmtDec(s.skorFinal, 2)}</b>.</li>
+                        <li>Klien telah menunjukkan perubahan perilaku menjadi lebih baik, menyesali perbuatannya, bertekad tidak mengulangi tindak pidana, dan aktif mengikuti kegiatan pembinaan di dalam Lapas sehingga layak dipertimbangkan untuk memperoleh hak <b>Remisi maupun hak Reintegrasi</b>.</li>
+                    </ol>
+                    <p style="margin:0 0 4px 0;"><b>2. Saran:</b></p>
+                    <ol style="margin:0 0 8px 18px; padding:0; text-align:justify;">
+                        <li>Program pembinaan bagi Klien diharapkan difokuskan pada pembinaan kepribadian serta pembinaan kemandirian sesuai bakat dan minat sebagai bekal berintegrasi di tengah masyarakat.</li>
+                        <li>Setelah mendapatkan program reintegrasi, Klien diharapkan dapat melanjutkan hidup dengan pekerjaan yang positif dan menghindari potensi pengulangan tindak pidana.</li>
+                    </ol>
+
+                    <p style="font-weight:bold; margin:10px 0 4px 0;">E. PENUTUP</p>
+                    <p style="margin:0 0 14px 0;">Demikian laporan kegiatan Asesmen ini dibuat untuk dapat dipergunakan sebagaimana mestinya.</p>
+
+                    <table style="width:100%; font-size:9pt;">
+                        <tr>
+                            <td style="width:55%;"></td>
+                            <td style="width:45%; text-align:center;">
+                                <div>Dibuat di : Jakarta</div>
+                                <div>Pada tanggal : ${esc(info.tanggal_cetak)}</div>
+                                <div style="font-weight:bold; margin-top:4px;">Asesor</div>
+                                ${ttdHtml}
+                                <div style="font-weight:bold; text-decoration:underline;">${esc(info.nama_petugas)}</div>
+                                <div>NIP. ${esc(info.nip_petugas)}</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('dokumenPdfIspn').innerHTML = html;
+
+            const qrEl = document.getElementById('pdfIspnQrCode');
+            if (qrEl && typeof QRCode !== 'undefined') {
+                qrEl.innerHTML = '';
+                const qrText = `ISPN a.n. ${d.nama_klien} | Asesor: ${info.nama_petugas} | Tanggal: ${info.tanggal_cetak} | Skor: ${fmtDec(s.skorFinal, 2)} | ${s.kategori}`;
+                new QRCode(qrEl, { text: qrText, width: 78, height: 78, correctLevel: QRCode.CorrectLevel.M });
+            }
+        }
+
+        function unduhPdfIspn(namaKlien) {
+            const element = document.getElementById('dokumenPdfIspn');
+            const safeName = (namaKlien || 'Klien').replace(/[^a-zA-Z0-9]+/g, '_');
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: `Asesmen_ISPN_${safeName}.pdf`,
+                image: { type: 'jpeg', quality: 0.96 },
+                html2canvas: { scale: 2, useCORS: true, logging: false },
+                pagebreak: { mode: ['css', 'legacy'] },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            return html2pdf().set(opt).from(element).save();
+        }
+
+        async function simpanDanCetak() {
+            const payload = kumpulkanPayloadIspn();
+            if (!payload.skor.tp1Nama) {
+                Swal.fire({ ...swalLightTheme, icon: 'warning', title: 'Tindak Pidana Belum Dipilih', text: 'Silakan pilih Tindak Pidana Utama (Variabel IV) terlebih dahulu.', confirmButtonColor: '#4f46e5' });
+                return;
+            }
+
+            Swal.fire({
+                ...swalLightTheme,
+                title: 'Menyimpan & Membuat PDF ISPN...',
+                text: 'Menyimpan ke Supabase dan menyusun Lembar Isian + Laporan Remisi.',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            try {
+                if (globalPetugasId) {
+                    if (payload.info.nip_petugas && payload.info.nip_petugas !== '-') localStorage.setItem('silimbat_nip_' + globalPetugasId, payload.info.nip_petugas);
+                    if (payload.info.jabatan_petugas && payload.info.jabatan_petugas !== '-') localStorage.setItem('silimbat_jabatan_' + globalPetugasId, payload.info.jabatan_petugas);
+                }
+
+                if (supabaseClient) {
+                    const { data } = await supabaseClient.auth.getSession();
+                    const petugasId = data?.session?.user?.id || globalPetugasId;
+
+                    const rowInsert = {
+                        nama_klien: payload.demografi.nama_klien,
+                        no_register: payload.info.no_register,
+                        tanggal_penilaian: payload.info.tanggal_penilaian,
+                        lokasi_screening: payload.info.lokasi_screening,
+                        jenis_kelamin: payload.demografi.jenis_kelamin,
+                        tindak_pidana: payload.demografi.tindak_pidana_cetak,
+                        lama_pidana: payload.skor.lamaPidana,
+                        sisa_pidana: payload.skor.sisaPidana,
+                        skor_final: payload.skor.skorFinal,
+                        kategori: payload.skor.kategori,
+                        nama_petugas: payload.info.nama_petugas,
+                        petugas_id: petugasId,
+                        detail_jawaban: payload
+                    };
+
+                    const { error } = await supabaseClient.from('asesmen_ispn').insert([rowInsert]);
+                    if (error) throw error;
+                }
+
+                bangunTemplatePdfIspn(payload);
+                setTimeout(() => {
+                    unduhPdfIspn(payload.demografi.nama_klien).then(() => {
+                        Swal.fire({
+                            ...swalLightTheme,
+                            icon: 'success',
+                            title: 'Asesmen ISPN Tersimpan!',
+                            text: 'Data berhasil disimpan ke Supabase dan file PDF gabungan telah diunduh otomatis.',
+                            confirmButtonText: 'Kembali ke Dashboard',
+                            confirmButtonColor: '#4f46e5',
+                            allowOutsideClick: false
+                        }).then(() => kembaliKeDashboard());
+                    });
+                }, 250);
+
+            } catch (error) {
+                Swal.fire({
+                    ...swalLightTheme,
+                    icon: 'error',
+                    title: 'Gagal Menyimpan ke Supabase',
+                    text: error.message || 'Pastikan tabel asesmen_ispn sudah dibuat di Supabase.',
+                    confirmButtonColor: '#4f46e5'
+                });
+            }
+        }
+
+        // ==================== FOTO PORTRAIT 3:4 & KAMERA ====================
+        function kompresDanCropPortrait(imgEl, cb) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 450; canvas.height = 600;
+            const ctx = canvas.getContext('2d');
+            const sw0 = imgEl.videoWidth || imgEl.naturalWidth || imgEl.width;
+            const sh0 = imgEl.videoHeight || imgEl.naturalHeight || imgEl.height;
+            const targetR = 450 / 600, srcR = sw0 / sh0;
+            let sx = 0, sy = 0, sw = sw0, sh = sh0;
+            if (srcR > targetR) { sw = sh0 * targetR; sx = (sw0 - sw) / 2; }
+            else { sh = sw0 / targetR; sy = (sh0 - sh) / 2; }
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 450, 600);
+            ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, 450, 600);
+            cb(canvas.toDataURL('image/jpeg', 0.85));
+        }
+        function handleUploadFoto(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                const img = new Image();
+                img.onload = () => kompresDanCropPortrait(img, url => {
+                    fotoKlienBase64 = url;
+                    document.getElementById('imgPreviewFoto').src = url;
+                    document.getElementById('imgPreviewFoto').classList.remove('hidden');
+                    document.getElementById('placeholderFoto').classList.add('hidden');
+                    document.getElementById('btnHapusFoto').classList.remove('hidden');
+                });
+                img.src = ev.target.result;
+            };
+            r.readAsDataURL(file);
+        }
+        function hapusFotoKlien() {
+            fotoKlienBase64 = '';
+            document.getElementById('imgPreviewFoto').classList.add('hidden');
+            document.getElementById('placeholderFoto').classList.remove('hidden');
+            document.getElementById('btnHapusFoto').classList.add('hidden');
+            document.getElementById('inputFotoFile').value = '';
+        }
+        async function mulaiStreamKamera() {
+            const video = document.getElementById('videoKamera');
+            if (streamKamera) streamKamera.getTracks().forEach(t => t.stop());
+            streamKamera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode }, audio: false });
+            video.srcObject = streamKamera;
+        }
+        async function bukaModalKamera() {
+            if (!navigator.mediaDevices?.getUserMedia) {
+                Swal.fire({ ...swalLightTheme, icon: 'info', title: 'Kamera Tidak Tersedia', text: 'Gunakan tombol Upload Foto.', confirmButtonColor: '#4f46e5' });
+                return;
+            }
+            const modal = document.getElementById('modalKamera');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            try { await mulaiStreamKamera(); }
+            catch (e) { tutupModalKamera(); Swal.fire({ ...swalLightTheme, icon: 'warning', title: 'Izin Kamera Ditolak', confirmButtonColor: '#4f46e5' }); }
+        }
+        async function gantiArahKamera() {
+            currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+            try { await mulaiStreamKamera(); } catch (e) {}
+        }
+        function jepretFotoKamera() {
+            const video = document.getElementById('videoKamera');
+            if (!video?.videoWidth) return;
+            kompresDanCropPortrait(video, url => {
+                fotoKlienBase64 = url;
+                document.getElementById('imgPreviewFoto').src = url;
+                document.getElementById('imgPreviewFoto').classList.remove('hidden');
+                document.getElementById('placeholderFoto').classList.add('hidden');
+                document.getElementById('btnHapusFoto').classList.remove('hidden');
+                tutupModalKamera();
+            });
+        }
+        function tutupModalKamera() {
+            const modal = document.getElementById('modalKamera');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+            if (streamKamera) { streamKamera.getTracks().forEach(t => t.stop()); streamKamera = null; }
+        }
+
+        // ==================== SIGNATURE PAD, AUTH & UI ====================
+        function initSignaturePad() {
+            if (typeof SignaturePad === 'undefined') {
+                padAsesor = { isEmpty: () => true, clear: () => {}, toDataURL: () => '' };
+                return;
+            }
+            const c = document.getElementById('canvasAsesor');
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            c.width = c.offsetWidth * ratio; c.height = c.offsetHeight * ratio;
+            c.getContext('2d').scale(ratio, ratio);
+            padAsesor = new SignaturePad(c, { penColor: 'rgb(30, 41, 59)' });
+            document.getElementById('btnClearAsesor').addEventListener('click', () => padAsesor.clear());
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebarOverlay').classList.toggle('hidden');
+        }
+        function togglePanduan() {
+            const k = document.getElementById('kontenPanduan');
+            k.classList.toggle('hidden');
+            document.getElementById('labelTogglePanduan').innerText = k.classList.contains('hidden') ? 'Tampilkan' : 'Sembunyikan';
+            document.getElementById('iconTogglePanduan').className = k.classList.contains('hidden') ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
+        }
+        function kembaliKeDashboard() { window.location.href = 'asesmen.html?tab=ispn'; }
+
+        async function cekSesiLogin() {
+            const isPreview = ['about:', 'blob:', 'file:'].includes(window.location.protocol) || !window.location.hostname || window.location.href.includes('unused.url');
+            if (!supabaseClient) return;
+            try {
+                const { data } = await supabaseClient.auth.getSession();
+                if (!data.session) {
+                    if (!isPreview) window.location.href = 'index.html';
+                    return;
+                }
+                globalPetugasId = data.session.user.id;
+                const userMeta = data.session.user.user_metadata || {};
+                if (userMeta.unit_kerja) globalUnitKerja = userMeta.unit_kerja;
+                if (userMeta.nama_petugas) {
+                    globalNamaPetugas = userMeta.nama_petugas;
+                    document.getElementById('userName').innerText = userMeta.nama_petugas;
+                    document.getElementById('userRole').innerText = userMeta.jabatan || 'Petugas Bapas';
+                    document.getElementById('namaPetugas').value = userMeta.nama_petugas;
+
+                    const nipProfil = (userMeta.nip || userMeta.nip_petugas || localStorage.getItem('silimbat_nip_' + globalPetugasId) || '').trim();
+                    if (nipProfil) document.getElementById('nipPetugas').value = nipProfil;
+
+                    const jabGab = [userMeta.jabatan, userMeta.unit_kerja].filter(Boolean).join(' - ');
+                    const jabProfil = (jabGab || localStorage.getItem('silimbat_jabatan_' + globalPetugasId) || '').trim();
+                    if (jabProfil) document.getElementById('jabatanPetugas').value = jabProfil;
+
+                    if (userMeta.avatar_base64) {
+                        const imgHtml = `<img src="${userMeta.avatar_base64}" class="w-full h-full object-cover">`;
+                        document.getElementById('userInitialContainer').innerHTML = imgHtml;
+                        document.getElementById('mobileUserInitialContainer').innerHTML = imgHtml;
+                    } else {
+                        const init = userMeta.nama_petugas.charAt(0).toUpperCase();
+                        document.getElementById('userInitial').innerText = init;
+                        document.getElementById('mobileUserInitial').innerText = init;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function prosesLogout() {
+            Swal.fire({ ...swalLightTheme, title: 'Keluar Sistem?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Keluar' })
+                .then(async res => {
+                    if (res.isConfirmed) {
+                        if (supabaseClient) await supabaseClient.auth.signOut();
+                        window.location.href = 'index.html';
+                    }
+                });
+        }
+
+        window.addEventListener('load', () => {
+            renderFormDinamis();
+            initSignaturePad();
+            cekSesiLogin();
+        });
+    </script>
+</body>
+</html>

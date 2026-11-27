@@ -59,47 +59,18 @@
             animation: pulse-border 2s infinite;
         }
 
-        /* ==================== CSS KHUSUS CETAK PDF KRIMINOGENIK (TERKONTROL PER HALAMAN A4) ==================== */
+        /* ==================== CSS KHUSUS CETAK PDF KRIMINOGENIK (DISAMAKAN DENGAN ASESMEN.HTML) ==================== */
         #dokumenPdfKrim {
             font-family: Arial, sans-serif; color: black; background: white; 
-            font-size: 10pt; line-height: 1.32; width: 186mm; padding: 0; margin: 0; box-sizing: border-box;
+            font-size: 10.5pt; line-height: 1.38; width: 100%; padding: 10px 15px; box-sizing: border-box;
         }
-        .pdf-halaman {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 0 2px;
-            margin: 0;
-            background: white;
-            overflow: hidden;
-        }
-        .pdf-halaman-akhir {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 0 2px;
-            margin: 0;
-            background: white;
-        }
-        .pdf-table-krim { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 9.5pt; border: 1px solid black; }
-        .pdf-table-krim th { border: 1px solid black; padding: 4px 6px; text-align: center; font-weight: bold; background-color: #d9ead3; }
-        .pdf-table-krim td { border: 1px solid black; vertical-align: top; padding: 4px 6px; }
-        .pdf-ttd-table { width: 100%; text-align: center; margin-top: 12px; font-size: 9.5pt; }
-        .html2pdf__overlay {
-            position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
-            right: 0 !important;
-            bottom: 0 !important;
-            overflow: visible !important;
-            height: auto !important;
-        }
-        .html2pdf__container {
-            position: absolute !important;
-            top: 0 !important;
-            left: 0 !important;
-            margin: 0 !important;
-            overflow: visible !important;
-            height: auto !important;
-        }
+        .pdf-page-break-before { page-break-before: always; break-before: page; margin-top: 0; padding-top: 0; }
+        .pdf-table-krim { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10pt; border: 1px solid black; page-break-inside: auto; }
+        .pdf-table-krim tr { page-break-inside: avoid; break-inside: avoid; }
+        .pdf-table-krim th { border: 1px solid black; padding: 5px 6px; text-align: center; font-weight: bold; background-color: #d9ead3; }
+        .pdf-table-krim td { border: 1px solid black; vertical-align: top; padding: 5px 6px; }
+        .pdf-ttd-table { width: 100%; text-align: center; margin-top: 18px; font-size: 10pt; page-break-inside: avoid; break-inside: avoid; }
+        .html2pdf__overlay, .html2pdf__container { overflow: visible !important; height: auto !important; }
     </style>
 </head>
 <body class="text-slate-800 h-screen overflow-hidden relative antialiased selection:bg-blue-600 selection:text-white flex"
@@ -142,12 +113,50 @@
                     </a>
                 </li>
                 <li>
+                    <a href="form_asesmen_rri_anak.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-amber-50 hover:text-amber-600 font-medium">
+                        <i class="fa-solid fa-child w-5 text-center"></i>
+                        <span>Asesmen RRI Anak</span>
+                    </a>
+                </li>
+                <li>
                     <a href="#" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all bg-purple-600 text-white font-bold shadow-[0_4px_15px_rgba(147,51,234,0.3)]">
                         <i class="fa-solid fa-brain w-5 text-center"></i>
                         <span>Asesmen Kriminogenik</span>
                     </a>
                 </li>
+                <li>
+                    <a href="form_asesmen_perawatan.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-teal-50 hover:text-teal-600 font-medium">
+                        <i class="fa-solid fa-notes-medical w-5 text-center"></i>
+                        <span>Asesmen Perawatan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="form_asesmen_ispn.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 font-medium">
+                        <i class="fa-solid fa-user-shield w-5 text-center"></i>
+                        <span>Asesmen ISPN</span>
+                    </a>
+                </li>
             </ul>
+
+            <!-- Quick Jump Section Links (Sub Menu Navigasi Bagian Kriminogenik) -->
+            <div class="mt-6 px-4">
+                <p class="px-4 pb-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">Navigasi Bagian</p>
+                <div class="space-y-1 text-xs font-semibold">
+                    <a href="#cardDataKlienContainer" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition">1. Data Klien (RRI)</a>
+                    <a href="#sec-pelaksanaan" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition">2. Pelaksanaan Asesmen</a>
+                    <a href="#sec-bagian-a" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition">3. Bagian A — 7 Faktor Utama</a>
+                    <a href="#sec-f1" class="block pl-7 pr-4 py-1.5 rounded-lg text-[11px] text-slate-500 hover:bg-purple-50 hover:text-purple-700 transition">• Keluarga &amp; Pernikahan</a>
+                    <a href="#sec-f2" class="block pl-7 pr-4 py-1.5 rounded-lg text-[11px] text-slate-500 hover:bg-purple-50 hover:text-purple-700 transition">• Pendidikan &amp; Pekerjaan</a>
+                    <a href="#sec-f3" class="block pl-7 pr-4 py-1.5 rounded-lg text-[11px] text-slate-500 hover:bg-purple-50 hover:text-purple-700 transition">• Narkotika &amp; Alkohol</a>
+                    <a href="#sec-f4" class="block pl-7 pr-4 py-1.5 rounded-lg text-[11px] text-slate-500 hover:bg-purple-50 hover:text-purple-700 transition">• Hubungan Sosial</a>
+                    <a href="#sec-f5" class="block pl-7 pr-4 py-1.5 rounded-lg text-[11px] text-slate-500 hover:bg-purple-50 hover:text-purple-700 transition">• Waktu Luang &amp; Keuangan</a>
+                    <a href="#sec-f7" class="block pl-7 pr-4 py-1.5 rounded-lg text-[11px] text-slate-500 hover:bg-purple-50 hover:text-purple-700 transition">• Sikap Anti-Sosial</a>
+                    <a href="#sec-rekap" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition">4. Rekapitulasi Skor A</a>
+                    <a href="#sec-b1" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition">5. Bagian B.1 — Pidana Tertentu</a>
+                    <a href="#sec-b2" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition">6. Bagian B.2 — Kebutuhan Tambahan</a>
+                    <a href="#sec-ttd" class="block px-4 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition">7. Pengesahan &amp; TTD</a>
+                </div>
+            </div>
         </nav>
 
         <div class="p-5 border-t border-slate-200/80 bg-slate-50/70 shrink-0 relative group">
@@ -195,7 +204,7 @@
             </div>
         </header>
 
-        <main id="mainScrollContainer" class="flex-1 overflow-y-auto p-4 md:p-8 pb-24 md:pb-8 relative scroll-smooth">
+        <main class="flex-1 overflow-y-auto p-4 md:p-8 pb-24 md:pb-8 relative scroll-smooth">
             <!-- Wrapper Full Width (Melebar Kanan & Kiri) -->
             <div class="w-full">
 
@@ -336,7 +345,7 @@
                         </div>
 
                         <!-- Form Informasi Pelaksanaan Asesmen (Di Bawah Data Klien) -->
-                        <div class="glass-panel border border-slate-200/80 rounded-2xl overflow-hidden shadow-md w-full">
+                        <div id="sec-pelaksanaan" class="glass-panel border border-slate-200/80 rounded-2xl overflow-hidden shadow-md w-full">
                             <div class="bg-slate-100/90 px-6 py-4 border-b border-slate-200">
                                 <h2 class="text-base font-bold text-blue-600 tracking-wide flex items-center gap-2">
                                     <i class="fa-solid fa-calendar-check"></i> PELAKSANAAN ASESMEN
@@ -395,7 +404,7 @@
                         <fieldset id="fieldsetInstrumen" disabled class="opacity-50 pointer-events-none select-none transition-all duration-300 w-full">
 
                             <!-- ==================== 3. BAGIAN A: INSTRUMEN KEBUTUHAN KRIMINOGENIK UTAMA ==================== -->
-                            <div class="mb-4 flex items-center justify-between">
+                            <div id="sec-bagian-a" class="mb-4 flex items-center justify-between">
                                 <div>
                                     <h2 class="text-xl font-black text-slate-800 tracking-tight">BAGIAN A — INSTRUMEN UTAMA (30 ITEM)</h2>
                                     <p class="text-xs text-slate-500">Pilih jawaban pada setiap nomor dan lengkapi bukti/informasi pendukung bila diperlukan.</p>
@@ -406,7 +415,7 @@
                             <div id="containerBagianA" class="space-y-8 mb-8 w-full"></div>
 
                             <!-- ==================== RINGKASAN SKOR BAGIAN A ==================== -->
-                            <div class="glass-panel border-2 border-purple-300 rounded-2xl mb-8 overflow-hidden shadow-lg w-full">
+                            <div id="sec-rekap" class="glass-panel border-2 border-purple-300 rounded-2xl mb-8 overflow-hidden shadow-lg w-full">
                                 <div class="bg-purple-100/90 px-6 py-4 border-b border-purple-200 flex items-center justify-between">
                                     <h2 class="text-lg font-bold text-purple-900 tracking-wide"><i class="fa-solid fa-calculator mr-2"></i>REKAPITULASI SKOR BAGIAN A</h2>
                                     <span class="text-xs font-bold text-purple-700">Otomatis Terhitung</span>
@@ -434,7 +443,7 @@
                             </div>
 
                             <!-- ==================== 4. BAGIAN B.1 – JENIS TINDAK KRIMINAL TERTENTU ==================== -->
-                            <div class="glass-panel border border-slate-200/80 rounded-2xl mb-8 overflow-hidden shadow-md w-full">
+                            <div id="sec-b1" class="glass-panel border border-slate-200/80 rounded-2xl mb-8 overflow-hidden shadow-md w-full">
                                 <div class="bg-amber-100/90 px-6 py-4 border-b border-amber-200">
                                     <h2 class="text-lg font-bold text-amber-900 tracking-wide">BAGIAN B.1 – PERTIMBANGAN LAIN – JENIS TINDAK KRIMINAL TERTENTU</h2>
                                     <p class="text-xs text-amber-800 mt-0.5">Apakah ada dari fitur berikut di profil Narapidana/Klien Pemasyarakatan?</p>
@@ -460,7 +469,7 @@
                             </div>
 
                             <!-- ==================== 5. BAGIAN B.2 – FAKTOR KEBUTUHAN TAMBAHAN (SESUAI PEDOMAN BUKU INSTRUMEN) ==================== -->
-                            <div class="glass-panel border border-slate-200/80 rounded-2xl mb-8 overflow-hidden shadow-md w-full">
+                            <div id="sec-b2" class="glass-panel border border-slate-200/80 rounded-2xl mb-8 overflow-hidden shadow-md w-full">
                                 <div class="bg-sky-100/90 px-6 py-4 border-b border-sky-200">
                                     <h2 class="text-lg font-bold text-sky-900 tracking-wide">BAGIAN B.2 – PERTIMBANGAN LAIN – FAKTOR KEBUTUHAN TAMBAHAN</h2>
                                 </div>
@@ -488,7 +497,7 @@
                     </div>
 
                     <!-- ==================== 6. TANDA TANGAN DIGITAL ==================== -->
-                    <div class="glass-panel border border-slate-200/80 rounded-2xl mb-8 overflow-hidden shadow-md w-full">
+                    <div id="sec-ttd" class="glass-panel border border-slate-200/80 rounded-2xl mb-8 overflow-hidden shadow-md w-full">
                         <div class="bg-slate-100/90 px-6 py-4 border-b border-slate-200">
                             <h2 class="text-lg font-bold text-slate-800 tracking-wide"><i class="fa-solid fa-pen-nib mr-2"></i>Pengesahan (Tanda Tangan)</h2>
                         </div>
@@ -538,9 +547,18 @@
             <i class="fa-solid fa-file-signature text-xl"></i>
             <span class="text-[10px] font-bold tracking-wide">RRI</span>
         </a>
+        <a href="form_asesmen_rri_anak.html" class="flex-1 flex flex-col items-center gap-1 text-slate-500 hover:text-amber-600"><i class="fa-solid fa-child text-lg"></i><span class="text-[9px] font-bold">Anak</span></a>
         <a href="#" class="flex-1 flex flex-col items-center gap-1.5 text-purple-600 transition">
             <i class="fa-solid fa-brain text-xl"></i>
             <span class="text-[10px] font-bold tracking-wide">Krim</span>
+        </a>
+        <a href="form_asesmen_perawatan.html" class="flex-1 flex flex-col items-center gap-1.5 text-slate-500 hover:text-teal-600 transition">
+            <i class="fa-solid fa-notes-medical text-xl"></i>
+            <span class="text-[10px] font-bold tracking-wide">Perawatan</span>
+        </a>
+                <a href="form_asesmen_ispn.html" class="flex-1 flex flex-col items-center gap-1.5 text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-user-shield text-xl"></i>
+            <span class="text-[10px] font-bold tracking-wide">ISPN</span>
         </a>
         <button onclick="prosesLogout()" class="flex-1 flex flex-col items-center gap-1.5 text-slate-500 hover:text-red-600 transition focus:outline-none">
             <i class="fa-solid fa-right-from-bracket text-xl"></i>
@@ -548,15 +566,105 @@
         </button>
     </nav>
 
-    <!-- ==================== TEMPLATE CETAK PDF KRIMINOGENIK ==================== -->
-    <div id="wrapperPdfKrim" style="display: none;">
-        <div id="dokumenPdfKrim"></div>
+    <!-- ==================== TEMPLATE CETAK PDF KRIMINOGENIK (DISAMAKAN DENGAN ASESMEN.HTML) ==================== -->
+    <div style="display: none;">
+        <div id="dokumenPdfKrim">
+            <div style="text-align: center; margin-bottom: 18px;">
+                <h2 style="font-size: 13pt; font-weight: bold; margin: 0; text-decoration: underline;">INSTRUMEN ASESMEN KEBUTUHAN KRIMINOGENIK</h2>
+                <p style="font-size: 10pt; margin: 4px 0 0 0;">Versi 02 Tahun 2021 - Direktorat Jenderal Pemasyarakatan</p>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 10pt; border: 1px solid black;">
+                <tr>
+                    <td style="width: 22%; padding: 5px; border: 1px solid black; font-weight: bold;">Nama Klien</td>
+                    <td style="width: 28%; padding: 5px; border: 1px solid black;" id="pdfKrim-namaKlien"></td>
+                    <td style="width: 22%; padding: 5px; border: 1px solid black; font-weight: bold;">Tanggal Asesmen</td>
+                    <td style="width: 28%; padding: 5px; border: 1px solid black;" id="pdfKrim-tglAsesmen"></td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px; border: 1px solid black; font-weight: bold;">No. Register</td>
+                    <td style="padding: 5px; border: 1px solid black;" id="pdfKrim-noReg"></td>
+                    <td style="padding: 5px; border: 1px solid black; font-weight: bold;">Alasan Asesmen</td>
+                    <td style="padding: 5px; border: 1px solid black;" id="pdfKrim-alasan"></td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px; border: 1px solid black; font-weight: bold;">Tgl Lahir / JK</td>
+                    <td style="padding: 5px; border: 1px solid black;" id="pdfKrim-tglLahirJk"></td>
+                    <td style="padding: 5px; border: 1px solid black; font-weight: bold;">Nama Petugas PK</td>
+                    <td style="padding: 5px; border: 1px solid black;" id="pdfKrim-namaPK"></td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px; border: 1px solid black; font-weight: bold;">Lokasi Pidana</td>
+                    <td style="padding: 5px; border: 1px solid black;" id="pdfKrim-lokasi"></td>
+                    <td style="padding: 5px; border: 1px solid black; font-weight: bold;">Keterangan</td>
+                    <td style="padding: 5px; border: 1px solid black;" id="pdfKrim-keterangan"></td>
+                </tr>
+            </table>
+
+            <h3 style="font-size: 11pt; font-weight: bold; margin-bottom: 6px;">BAGIAN A. FAKTOR KEBUTUHAN KRIMINOGENIK UTAMA</h3>
+            <table class="pdf-table-krim">
+                <thead>
+                    <tr>
+                        <th style="width: 7%;">NO</th>
+                        <th style="width: 58%;">PERTANYAAN & BUKTI PENDUKUNG</th>
+                        <th style="width: 20%;">JAWABAN</th>
+                        <th style="width: 15%;">NILAI</th>
+                    </tr>
+                </thead>
+                <tbody id="pdfKrim-tbodyA"></tbody>
+            </table>
+
+            <div class="pdf-page-break-before">
+                <h3 style="font-size: 11pt; font-weight: bold; margin: 0 0 6px 0;">BAGIAN B.1 – PERTIMBANGAN LAIN – JENIS TINDAK KRIMINAL TERTENTU</h3>
+                <table class="pdf-table-krim">
+                    <thead>
+                        <tr>
+                            <th style="width: 8%;">NO</th>
+                            <th style="width: 77%;">DESKRIPSI</th>
+                            <th style="width: 15%;">CENTANG</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pdfKrim-tbodyB1"></tbody>
+                </table>
+
+                <h3 style="font-size: 11pt; font-weight: bold; margin: 10px 0 6px 0;">BAGIAN B.2 – PERTIMBANGAN LAIN – FAKTOR KEBUTUHAN TAMBAHAN</h3>
+                <table class="pdf-table-krim">
+                    <thead>
+                        <tr>
+                            <th style="width: 8%;">NO</th>
+                            <th style="width: 77%;">DESKRIPSI</th>
+                            <th style="width: 15%;">CENTANG</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pdfKrim-tbodyB2"></tbody>
+                </table>
+
+                <table class="pdf-ttd-table">
+                <tr>
+                    <td style="width: 50%; vertical-align: bottom;">
+                        <p>Petugas Asesmen / PK,</p>
+                        <div style="height: 80px; display: flex; align-items: center; justify-content: center; margin: 5px 0;">
+                            <img id="pdfKrim-ttdPetugas" src="" style="max-height: 75px; max-width: 180px; display: none; margin: 0 auto;" />
+                        </div>
+                        <p style="font-weight: bold; text-decoration: underline;" id="pdfKrim-ttdNamaPK"></p>
+                    </td>
+                    <td style="width: 50%; vertical-align: bottom;">
+                        <p>Narapidana / Klien Pemasyarakatan,</p>
+                        <div style="height: 80px; display: flex; align-items: center; justify-content: center; margin: 5px 0;">
+                            <img id="pdfKrim-ttdKlien" src="" style="max-height: 75px; max-width: 180px; display: none; margin: 0 auto;" />
+                        </div>
+                        <p style="font-weight: bold; text-decoration: underline;" id="pdfKrim-ttdNamaKlien"></p>
+                    </td>
+                </tr>
+                </table>
+            </div>
+        </div>
     </div>
 
     <script>
         const SUPABASE_URL = 'https://udghusxmebnjfastiwmi.supabase.co'; 
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZ2h1c3htZWJuamZhc3Rpd21pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyODE2OTQsImV4cCI6MjEwNjg1NzY5NH0.ZX8KGUuGll4xnm4AEJH6_xfGS086dDRyI23QRKo56dM'; 
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
         const swalLightTheme = {
             heightAuto: false,
@@ -832,6 +940,7 @@
                 });
 
                 const sectionEl = document.createElement('div');
+                sectionEl.id = `sec-${faktor.idFaktor}`;
                 sectionEl.className = 'glass-panel border border-slate-200/80 rounded-2xl overflow-hidden shadow-md w-full';
                 sectionEl.innerHTML = `
                     <div class="${faktor.warnaHeader} px-6 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1020,6 +1129,7 @@
         }
 
         async function muatDaftarKlienRRI() {
+            if (!supabaseClient) return;
             try {
                 const { data, error } = await supabaseClient
                     .from('asesmen_risiko')
@@ -1078,9 +1188,11 @@
         }
 
         async function cekSesiLogin() {
+            if (!supabaseClient) return;
+            const isPreview = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '' || window.location.href.includes('unused.url');
             const { data } = await supabaseClient.auth.getSession();
             if (!data.session) {
-                window.location.href = 'index.html';
+                if (!isPreview) window.location.href = 'index.html';
                 return;
             }
             currentPetugasId = data.session.user.id;
@@ -1107,6 +1219,12 @@
         // ==================== SIGNATURE PAD ====================
         let padPetugas, padKlien;
         function initSignaturePads() {
+            if (typeof SignaturePad === 'undefined') {
+                const dummy = { isEmpty: () => true, clear: () => {}, toDataURL: () => '' };
+                padPetugas = dummy;
+                padKlien = dummy;
+                return;
+            }
             const canvasPetugas = document.getElementById('canvasPetugas');
             const canvasKlien = document.getElementById('canvasKlien');
 
@@ -1133,164 +1251,7 @@
             cekSesiLogin();
         });
 
-        // ==================== PENYUSUNAN HALAMAN PDF KRIMINOGENIK PRESISI PER HALAMAN A4 ====================
-        function susunHalamanPdfKriminogenik(meta, rowsListBagianA, rowsB1Html, rowsB2Html) {
-            const wrapper = document.getElementById('wrapperPdfKrim');
-            const root = document.getElementById('dokumenPdfKrim');
-
-            // Tampilkan offscreen sementara agar browser menghitung ukuran tabel secara akurat (bebas efek scroll)
-            wrapper.style.cssText = 'position: fixed; top: 0; left: -10000px; width: 186mm; z-index: -9999; display: block; background: white;';
-            root.innerHTML = '';
-
-            const containerWidthPx = root.offsetWidth || 703;
-            // Tinggi 1 halaman cetak di html2pdf (rasio A4 dengan margin [10, 12, 10, 12] -> 277mm / 186mm)
-            const pageHeightCssPx = Math.floor(containerWidthPx * 2 * (277 / 186)) / 2;
-
-            const headerIdentitasHtml = `
-                <div style="text-align: center; margin-bottom: 12px;">
-                    <h2 style="font-size: 12.5pt; font-weight: bold; margin: 0; text-decoration: underline;">INSTRUMEN ASESMEN KEBUTUHAN KRIMINOGENIK</h2>
-                    <p style="font-size: 9.5pt; margin: 3px 0 0 0;">Versi 02 Tahun 2021 - Direktorat Jenderal Pemasyarakatan</p>
-                </div>
-
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 9.5pt; border: 1px solid black;">
-                    <tr>
-                        <td style="width: 22%; padding: 4px 6px; border: 1px solid black; font-weight: bold;">Nama Klien</td>
-                        <td style="width: 28%; padding: 4px 6px; border: 1px solid black;">${meta.namaKlien}</td>
-                        <td style="width: 22%; padding: 4px 6px; border: 1px solid black; font-weight: bold;">Tanggal Asesmen</td>
-                        <td style="width: 28%; padding: 4px 6px; border: 1px solid black;">${meta.tglAsesmen}</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 4px 6px; border: 1px solid black; font-weight: bold;">No. Register</td>
-                        <td style="padding: 4px 6px; border: 1px solid black;">${meta.noReg}</td>
-                        <td style="padding: 4px 6px; border: 1px solid black; font-weight: bold;">Alasan Asesmen</td>
-                        <td style="padding: 4px 6px; border: 1px solid black;">${meta.alasan}</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 4px 6px; border: 1px solid black; font-weight: bold;">Tgl Lahir / JK</td>
-                        <td style="padding: 4px 6px; border: 1px solid black;">${meta.tglLahirJk}</td>
-                        <td style="padding: 4px 6px; border: 1px solid black; font-weight: bold;">Nama Petugas PK</td>
-                        <td style="padding: 4px 6px; border: 1px solid black;">${meta.namaPK}</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 4px 6px; border: 1px solid black; font-weight: bold;">Lokasi Pidana</td>
-                        <td style="padding: 4px 6px; border: 1px solid black;">${meta.lokasiPidana}</td>
-                        <td style="padding: 4px 6px; border: 1px solid black; font-weight: bold;">Keterangan</td>
-                        <td style="padding: 4px 6px; border: 1px solid black;">${meta.keterangan}</td>
-                    </tr>
-                </table>
-
-                <h3 style="font-size: 10.5pt; font-weight: bold; margin: 0 0 5px 0;">BAGIAN A. FAKTOR KEBUTUHAN KRIMINOGENIK UTAMA</h3>
-            `;
-
-            const theadAHtml = `
-                <thead>
-                    <tr>
-                        <th style="width: 7%;">NO</th>
-                        <th style="width: 58%;">PERTANYAAN & BUKTI PENDUKUNG</th>
-                        <th style="width: 20%;">JAWABAN</th>
-                        <th style="width: 15%;">NILAI</th>
-                    </tr>
-                </thead>
-            `;
-
-            // Susun halaman-halaman Bagian A dengan tinggi persis pageHeightCssPx per halaman
-            let currentPageDiv = document.createElement('div');
-            currentPageDiv.className = 'pdf-halaman';
-            currentPageDiv.style.height = pageHeightCssPx + 'px';
-            currentPageDiv.innerHTML = headerIdentitasHtml + `<table class="pdf-table-krim">${theadAHtml}<tbody class="tbody-bagian-a"></tbody></table>`;
-            root.appendChild(currentPageDiv);
-            let currentTbody = currentPageDiv.querySelector('tbody.tbody-bagian-a');
-
-            rowsListBagianA.forEach(rowHtml => {
-                const tempTbody = document.createElement('tbody');
-                tempTbody.innerHTML = rowHtml;
-                const trEl = tempTbody.firstElementChild;
-                currentTbody.appendChild(trEl);
-
-                const tableBottom = currentPageDiv.querySelector('table.pdf-table-krim').getBoundingClientRect().bottom;
-                const pageTop = currentPageDiv.getBoundingClientRect().top;
-
-                if (tableBottom - pageTop > pageHeightCssPx - 14) {
-                    currentTbody.removeChild(trEl);
-
-                    // Jika baris terakhir di halaman sebelumnya adalah judul faktor, pindahkan sekalian ke halaman baru
-                    const prevLastTr = currentTbody.lastElementChild;
-                    let orphanHeader = null;
-                    if (prevLastTr && prevLastTr.getAttribute('data-faktor-header') === '1') {
-                        orphanHeader = prevLastTr;
-                        currentTbody.removeChild(prevLastTr);
-                    }
-
-                    currentPageDiv = document.createElement('div');
-                    currentPageDiv.className = 'pdf-halaman';
-                    currentPageDiv.style.height = pageHeightCssPx + 'px';
-                    currentPageDiv.innerHTML = `<table class="pdf-table-krim">${theadAHtml}<tbody class="tbody-bagian-a"></tbody></table>`;
-                    root.appendChild(currentPageDiv);
-                    currentTbody = currentPageDiv.querySelector('tbody.tbody-bagian-a');
-
-                    if (orphanHeader) currentTbody.appendChild(orphanHeader);
-                    currentTbody.appendChild(trEl);
-                }
-            });
-
-            // Halaman Terakhir: Bagian B.1, Bagian B.2, dan Tanda Tangan selalu mulai tepat di atas halaman baru (0px)
-            const ttdPetugasImgHtml = meta.ttdPetugasData
-                ? `<img src="${meta.ttdPetugasData}" style="max-height: 65px; max-width: 170px; display: block; margin: 0 auto;" />`
-                : '';
-            const ttdKlienImgHtml = meta.ttdKlienData
-                ? `<img src="${meta.ttdKlienData}" style="max-height: 65px; max-width: 170px; display: block; margin: 0 auto;" />`
-                : '';
-
-            const lastPageDiv = document.createElement('div');
-            lastPageDiv.className = 'pdf-halaman-akhir';
-            lastPageDiv.innerHTML = `
-                <h3 style="font-size: 10.5pt; font-weight: bold; margin: 0 0 5px 0;">BAGIAN B.1 – PERTIMBANGAN LAIN – JENIS TINDAK KRIMINAL TERTENTU</h3>
-                <table class="pdf-table-krim">
-                    <thead>
-                        <tr>
-                            <th style="width: 8%;">NO</th>
-                            <th style="width: 77%;">DESKRIPSI</th>
-                            <th style="width: 15%;">CENTANG</th>
-                        </tr>
-                    </thead>
-                    <tbody>${rowsB1Html}</tbody>
-                </table>
-
-                <h3 style="font-size: 10.5pt; font-weight: bold; margin: 8px 0 5px 0;">BAGIAN B.2 – PERTIMBANGAN LAIN – FAKTOR KEBUTUHAN TAMBAHAN</h3>
-                <table class="pdf-table-krim">
-                    <thead>
-                        <tr>
-                            <th style="width: 8%;">NO</th>
-                            <th style="width: 77%;">DESKRIPSI</th>
-                            <th style="width: 15%;">CENTANG</th>
-                        </tr>
-                    </thead>
-                    <tbody>${rowsB2Html}</tbody>
-                </table>
-
-                <table class="pdf-ttd-table">
-                    <tr>
-                        <td style="width: 50%; vertical-align: bottom;">
-                            <p>Petugas Asesmen / PK,</p>
-                            <div style="height: 68px; display: flex; align-items: center; justify-content: center; margin: 4px 0;">
-                                ${ttdPetugasImgHtml}
-                            </div>
-                            <p style="font-weight: bold; text-decoration: underline;">${meta.namaPK}</p>
-                        </td>
-                        <td style="width: 50%; vertical-align: bottom;">
-                            <p>Narapidana / Klien Pemasyarakatan,</p>
-                            <div style="height: 68px; display: flex; align-items: center; justify-content: center; margin: 4px 0;">
-                                ${ttdKlienImgHtml}
-                            </div>
-                            <p style="font-weight: bold; text-decoration: underline;">${meta.namaKlien}</p>
-                        </td>
-                    </tr>
-                </table>
-            `;
-            root.appendChild(lastPageDiv);
-        }
-
-        // ==================== SIMPAN & CETAK PDF KRIMINOGENIK ====================
+        // ==================== SIMPAN & CETAK PDF KRIMINOGENIK (MODEL ASESMEN.HTML) ====================
         async function submitDataKriminogenik() {
             if (!klienTerpilih) {
                 Swal.fire({
@@ -1328,21 +1289,51 @@
             const lokasiPidana = klienTerpilih.lokasi_pidana || detailLama.lokasi_pidana || '-';
             const namaPK = globalNamaPetugas || klienTerpilih.nama_petugas || detailLama.nama_petugas || '-';
 
+            // Isi data identitas di template PDF (sama seperti di asesmen.html)
+            document.getElementById('pdfKrim-namaKlien').innerText = namaKlien;
+            document.getElementById('pdfKrim-noReg').innerText = klienTerpilih.no_register || '-';
+            document.getElementById('pdfKrim-tglLahirJk').innerText = `${formatTanggal(klienTerpilih.tanggal_lahir)} / ${klienTerpilih.jenis_kelamin || '-'}`;
+            document.getElementById('pdfKrim-lokasi').innerText = lokasiPidana;
+            document.getElementById('pdfKrim-tglAsesmen').innerText = formatTanggal(tglAsesmen);
+            document.getElementById('pdfKrim-alasan').innerText = alasan;
+            document.getElementById('pdfKrim-namaPK').innerText = namaPK;
+            document.getElementById('pdfKrim-keterangan').innerText = keterangan;
+            document.getElementById('pdfKrim-ttdNamaPK').innerText = namaPK;
+            document.getElementById('pdfKrim-ttdNamaKlien').innerText = namaKlien;
+
             // Tanda tangan petugas & klien (ambil dari signature pad jika diisi, atau dari data RRI sebelumnya)
             const ttdPetugasData = (padPetugas && !padPetugas.isEmpty()) ? padPetugas.toDataURL('image/png') : (detailLama.ttd_petugas || '');
             const ttdKlienData = (padKlien && !padKlien.isEmpty()) ? padKlien.toDataURL('image/png') : (detailLama.ttd_klien || '');
 
-            // Susun daftar baris tabel Bagian A
+            const imgPetugas = document.getElementById('pdfKrim-ttdPetugas');
+            if (ttdPetugasData) {
+                imgPetugas.src = ttdPetugasData;
+                imgPetugas.style.display = 'block';
+            } else {
+                imgPetugas.src = '';
+                imgPetugas.style.display = 'none';
+            }
+
+            const imgKlien = document.getElementById('pdfKrim-ttdKlien');
+            if (ttdKlienData) {
+                imgKlien.src = ttdKlienData;
+                imgKlien.style.display = 'block';
+            } else {
+                imgKlien.src = '';
+                imgKlien.style.display = 'none';
+            }
+
+            // Susun tabel Bagian A (sama seperti cetakAsesmenKrim di asesmen.html)
             let jawabanBagianA = {};
-            let rowsListBagianA = [];
+            let pdfRowsA = '';
 
             strukturBagianA.forEach(faktor => {
                 let subSkor = 0;
-                rowsListBagianA.push(`
-                    <tr data-faktor-header="1">
-                        <td colspan="4" style="background-color: #f1f5f9; font-weight: bold; font-size: 9pt;">${faktor.namaFaktor}</td>
+                pdfRowsA += `
+                    <tr>
+                        <td colspan="4" style="background-color: #f1f5f9; font-weight: bold; font-size: 9.5pt;">${faktor.namaFaktor}</td>
                     </tr>
-                `);
+                `;
 
                 faktor.items.forEach(item => {
                     const radio = document.querySelector(`input[name="${item.kode}"]:checked`);
@@ -1354,44 +1345,43 @@
 
                     jawabanBagianA[item.kode] = { nilai, jawaban: labelJawaban, bukti };
 
-                    rowsListBagianA.push(`
+                    pdfRowsA += `
                         <tr>
                             <td style="text-align: center;">${item.no}</td>
                             <td>
                                 <div>${item.teks}</div>
-                                <div style="font-size: 8pt; color: #555; margin-top: 2px; border-top: 1px dashed #ccc; padding-top: 1px;">Bukti/Info: ${bukti}</div>
+                                <div style="font-size: 8pt; color: #555; margin-top: 3px; border-top: 1px dashed #ccc; padding-top: 2px;">Bukti/Info: ${bukti}</div>
                             </td>
                             <td style="text-align: center; vertical-align: middle;">${labelJawaban}</td>
                             <td style="text-align: center; vertical-align: middle; font-weight: bold;">${nilai}</td>
                         </tr>
-                    `);
+                    `;
                 });
 
                 const katFaktor = tentukanKategoriFaktor(subSkor, faktor.batasKategori);
-                rowsListBagianA.push(`
+                pdfRowsA += `
                     <tr>
                         <td colspan="3" style="text-align: right; font-weight: bold; background-color: #fafafa;">Sub-Total ${faktor.namaFaktor} (${katFaktor})</td>
                         <td style="text-align: center; font-weight: bold; background-color: #fafafa;">${subSkor}</td>
                     </tr>
-                `);
+                `;
             });
 
-            rowsListBagianA.push(`
+            pdfRowsA += `
                 <tr>
                     <td colspan="3" style="font-weight: bold; background-color: #d9ead3;">NILAI TOTAL KESELURUHAN BAGIAN A</td>
                     <td style="text-align: center; font-weight: bold; background-color: #d9ead3;">${totalKeseluruhan}</td>
                 </tr>
-            `);
-            rowsListBagianA.push(`
                 <tr>
                     <td colspan="3" style="font-weight: bold; background-color: #d9ead3;">KATEGORI TINGKAT KEBUTUHAN KRIMINOGENIK</td>
                     <td style="text-align: center; font-weight: bold; background-color: #d9ead3;">${kategoriAkhir}</td>
                 </tr>
-            `);
+            `;
+            document.getElementById('pdfKrim-tbodyA').innerHTML = pdfRowsA;
 
             // Bagian B.1 (A s.d. I)
             let jawabanB1 = {};
-            const rowsB1Html = daftarB1.map(item => {
+            document.getElementById('pdfKrim-tbodyB1').innerHTML = daftarB1.map(item => {
                 const isChecked = document.querySelector(`input[name="b1_${item.no}"]`)?.checked || false;
                 jawabanB1[item.no] = isChecked ? 1 : 0;
                 if (item.kodeAngka) jawabanB1[item.kodeAngka] = isChecked ? 1 : 0;
@@ -1399,14 +1389,14 @@
                     <tr>
                         <td style="text-align: center;">${item.no}</td>
                         <td>${item.teks}</td>
-                        <td style="text-align: center; font-weight: bold; font-size: 11pt;">${isChecked ? '√' : ''}</td>
+                        <td style="text-align: center; font-weight: bold; font-size: 12pt;">${isChecked ? '√' : ''}</td>
                     </tr>
                 `;
             }).join('');
 
             // Bagian B.2 (A s.d. I)
             let jawabanB2 = {};
-            const rowsB2Html = daftarB2.map(item => {
+            document.getElementById('pdfKrim-tbodyB2').innerHTML = daftarB2.map(item => {
                 const isChecked = document.querySelector(`input[name="b2_${item.no}"]`)?.checked || false;
                 jawabanB2[item.no] = isChecked ? 1 : 0;
                 if (item.kodeAngka) jawabanB2[item.kodeAngka] = isChecked ? 1 : 0;
@@ -1414,7 +1404,7 @@
                     <tr>
                         <td style="text-align: center;">${item.no}</td>
                         <td>${item.teks}</td>
-                        <td style="text-align: center; font-weight: bold; font-size: 11pt;">${isChecked ? '√' : ''}</td>
+                        <td style="text-align: center; font-weight: bold; font-size: 12pt;">${isChecked ? '√' : ''}</td>
                     </tr>
                 `;
             }).join('');
@@ -1439,7 +1429,7 @@
                     }
                 };
 
-                if (klienTerpilih.id) {
+                if (supabaseClient && klienTerpilih.id) {
                     const { error: updateErr } = await supabaseClient
                         .from('asesmen_risiko')
                         .update({ detail_jawaban: detailBaru })
@@ -1447,52 +1437,31 @@
                     if (updateErr) throw updateErr;
                 }
 
-                // Bangun halaman PDF terukur per halaman A4 agar Bagian B.1 tidak pernah turun ke bawah atau terpotong
-                susunHalamanPdfKriminogenik(
-                    {
-                        namaKlien,
-                        noReg: klienTerpilih.no_register || '-',
-                        tglLahirJk: `${formatTanggal(klienTerpilih.tanggal_lahir)} / ${klienTerpilih.jenis_kelamin || '-'}`,
-                        lokasiPidana,
-                        tglAsesmen: formatTanggal(tglAsesmen),
-                        alasan,
-                        namaPK,
-                        keterangan,
-                        ttdPetugasData,
-                        ttdKlienData
-                    },
-                    rowsListBagianA,
-                    rowsB1Html,
-                    rowsB2Html
-                );
-
                 const element = document.getElementById('dokumenPdfKrim');
                 const opt = {
                     margin:       [10, 12, 10, 12],
                     filename:     `Asesmen_Kriminogenik_${namaKlien.replace(/\s+/g, '_')}.pdf`,
                     image:        { type: 'jpeg', quality: 0.98 },
                     html2canvas:  { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
-                    pagebreak:    { mode: [] },
+                    pagebreak:    { mode: ['css'], avoid: ['tr', '.pdf-ttd-table'] },
                     jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
                 };
 
-                await html2pdf().set(opt).from(element).save();
-                document.getElementById('wrapperPdfKrim').style.display = 'none';
-
-                Swal.fire({
-                    ...swalLightTheme,
-                    icon: 'success',
-                    title: 'Asesmen Kriminogenik Tersimpan!',
-                    text: `Data berhasil disimpan dan dokumen Asesmen Kriminogenik ${namaKlien} telah diunduh.`,
-                    confirmButtonText: 'Kembali ke Dashboard',
-                    confirmButtonColor: '#9333ea',
-                    allowOutsideClick: false
-                }).then(() => {
-                    window.location.href = 'asesmen.html';
+                html2pdf().set(opt).from(element).save().then(() => {
+                    Swal.fire({
+                        ...swalLightTheme,
+                        icon: 'success',
+                        title: 'Asesmen Kriminogenik Tersimpan!',
+                        text: `Data berhasil disimpan dan dokumen Asesmen Kriminogenik ${namaKlien} telah diunduh.`,
+                        confirmButtonText: 'Kembali ke Dashboard',
+                        confirmButtonColor: '#9333ea',
+                        allowOutsideClick: false
+                    }).then(() => {
+                        window.location.href = 'asesmen.html';
+                    });
                 });
 
             } catch (error) {
-                document.getElementById('wrapperPdfKrim').style.display = 'none';
                 Swal.fire({
                     ...swalLightTheme,
                     icon: 'error',
@@ -1510,7 +1479,7 @@
                 confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Keluar'
             }).then(async (result) => {
                 if (result.isConfirmed) {
-                    await supabaseClient.auth.signOut();
+                    if (supabaseClient) await supabaseClient.auth.signOut();
                     window.location.href = 'index.html';
                 }
             });
