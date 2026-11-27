@@ -305,6 +305,27 @@
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZ2h1c3htZWJuamZhc3Rpd21pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyODE2OTQsImV4cCI6MjEwNjg1NzY5NH0.ZX8KGUuGll4xnm4AEJH6_xfGS086dDRyI23QRKo56dM'; 
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+        // ============================================================
+        // CEK SESI OTOMATIS ANTAR TAB (AUTO-REDIRECT KE DASHBOARD)
+        // ============================================================
+        (async function cekSesiAktif() {
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session) {
+                    window.location.replace('asesmen.html');
+                    return;
+                }
+            } catch (e) {
+                console.warn('Gagal memeriksa sesi aktif:', e);
+            }
+        })();
+
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_IN' && session) {
+                window.location.replace('asesmen.html');
+            }
+        });
+
         const swalLightTheme = {
             heightAuto: false,
             scrollbarPadding: false,
@@ -369,8 +390,8 @@
                 Swal.fire({
                     ...swalLightTheme,
                     icon: 'success', title: 'Login Berhasil!', text: 'Membuka Dashboard Asesmen...',
-                    timer: 1500, showConfirmButton: false, allowOutsideClick: false
-                }).then(() => { window.location.href = "asesmen.html"; });
+                    timer: 1200, showConfirmButton: false, allowOutsideClick: false
+                }).then(() => { window.location.replace("asesmen.html"); });
 
             } catch (error) {
                 Swal.fire({
